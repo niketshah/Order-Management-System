@@ -1,14 +1,11 @@
 export const environment = {
-  production: false,
-
-  APIUrl: 'http://localhost:3300/api',
-  // SocketUrl: 'http://192.168.1.123:3301',
-  // APIUrl: 'http://15.207.159.131:3300/api',
-  SocketUrl: 'http://15.207.159.131:3301',
-  uploadsUrl: 'http://15.207.159.131:3300',
-  ChatBotUrl: 'http://15.207.159.131:8001',
+  production: true,
+  APIUrl: '',
+  SocketUrl: '',
+  uploadsUrl: '',
+  ChatBotUrl: '',
   reCAPTCHA: {
-    siteKey: '6LfZLgUrAAAAALPLTz2S2EL30fW08buDiDZPVn-b'
+    siteKey: ''
   },
   userTypes: {
     BUSINESS_OWNER: 'Business Owner',
@@ -18,13 +15,11 @@ export const environment = {
     SUPER_ADMIN: 'Super Admin',
     USER: 'User'
   },
-  RazorPayAppId: 'rzp_test_aQ8msqtDFEsJYQ',
+  RazorPayAppId: 'rzp_live_pJ94CViv9Y9MLa',
   DEFAULT_TIMEOUT: 5 * 1000,
-
   DEFAULT_CURRENCY_CODE: '₹',
   DEFAULT_VALUE: 'en-IN',
-
-  EXE_FILE_PATH: 'https://acco-tally-exe.s3.ap-south-1.amazonaws.com/Accomation_development.exe',
+  EXE_FILE_PATH: '',
   firebase: {
     apiKey: '',
     authDomain: '',
