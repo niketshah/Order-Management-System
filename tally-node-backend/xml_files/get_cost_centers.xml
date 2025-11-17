@@ -1,0 +1,82 @@
+<ENVELOPE>
+	<HEADER>
+		<VERSION>
+			1
+		</VERSION>
+		<TALLYREQUEST>
+			Export
+		</TALLYREQUEST>
+		<TYPE>
+			Data
+		</TYPE>
+		<ID>
+			List of CostCentres
+		</ID>
+	</HEADER>
+	<BODY>
+		<DESC>
+			<TDL>
+				<TDLMESSAGE>
+					<REPORT NAME="List of CostCentres">
+						<FORMS>
+							MyForm
+						</FORMS>
+					</REPORT>
+					<FORM NAME="MyForm">
+						<PARTS>
+							MyPart01
+						</PARTS>
+					</FORM>
+					<PART NAME="MyPart01">
+						<LINES>
+							MyLine01
+						</LINES>
+						<REPEAT>
+							MyLine01 : MyCollection
+						</REPEAT>
+						<SCROLLED>
+							Vertical
+						</SCROLLED>
+					</PART>
+					<LINE NAME="MyLine01">
+						<XMLTAG>
+							COSTCENTER
+						</XMLTAG>
+						<FIELDS>
+							Fld01,Fld02,FldGUID
+						</FIELDS>
+					</LINE>
+					<FIELD NAME="Fld01">
+						<SET>
+							$Name
+						</SET>
+						<XMLTAG>
+							"CostCentreName"
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="Fld02">
+						<SET>
+							if $$IsEqual:$Parent:$$SysName:Primary then "" else $Parent
+						</SET>
+						<XMLTAG>
+							"ParentCostCentre"
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldGUID">
+						<SET>
+							$Guid
+						</SET>
+						<XMLTAG>
+							"CostCentreUUID"
+						</XMLTAG>
+					</FIELD>
+					<COLLECTION NAME="MyCollection">
+						<TYPE>
+							CostCentre
+						</TYPE>
+					</COLLECTION>
+				</TDLMESSAGE>
+			</TDL>
+		</DESC>
+	</BODY>
+</ENVELOPE>

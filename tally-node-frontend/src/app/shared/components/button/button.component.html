@@ -1,0 +1,18 @@
+<p-button
+  [label]="label || undefined"
+  [text]="buttonConfig.text"
+  [icon]="buttonConfig.icon"
+  [disabled]="disabled"
+  class="mx-1"
+  [styleClass]="'w-full' + styleClass"
+  [loading]="autoLoading || loading"
+  [pTooltip]="buttonConfig.tooltipText"
+  [tooltipPosition]="buttonConfig.tooltipPosition"
+  [severity]="buttonConfig.severity"
+  [outlined]="buttonConfig.outlined"
+  [rounded]="buttonConfig.rounded"
+  [raised]="buttonConfig.raised"
+  [type]="buttonType === 'submit' ? 'submit' : 'button'"
+  (click)="handleClick($event)"
+>
+</p-button>

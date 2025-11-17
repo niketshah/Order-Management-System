@@ -1,0 +1,14 @@
+<div class="w-full">
+  <form [formGroup]="_formService.quotationForm">
+    <app-button-tabs [options]="options" [control]="_formService.getControls('quotationType')" class="sticky top-0 z-10 bg-white" />
+    <div class="my-2">
+      <app-quotation-basic-details />
+    </div>
+    <div class="my-2">
+      <app-quotation-item-details />
+    </div>
+    <div class="my-2">
+      <app-quotation-additional-details />
+    </div>
+  </form>
+</div>

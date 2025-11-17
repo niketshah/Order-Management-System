@@ -1,0 +1,83 @@
+@if (modalName === 'email') {
+  <section>
+    <div class="flex justify-center my-4">
+      <img src="assets/accomation/images/site-logo.png" alt="accomation" class="responsive-logo" height="auto" width="auto" />
+    </div>
+    <hr class="mx-5" />
+    <div class="md:p-5 sm:p-1 form-container">
+      <p-card>
+        <form [formGroup]="emailForm" (ngSubmit)="onEmailSubmit()">
+          <div class="p-fluid p-formgrid grid my-4" style="text-align: start !important">
+            <div class="field col-12 md:col-6">
+              <label for="email">Email <span class="mandatory">*</span></label>
+              <p-iconfield>
+                <input id="email" type="text" [readonly]="isEmailLocked" class="md:p-1rem sm:p-rem w-full" formControlName="email" pInputText placeholder="example@email.com" />
+                <p-inputicon class="pi" [ngClass]="isEmailLocked ? 'pi-lock' : 'pi-unlock'" (click)="toggleEmailLock()"></p-inputicon>
+              </p-iconfield>
+
+              @if (emailForm.get('email')?.hasError('required') && emailForm.get('email')?.touched) {
+                <div class="text-red-500 mt-1">Email is required!</div>
+              }
+              @if (emailForm.get('email')?.hasError('email') && emailForm.get('email')?.touched) {
+                <div class="text-red-500 mt-1">Please enter a valid email address</div>
+              }
+
+              <div class="flex items-center text-gray-500 mt-2 text-sm">
+                <i class="pi pi-info-circle mr-1 text-primary" style="font-size: 1rem"></i>
+                <span>Your login credentials will be sent to this email.</span>
+              </div>
+            </div>
+
+            <div class="field col-12 md:col-6 flex items-center justify-end mt-6 md:mt-8">
+              <div class="flex items-center">
+                <p-checkbox formControlName="termsAndConditions" binary="true" inputId="terms"></p-checkbox>
+                <label for="terms" class="ml-2">
+                  I agree to the
+                  <a href="https://accomation.io/terms_conditions" target="_blank" class="text-primary hover:underline">Terms and Conditions</a>
+                </label>
+              </div>
+            </div>
+
+            <div class="field col-12 md:col-6 md:col-offset-6 text-right">
+              @if (emailForm.get('termsAndConditions')?.hasError('required') && emailForm.get('termsAndConditions')?.touched) {
+                <div class="text-red-500 text-xs mt-1">You must accept the terms and conditions.</div>
+              }
+            </div>
+          </div>
+
+          <div class="flex justify-between mt-4">
+            <app-button [buttonType]="buttonType.NEGATIVE" icon="" tooltipText="Cancel" [rounded]="false" label="Cancel" (click)="onCancelClick()" />
+            <div class="flex flex-col items-end">
+              <app-button [disabled]="!!emailForm.invalid" [buttonType]="buttonType.SUBMIT" tooltipText="Send OTP" label="Send OTP" (click)="onEmailSubmit()" />
+            </div>
+          </div>
+        </form>
+      </p-card>
+    </div>
+  </section>
+} @else if (modalName === 'otp') {
+  <section>
+    <div class="flex justify-center my-4">
+      <img src="assets/accomation/images/site-logo.png" alt="accomation" class="responsive-logo" height="auto" width="auto" alt="Product Image" />
+    </div>
+    <hr class="mx-5" />
+    <div class="md:p-5 sm:p-1 form-container">
+      <p-card>
+        <form [formGroup]="otpForm" (ngSubmit)="onOTPSubmit()">
+          <div class="flex justify-center">
+            <app-input bodyClass="py-3" label="" [controlName]="getOTPFormControls('otp')" type="otp" name="otp" />
+          </div>
+
+          <div class="info mt-2 text-center">
+            Your login credential will sent to this <span class="text-primary text-center"> {{ formdata.leadsResponseData.email }} </span>see OTP exp. in 10 min.
+          </div>
+          <div class="flex flex-wrap justify-between mt-4">
+            <app-button [buttonType]="buttonType.NEGATIVE" icon="" tooltipText="Cancel" [rounded]="false" label="Cancel" (click)="onCancelClick()" />
+            <app-button [buttonType]="buttonType.POSITIVE" icon="" tooltipText="Resend OTP" [rounded]="false" label="Resend OTP" (click)="onResendClick()" />
+            <app-button [buttonType]="buttonType.SUBMIT" tooltipText="Proceed" label="Proceed" (click)="onOTPSubmit()" />
+          </div>
+        </form>
+      </p-card>
+    </div>
+  </section>
+}

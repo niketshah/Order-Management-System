@@ -1,0 +1,45 @@
+<div class="flex justify-center">
+  <p-drawer [(visible)]="visible" [closable]="false" position="right" styleClass="w-[30rem]">
+    <ng-template #header>
+      <div class="card h-900 bg-[#F5F5F5]">
+        <p class="text-lg font-bold text-center">Welcome to Aryabhata bot . <br /></p>
+        <br /><br />
+        <span class="text-lg"
+          >I'm here to help with all your Tally-related queries and tasks. To make your experience as smooth as possible, I've created an intuitive, menu-driven system that lets
+          you easily explore and access a range of options..</span
+        >
+      </div>
+    </ng-template>
+    <ng-template #content>
+      <!-- Chat Messages Section -->
+      <div class="flex flex-col gap-4 p-4 max-h-[60vh] overflow-y-auto">
+        @for (message of messages; track $index) {
+          <div [ngClass]="message.direction === 'left' ? 'self-start bg-gray-200 text-black' : 'self-end bg-blue-500 text-white'" class="px-4 py-2 rounded-xl min-w-[90%]">
+            @if (message.direction === 'left') {
+              <div [innerHTML]="message.message"></div>
+            } @else {
+              {{ message.message }}
+            }
+          </div>
+        }
+      </div>
+    </ng-template>
+    <!-- add all messages right and left side allign for chat bot -->
+    <ng-template #footer class="mb-2">
+      <div class="flex items-center justify-center space-x-2 mt-2">
+        <app-input bodyClass="" label="Type Your Message..." class="w-full" [controlName]="getChatBotFormControls('query')" type="text" name="question" />
+        <app-button [buttonType]="buttonType.SUBMIT" icon="pi pi-send" [rounded]="true" severity="primary" tooltipText="Send" (onClick)="onSend()" />
+        <app-button [buttonType]="buttonType.REFRESH" tooltipText="Refresh Chat" (onClick)="onRefresh()" />
+      </div>
+    </ng-template>
+  </p-drawer>
+  <app-button
+    [buttonType]="buttonType.CHAT"
+    icon="pi pi-headphones"
+    [rounded]="true"
+    severity="primary"
+    styleClass="z-index-btn bg-white"
+    tooltipText="How May i Help You"
+    (onClick)="onClick()"
+  />
+</div>

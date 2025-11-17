@@ -1,0 +1,6 @@
+<div class="text-left">
+  @if (type === 'checkbox') {
+    <p-checkbox [inputId]="name" binary="true" size="large" [class]="'mr-2 w-full ' + styleClass" (onChange)="events.emit($event)"></p-checkbox>
+    <label [for]="name">{{ label }}</label>
+  }
+</div>

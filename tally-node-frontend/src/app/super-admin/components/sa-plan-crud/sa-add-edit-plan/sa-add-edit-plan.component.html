@@ -1,0 +1,72 @@
+<div class="p-2">
+  <form [formGroup]="planForm">
+    <div class="grid grid-cols-3 gap-4">
+      <div>
+        <app-input label="Order" [controlName]="getPlanFormControls('order')" type="number" name="order" />
+      </div>
+      <div>
+        <app-input label="Plan Name" [controlName]="getPlanFormControls('name')" type="text" name="name" />
+      </div>
+      <div>
+        <app-input label="Plan Description" [controlName]="getPlanFormControls('description')" type="text" name="description" />
+      </div>
+      <div>
+        <app-input-select [controlName]="getPlanFormControls('userTypeId')" valueKey="id" key="name" [options]="userTypeData" label="User Type" name="userTypeId" />
+      </div>
+      <div>
+        <app-input-select [controlName]="getPlanFormControls('planType')" valueKey="actualValue" key="actualName" [options]="planTypeData" label="Plan  Type" name="planType" />
+      </div>
+      <div>
+        <p-floatlabel variant="on">
+          <p-multiSelect
+            [options]="planModuleData"
+            [formControl]="getPlanFormControls('planModuleIds')"
+            display="chip"
+            [showToggleAll]="true"
+            [appendTo]="'body'"
+            optionLabel="name"
+            optionValue="id"
+            [virtualScroll]="true"
+            [filter]="true"
+            [virtualScrollItemSize]="43"
+            styleClass="w-full h-11"
+            class="multiselect-custom"
+          >
+          </p-multiSelect>
+          <label for="allocateRole" class="mb-2">Select Module</label>
+        </p-floatlabel>
+      </div>
+      <div>
+        <app-input-select [controlName]="getPlanFormControls('isPrivate')" valueKey="actualValue" key="actualName" [options]="isPrivateData" label="Is Private" name="isPrivate" />
+      </div>
+      <div>
+        <app-input label="No Of User" [controlName]="getPlanFormControls('noOfUser')" type="number" name="noOfUser" />
+      </div>
+      <div>
+        <app-input label="No Of Credit" [controlName]="getPlanFormControls('noOfCredit')" type="number" name="noOfCredit" />
+      </div>
+      <div>
+        <app-input label="No Of Days" [controlName]="getPlanFormControls('noOfDays')" type="number" name="noOfDays" />
+      </div>
+      <div>
+        <app-input label="No Of Business" [controlName]="getPlanFormControls('noOfBusiness')" type="number" name="noOfBusiness" />
+      </div>
+      <div>
+        <app-input label="Start Date" [controlName]="getPlanFormControls('startDate')" type="date" name="startDate" />
+      </div>
+      <div>
+        <app-input label="End Date" [controlName]="getPlanFormControls('endDate')" type="date" name="endDate" />
+      </div>
+      <div>
+        <app-input label="Amount" [controlName]="getPlanFormControls('amount')" type="number" name="amount" />
+      </div>
+      <div>
+        <app-input label="Features" [controlName]="getPlanFormControls('features')" type="text" name="features" />
+      </div>
+    </div>
+    <div class="flex justify-between my-4">
+      <app-button [buttonType]="buttonType.POSITIVE" (click)="onSubmit()" tooltipText="Save" label="Save" />
+      <app-button [buttonType]="buttonType.NEGATIVE" label="Close" (click)="onClose.emit()" tooltipText="Close" />
+    </div>
+  </form>
+</div>

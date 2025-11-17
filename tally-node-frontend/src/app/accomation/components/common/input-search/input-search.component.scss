@@ -1,0 +1,18 @@
+.relative {
+  position: relative;
+}
+
+.clear-icon {
+  position: absolute;
+  right: 8px; /* similar to right-2 */
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.invoice-input-type-common {
+  padding-right: 2.5rem; /* enough for clear button width */
+}

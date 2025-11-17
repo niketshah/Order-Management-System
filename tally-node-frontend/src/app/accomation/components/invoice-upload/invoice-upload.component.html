@@ -1,0 +1,190 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Upload Invoices </span>
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.UPLOAD" (click)="uploadInvoice()" />
+          }
+          <app-button [buttonType]="buttonType.REFRESH" (click)="getUploadedInvoiceList()" />
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <app-search (onSearch)="filterGlobal($event)" [placeHolder]="'Search file name...'" />
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="right"> </ng-template>
+    </p-toolbar>
+
+    <p-table
+      #dt
+      [value]="listData"
+      [(selection)]="selectedRows"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="listData.length > 0"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+      [first]="first"
+      editMode="row"
+      [scrollable]="true"
+      scrollHeight="calc(100vh - 13rem)"
+      stripedRows
+      showGridlines
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="selectAll" style="width: 3rem">
+            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+          </th>
+          <th id="no" class="!w-40">Sr No.</th>
+          <th class="!w-80" id="fname" pSortableColumn="originalFileName">Filename<p-sortIcon field="originalFileName" /></th>
+          <th id="createdbyname" class="!w-60">Uploaded By</th>
+          <th id="createdAt" pSortableColumn="createdAt" class="!w-60">Uploaded At<p-sortIcon field="createdAt" /></th>
+          <th id="company" class="!w-80">Company</th>
+          <th id="module" class="!w-60">Sales / Expense</th>
+          <th id="status" pSortableColumn="processStatus" class="!w-60">Status<p-sortIcon field="processStatus" /></th>
+          <th id="action" class="!w-60">Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-inbox let-rowIndex="rowIndex" let-editing="editing">
+        <tr [pEditableRow]="inbox" [formGroup]="updateForm">
+          <td>
+            <p-tableCheckbox [value]="inbox" />
+          </td>
+          <td class="!w-40 !text-center">{{ rowIndex + 1 }}</td>
+          <td class="!w-80">
+            @if (inbox.originalFileName) {
+              <a pTooltip="Preview Invoice" class="cursor-pointer text-primary" (click)="onPreview(inbox.S3BucketFileLocation, inbox.fileType)">{{
+                inbox.originalFileName || 'NA'
+              }}</a>
+            } @else {
+              <span class="text-black">Manually Added</span>
+            }
+          </td>
+          <td class="!w-60">{{ inbox.createdBy.displayName }}</td>
+          <td class="!w-60">{{ inbox.createdAt | date: 'dd-MM-yyyy' }}</td>
+          <td class="!w-80">
+            <p-cellEditor>
+              <ng-template #input>
+                <app-input-select
+                  [controlName]="updateForm.controls.companyId"
+                  valueKey="id"
+                  key="businessName"
+                  [options]="companyList"
+                  label=""
+                  name="company"
+                  [showClear]="false"
+                ></app-input-select>
+              </ng-template>
+              <ng-template #output>
+                {{ inbox.accomationOcrJob?.company?.businessName ?? '' }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+          <td class="!w-60">
+            <p-cellEditor>
+              <ng-template #input>
+                <app-input-select
+                  [controlName]="updateForm.controls.module"
+                  valueKey="value"
+                  key="name"
+                  [options]="moduleOptions"
+                  label=""
+                  name="module"
+                  [showClear]="false"
+                ></app-input-select>
+              </ng-template>
+              <ng-template #output>
+                {{ inbox.module | titlecase }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+          <td class="!w-60">
+            <app-status [value]="inbox.jobStatus" />
+          </td>
+          <td class="!w-60 action">
+            @if (appConfig.permissionEdit) {
+              @if (!editing && !isEditing) {
+                <app-button [buttonType]="buttonType.EDIT" severity="success" pInitEditableRow (click)="onRowEditInit(inbox)" />
+              }
+              @if (editing) {
+                <app-button [buttonType]="buttonType.SAVE" (click)="onRowEditSave(inbox)" />
+                <app-button [buttonType]="buttonType.CANCEL" (click)="onRowEditCancel(inbox)" />
+              }
+            }
+            @if (appConfig.permissionDelete) {
+              <app-button [buttonType]="buttonType.DELETE" (click)="onDeleteInvoice(inbox.id, inbox.originalFileName)" />
+            }
+            @if (inbox.jobId && inbox.jobStatus === 'processing' && (inbox.createdAt | showAfter)) {
+              <app-button [buttonType]="buttonType.REFRESH" (click)="refreshInvoice(inbox.jobId)" />
+            }
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="16">No Inbox Data found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+
+  @if (showUploadDialog) {
+    <app-upload-invoice invoice="dashboard" (submit)="onUploadInvoiceSubmit($event)" [uploadInvoiceFlag]="showUploadDialog" />
+  }
+
+  @if (previewDisplay) {
+    <p-dialog header="File Preview" [(visible)]="previewDisplay" modal="modal" [style]="{ width: '980px' }" [draggable]="false" [modal]="true" [closable]="true">
+      @if (previewType === 'pdf') {
+        <ng-container>
+          <iframe [src]="pdfUrl" class="mt-4" title="document" style="width: 100%; height: 70vh"></iframe>
+        </ng-container>
+      } @else if (previewType === 'image') {
+        <ng-container>
+          <img [src]="imageUrl" alt="document" class="mt-4" style="width: 100%; height: auto" />
+        </ng-container>
+      }
+    </p-dialog>
+  }
+}
+
+<p-popover #op appendTo="body">
+  @if (popUpInfo) {
+    <div class="flex flex-col justify-start">
+      @if (popUpInfo.popupType === 'info') {
+        <div>
+          <span
+            >Uploaded By: <strong>{{ popUpInfo.selectedSales?.createdByUser?.displayName }}</strong>
+          </span>
+        </div>
+        <div>
+          <span
+            >Date: <strong>{{ popUpInfo.selectedSales?.createdAt | date: 'dd-MM-yyyy' }}</strong></span
+          >
+        </div>
+      } @else {
+        <div>
+          <span
+            >Error: <strong>{{ popUpInfo.selectedSales?.errorMsg }}</strong>
+          </span>
+        </div>
+      }
+    </div>
+  }
+</p-popover>

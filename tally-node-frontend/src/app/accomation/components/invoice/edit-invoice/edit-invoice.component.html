@@ -1,0 +1,116 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator flex gap-2 items-center">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Invoice - Transaction mode</span>
+        @if (permissions.canEdit) {
+          <app-button [buttonType]="buttonType.SAVE" label="Save Changes" [disabled]="isSaveDisabled" (click)="onSaveClick(false, false)" />
+        }
+        @if (_formService.isWithItemInvoiceType && _formService.GSTIN) {
+          <app-button
+            [buttonType]="buttonType.GENERATE_INVOICE"
+            label="Generate E-Way Bill"
+            tooltipText="Generate E-Way Bill"
+            [disabled]="isGenerateEWayDisabled"
+            (click)="onSaveClick(true, false)"
+          >
+          </app-button>
+        }
+
+        @if (_formService.GSTIN) {
+          <app-button
+            [buttonType]="buttonType.GENERATE_INVOICE"
+            label="Generate E-Invoice"
+            tooltipText="Generate E-Invoice"
+            [disabled]="isGenerateEInvoiceDisabled"
+            (click)="onSaveClick(true, true)"
+          >
+          </app-button>
+        }
+        <app-button severity="success" [buttonType]="buttonType.VIEW" label="Preview-Invoice" (click)="onPreviewInvoice()"></app-button>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="right">
+      @if (!_formService.isReadonly) {
+        <app-button [buttonType]="buttonType.CHAT" (onClick)="chat()" />
+        <app-button [buttonType]="buttonType.LEDGER" (click)="showAddLedgerDialog = true" />
+        <app-button [buttonType]="buttonType.LEDGER" (click)="showAddStockLedgerDialog = true" icon="pi pi-list" tooltipText="Stock Item" />
+      }
+    </ng-template>
+  </p-toolbar>
+  <div>
+    <div class="w-full h-[calc(107vh-17rem)] overflow-auto">
+      <app-invoice-form-wrapper />
+    </div>
+  </div>
+</section>
+@if (chatConfig.display) {
+  <app-chat-dialog (dialogClosed)="onDialogClosed($event)" [chatConfig]="chatConfig" />
+}
+@if (showAddLedgerDialog) {
+  <app-add-ledger [header]="'Add Ledger'" [displayLedgerDialog]="showAddLedgerDialog" (submit)="onCloseDialog()" />
+}
+@if (showAddStockLedgerDialog) {
+  <app-add-stock-ledger [header]="'Add Stock Ledger'" [displayLedgerDialog]="true" (submit)="onCloseStockDialog()" />
+}
+@if (previewDisplayEInvoice || fileURL) {
+  <p-dialog
+    header="File Preview"
+    [(visible)]="previewDisplayEInvoice"
+    modal="modal"
+    [style]="{ width: '980px' }"
+    [draggable]="false"
+    [modal]="true"
+    [closable]="true"
+    (onHide)="onCloseInvoicePreview()"
+  >
+    <ng-container>
+      @if (previewDisplayEInvoice) {
+        <iframe [attr.src]="fileURL" class="mt-4" style="width: 100%; height: 70vh"></iframe>
+      }
+    </ng-container>
+  </p-dialog>
+}
+
+@if (previewDisplay) {
+  <p-dialog header="Select File" [(visible)]="previewDisplay" modal="modal" [draggable]="false" [modal]="true" [closable]="true">
+    <ng-container>
+      <div class="flex text-left justify-content-between w-full">
+        <div>
+          <p-radioButton id="invoice1" value="invoiceWithSummary" [formControl]="previewInvoiceType" (onClick)="onCheckboxChange()"> </p-radioButton>
+          <label for="invoice1">
+            <span class="invoice-label">Invoice With Summary</span>
+          </label>
+        </div>
+        <div class="ml-8">
+          <p-radioButton id="invoice2" value="invoiceWithoutSummary" [formControl]="previewInvoiceType" (onClick)="onCheckboxChange()"> </p-radioButton>
+          <label for="invoice2">
+            <span class="invoice-label">Invoice Without Summary</span>
+          </label>
+        </div>
+        <div class="ml-8">
+          <p-radioButton id="acco_temp_invoice" value="acco_temp_invoice" [formControl]="previewInvoiceType" (onClick)="onCheckboxChange()"> </p-radioButton>
+          <label for="acco_temp_invoice">
+            <span class="acco_temp_invoice">Template 3</span>
+          </label>
+        </div>
+      </div>
+    </ng-container>
+  </p-dialog>
+}
+
+<p-dialog
+  class="p-fluid add-item-padding"
+  [header]="isInEInvoice ? 'E-Invoice' : 'E-Way Bill'"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '75rem', 'z-index': '9999' }"
+  [closable]="true"
+  [(visible)]="previewEWayBillDialog"
+  (onHide)="onHideEWayBillDialog()"
+>
+  @if (previewEWayBillDialog && invoiceId) {
+    <app-eway-bill [dialogMode]="isInEInvoice ? 'ewayInvoice' : 'ewayBill'"></app-eway-bill>
+  }
+</p-dialog>

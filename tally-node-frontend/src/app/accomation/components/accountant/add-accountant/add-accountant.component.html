@@ -1,0 +1,76 @@
+<section>
+  <div class="text-center mb-4">
+    <img src="assets/accomation/images/next-step.svg" alt="Product Image" style="width: -webkit-fill-available !important" />
+  </div>
+  <hr class="mx-5" />
+  <div class="md:pt-5 sm:pt-1 md:px-5 sm:px-1">
+    <form [formGroup]="addAccountantForm">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <p-floatlabel variant="on">
+            <input pInputText id="name" formControlName="name" autocomplete="off" class="w-full field p-2" />
+            <label for="name">Name</label>
+          </p-floatlabel>
+
+          @if (addAccountantForm.get('name')?.hasError('required') && addAccountantForm.get('name')?.touched) {
+            <span class="error"> Name is required. </span>
+          }
+          @if (addAccountantForm.get('name')?.hasError('pattern') && addAccountantForm.get('name')?.touched) {
+            <span class="error"> Please enter a valid name. </span>
+          }
+          @if (addAccountantForm.get('name')?.hasError('emailNotAllowed') && addAccountantForm.get('name')?.touched) {
+            <span class="error"> Email not allowed in name field. </span>
+          }
+        </div>
+        <div>
+          <p-floatlabel variant="on">
+            <input pInputText id="number" formControlName="number" [maxlength]="10" autocomplete="off" class="w-full field p-2" />
+            <label for="number">Phone No.</label>
+          </p-floatlabel>
+          @if (addAccountantForm.get('number')?.hasError('required') && addAccountantForm.get('number')?.touched) {
+            <span class="error"> Phone No. is required. </span>
+          }
+          @if (addAccountantForm.get('number')?.hasError('pattern')) {
+            <span class="error"> Phone No. should be 10 digits. </span>
+          }
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <input pInputText id="email" formControlName="email" autocomplete="off" class="w-full field p-2" />
+            <label for="email">Email</label>
+          </p-floatlabel>
+          @if (addAccountantForm.get('email')?.hasError('required') && addAccountantForm.get('email')?.touched) {
+            <span class="error"> Email is required. </span>
+          }
+
+          @if (addAccountantForm.get('email')?.hasError('email')) {
+            <span class="error"> Enter Valid Email Address. </span>
+          }
+        </div>
+        <div>
+          <p-floatlabel variant="on">
+            <p-multiselect [options]="companyData" optionLabel="businessName" [appendTo]="'body'" styleClass="w-full h-11" formControlName="allocateCompany" />
+            <label for="allocateCompany">Allocate companies</label>
+          </p-floatlabel>
+          @if (addAccountantForm.get('allocateCompany')?.hasError('required') && addAccountantForm.get('allocateCompany')?.touched) {
+            <span class="error"> Allocate Company is required. </span>
+          }
+        </div>
+      </div>
+
+      @if (isSetUpGuide) {
+        <div class="flex justify-between">
+          <app-button [buttonType]="buttonType.NEGATIVE" icon="" tooltipText="Skip" (click)="onSkipClick()" label="Skip" />
+          <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" label="submit" />
+        </div>
+      }
+
+      @if (!isSetUpGuide) {
+        <div class="flex justify-center mt-4">
+          <app-button [buttonType]="buttonType.SUBMIT" icon="" (click)="onSubmit()" label="submit" />
+        </div>
+      }
+    </form>
+  </div>
+</section>

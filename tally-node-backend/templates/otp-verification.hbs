@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Email Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        p {
+            font-size: 16px;
+            color: #555;
+        }
+
+        .otp {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e63946;
+            padding: 10px;
+            background: #f8d7da;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 10px 0;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #777;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            color: #fff;
+            background: #007bff;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .logo {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Dear {{email}},</h2>
+        <p>Thank you for signing up with <strong>Accomation</strong>! Before we get started, we need to verify your
+            email address.</p>
+
+        <p>Please use the following One-Time Password (OTP) to verify your account:</p>
+        <div class="otp">{{otp}}</div>
+
+        <p>Enter this OTP on the verification page to complete the process. Once verified, you’ll receive your login
+            details in a separate email.</p>
+
+        <p>If you didn’t sign up for Accomation, please ignore this email. If you have any questions, feel free to <a
+                href="mailto:{{supportUrl}}">email
+                our customer support team</a>. (We're lightning quick at replying.)</p>
+
+
+        <p class="footer">
+            Thanks,<br>
+            <strong>Support Team</strong><br>
+            Mobile: {{supportMobile}}<br>
+            Mail: <a href="mailto:{{supportUrl}}">{{supportUrl}}</a>
+        </p>
+        
+        <div class="logo">
+            <img width="500px" height="70px" src="{{frontendUrl}}assets/accomation/images/accomationXtally.png" alt="Accomation X Tally Logo">
+        </div>
+
+        <p>If you’re having trouble with the button above, copy and paste the URL below into your web browser.</p>
+        <p><a href="{{frontendUrl}}">{{frontendUrl}}</a></p>
+        
+        <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;" />
+
+        <p class="footer">
+            By using our services, you agree to our
+            <a href="https://accomation.io/terms_conditions" target="_blank" style="color: #007bff; text-decoration: underline;">Terms and Conditions</a>.
+        </p>
+    </div>
+</body>
+
+</html>

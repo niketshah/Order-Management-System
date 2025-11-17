@@ -1,0 +1,40 @@
+<p-dialog
+  class="p-fluid"
+  [positionTop]="50"
+  [position]="'topright'"
+  header="Configure"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '314px', height: 'auto', top: '80px', right: '50px' }"
+  [closable]="true"
+  [(visible)]="isConfigureDialogVisible"
+  (onHide)="hidePopup()"
+>
+  <ng-template pTemplate="content">
+    <hr />
+    <p-table [value]="configureList" [(selection)]="selectedData" dataKey="name">
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 3rem">
+            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+          </th>
+          <th>All</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-option>
+        <tr>
+          <td>
+            <p-tableCheckbox [value]="option"></p-tableCheckbox>
+          </td>
+          <td style="color: var(--s3)">{{ option.name }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between w-full">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="onFilterClear()" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="applySelections()" />
+    </div>
+  </ng-template>
+</p-dialog>

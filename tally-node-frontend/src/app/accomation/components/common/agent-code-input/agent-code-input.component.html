@@ -1,0 +1,16 @@
+<div class="py-3 w-1/2">
+  <form [formGroup]="agentCodeForm">
+    <p-iconfield>
+      <p-floatlabel variant="on">
+        <input id="agent-code" pInputText formControlName="agentCode" style="text-transform: uppercase" class="w-full" [maxlength]="8" />
+        <label for="agent-code">Reference Code</label>
+        @if (codeValidate === 'invalid') {
+          <p-inputicon><i class="pi pi-times" style="font-size: 1rem; color: red"></i></p-inputicon>
+        }
+        @if (codeValidate === 'valid') {
+          <p-inputicon><i class="pi pi-check" style="font-size: 1rem; color: green"></i></p-inputicon>
+        }
+      </p-floatlabel>
+    </p-iconfield>
+  </form>
+</div>

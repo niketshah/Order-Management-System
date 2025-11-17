@@ -1,0 +1,1014 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator">
+        <div class="flex">
+          <span class="md:mr-3 sm:mr-2 toolbar-header flex items-center">Bank {{ listType | titlecase }}</span>
+          <form [formGroup]="dropDownForm">
+            <p-select
+              [options]="bankListData"
+              placeholder="Select Bank"
+              [appendTo]="'body'"
+              styleClass="!w-80 h-9 mr-2"
+              optionValue="id"
+              (onChange)="onBankChange($event)"
+              formControlName="selectedBankName"
+            >
+              <ng-template let-item pTemplate="item">
+                <div class="flex align-items-center">
+                  <span class="ml-2">{{ item.bank.displayName | slice: 0 : 15 }}..-{{ item.accountName }} ({{ item.accountNumber | slice: 0 : 10 }}..)</span>
+                </div>
+              </ng-template>
+              <ng-template let-item pTemplate="selectedItem">
+                <div class="flex align-items-center" [pTooltip]="item.bank.displayName + ' - ' + item.accountName + ' - ' + item.accountNumber">
+                  <span class="ml-2">{{ item.bank.displayName | slice: 0 : 15 }}..-{{ item.accountName }} ({{ item.accountNumber | slice: 0 : 10 }}..)</span>
+                </div>
+              </ng-template>
+            </p-select>
+
+            <p-select
+              formControlName="selectedBankStatementName"
+              [options]="bankStatementData"
+              placeholder="Select Bank Statement"
+              class="!w-80 h-9 mr-2"
+              optionValue="id"
+              optionLabel="originalFileName"
+              [appendTo]="'body'"
+              [filter]="true"
+              filterBy="label"
+              (onChange)="onBankStatementChange($event)"
+            >
+              <ng-template let-item pTemplate="item">
+                <div class="flex align-items-center">
+                  <span class="ml-2">{{ item.originalFileName | slice: 0 : 30 }}...</span>
+                </div>
+              </ng-template>
+              <ng-template let-item pTemplate="selectedItem">
+                <div class="flex align-items-center" [pTooltip]="item.originalFileName">
+                  <span class="ml-2">{{ item.originalFileName | slice: 0 : 30 }}...</span>
+                </div>
+              </ng-template>
+            </p-select>
+          </form>
+          @if (appConfig.permissionPushToReview && listType === 'inbox') {
+            <app-button [buttonType]="buttonType.PUSH" tooltipText="Push to Review" (onClick)="changeStatus(pushToReviewStatus)" />
+          }
+
+          @if (appConfig.permissionPushBackToInbox && listType === bankReview) {
+            <app-button [buttonType]="buttonType.REVERT" tooltipText="Back To Inbox" (onClick)="changeStatus(backToInboxStatus)" />
+          }
+
+          @if (!tallyConnected && appConfig.permissionApprove && (listType === bankInbox || listType === bankReview)) {
+            <app-button [buttonType]="buttonType.APPROVE" (onClick)="changeStatus(approveStatus)" />
+          }
+
+          @if (tallyConnected && appConfig.permissionApprove && (listType === bankInbox || listType === bankReview)) {
+            <app-sync-ledgers [buttonType]="buttonType.SYNC" [rounded]="true" severity="success" tooltipText="Push to Tally" (onClickPushToTallyEvent)="pushToTally()" />
+          }
+          @if (appConfig.permissionPushToReview && listType === 'inbox') {
+            <app-button [buttonType]="buttonType.EDIT" tooltipText="Bulk Update" (onClick)="updateMultiple()" />
+          }
+          @if (appConfig.permissionDelete) {
+            <app-button [buttonType]="buttonType.DELETE" (onClick)="multipleDelete()" />
+          }
+        </div>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="center">
+      <div class="flex flex-wrap justify-between gap-2 mt-2">
+        <app-table-input
+          type="checkbox"
+          label="Not Selected Ledger"
+          [controlName]="getFilterFormControls('isEmptyRecords')"
+          [showCheckboxLabel]="true"
+          styleClass=""
+          (onValueChange)="onEmptyRecordChange(); filterRecords()"
+        />
+        <app-table-input
+          type="checkbox"
+          label="Selected Ledger"
+          [controlName]="getFilterFormControls('isSelectedRecords')"
+          [showCheckboxLabel]="true"
+          styleClass="!w-48"
+          (onValueChange)="onSelectedRecordChange(); filterRecords()"
+        />
+      </div>
+      <div class="w-60 ml-4">
+        <app-tally-progress-bar [processData]="processData"></app-tally-progress-bar>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="right">
+      @if (tallyConnected && listType === bankReview) {
+        <app-sync-ledgers
+          [buttonType]="buttonType.SYNC"
+          [rounded]="true"
+          severity="success"
+          tooltipText="Push to Tally Approved Entry"
+          [text]="false"
+          (onClickPushToTallyEvent)="pushToTallyApprovedEntry()"
+        />
+      }
+
+      @if (listType === bankInbox) {
+        @if (this.selectedBankStatement?.id) {
+          <app-button [buttonType]="buttonType.RULE" (click)="addRuleDialog = true" tooltipText="Add Rule" />
+        }
+        <app-button [buttonType]="buttonType.LEDGER" (click)="showAddLedgerDialog = true" tooltipText="Add Party Ledger" />
+      }
+      <div class="p-toolbar-separator">
+        <app-button [buttonType]="buttonType.CONFIG" (onClick)="configure()" />
+        <app-button [buttonType]="buttonType.FILTER" (onClick)="filter()" />
+        <app-button [buttonType]="buttonType.CONFIG" tooltipText="Bank Setoff Config" (onClick)="bankSetoffConfigDialog = true" />
+      </div>
+    </ng-template>
+  </p-toolbar>
+
+  <p-table
+    #dt
+    [value]="_bankInboxFormService.bankInboxForm.controls"
+    dataKey="value.id"
+    editMode="row"
+    [rows]="appConfig.filterPage.limit"
+    [paginator]="listBankTransactionData.length > 0"
+    [rowsPerPageOptions]="[100, 200, 500]"
+    [showCurrentPageReport]="true"
+    [(selection)]="selectedRows"
+    currentPageReportTemplate="{first} - {last} of {totalRecords}"
+    [showPageLinks]="false"
+    [showFirstLastIcon]="false"
+    [totalRecords]="appConfig.filterPage.totalRecords"
+    [lazy]="true"
+    stripedRows
+    showGridlines
+    (onPage)="onPageChange($event)"
+    (onSort)="onSort($event)"
+    scrollHeight="calc(100vh - 15rem)"
+    [virtualScroll]="true"
+    [virtualScrollItemSize]="55"
+    [resizableColumns]="true"
+    columnResizeMode="expand"
+    [scrollable]="true"
+  >
+    <ng-template #header>
+      <tr>
+        <th pResizableColumn style="width: 3rem; text-align: center !important">
+          <p-tableHeaderCheckbox [disabled]="!_bankInboxFormService.bankInboxForm.controls!.length"></p-tableHeaderCheckbox>
+        </th>
+        @if (tallyConnected && listType === bankInbox) {
+          <th pResizableColumn class="!w-14"></th>
+        }
+        <!-- <th ></th> -->
+        <th pResizableColumn class="!w-14 !text-center">Sr No.</th>
+
+        <th pResizableColumn class="!w-32 !text-center">Date</th>
+
+        <th pResizableColumn class="!w-60">
+          <div class="flex">
+            <span class="mr-4 mt-1">Description</span>
+            <span class="block p-input-icon-left relative">
+              <app-input
+                type="text"
+                label=""
+                [controlName]="getFilterFormControls('searchDescription')"
+                styleClass="!w-60 !h-8 px-2 !font-normal"
+                (onValueInput)="filterRecords()"
+                [showClear]="true"
+                (onValueClear)="onDescriptionClear()"
+                name="searchDescription"
+              />
+            </span>
+          </div>
+        </th>
+
+        <th pResizableColumn class="!w-32 !text-center">Amount</th>
+
+        <th pResizableColumn class="!w-24 !text-center">Type</th>
+
+        @if (fieldContainsValue('voucherType')) {
+          <th pResizableColumn class="!w-24 !text-center">Voucher Type</th>
+        }
+
+        <th pResizableColumn class="!w-60">
+          <div class="flex items-center gap-2">
+            <span class="whitespace-nowrap text-sm">Party Ledger</span>
+            <div class="flex-1">
+              <app-input
+                type="text"
+                label=""
+                [controlName]="getFilterFormControls('searchParty')"
+                styleClass="!w-40 !h-8 "
+                (onValueInput)="filterRecords()"
+                [showClear]="true"
+                (onValueClear)="onDescriptionClear()"
+                name="searchParty"
+              />
+            </div>
+          </div>
+        </th>
+
+        @if (fieldContainsValue('chequeNumber')) {
+          <th pResizableColumn class="!w-20 !text-center">Chq No</th>
+        }
+
+        @if (fieldContainsValue('paymentMode')) {
+          <th pResizableColumn class="!w-20 !text-center">Payment Mode</th>
+        }
+
+        @if (fieldContainsValue('gstRegistration') && gstRegistrationData.length >= 1) {
+          <th pResizableColumn class="!w-20 !text-center">GST Registration</th>
+        }
+
+        @if (fieldContainsValue('voucherSeries') && gstRegistrationData.length >= 1) {
+          <th pResizableColumn class="!w-20 !text-center">Voucher Series</th>
+        }
+
+        @if (fieldContainsValue('costCenter')) {
+          <th pResizableColumn class="!w-20 !text-center">Cost Center</th>
+        }
+        @if (EBankListType.INBOX !== listType) {
+          <th pResizableColumn class="!w-20 !text-center">Status</th>
+        }
+        <th pResizableColumn class="!w-40 !text-center">Info Icon</th>
+      </tr>
+
+      @if (enableFilter) {
+        <tr>
+          <th></th>
+          @if (tallyConnected && listType === bankInbox) {
+            <th class="!w-14"></th>
+          }
+
+          <th></th>
+          <th>
+            <app-input
+              styleClass="!w-32"
+              label=""
+              [controlName]="getFilterFormControls('date')"
+              type="range"
+              name="filterDescription"
+              [readonlyInput]="true"
+              (onValueChange)="applyFilter()"
+              (onValueClear)="applyFilter()"
+            />
+          </th>
+          <th>
+            <app-input label="" [controlName]="getFilterFormControls('description')" type="text" name="filterDescription" (onValueChange)="applyFilter()" />
+          </th>
+
+          <th class="flex">
+            <app-table-input
+              label="From"
+              styleClass="mr-1 max-w-28"
+              [min]="0"
+              [max]="getFilterFormControls('toAmount').value"
+              [controlName]="getFilterFormControls('fromAmount')"
+              type="number"
+              name="fromAmount"
+              (onValueChange)="applyFilter()"
+            />
+            <app-table-input
+              label="To"
+              styleClass="max-w-28"
+              [min]="getFilterFormControls('fromAmount').value ?? 0"
+              [controlName]="getFilterFormControls('toAmount')"
+              type="number"
+              name="toAmount"
+              (onValueChange)="applyFilter()"
+            />
+          </th>
+          <th>
+            <app-input-select
+              [controlName]="getFilterFormControls('type')"
+              valueKey="actualValue"
+              key="displayName"
+              styleClass="!w-40"
+              [options]="typeData"
+              label=""
+              name="filterType"
+              (onValueChange)="applyFilter()"
+            >
+            </app-input-select>
+          </th>
+          @if (fieldContainsValue('voucherType')) {
+            <th>
+              <app-input-select
+                [controlName]="getFilterFormControls('voucherTypeGUID')"
+                valueKey="guid"
+                key="purchaseVoucherType"
+                styleClass="!w-40"
+                [options]="allVoucherTypeData"
+                label=""
+                name="filterType"
+                (onValueChange)="applyFilter()"
+              >
+              </app-input-select>
+            </th>
+          }
+          <th>
+            <app-input-select
+              [controlName]="getFilterFormControls('partyLedgerGUID')"
+              [selectAll]="false"
+              [selectionLimit]="10"
+              valueKey="guid"
+              key="ledger"
+              type="multiSelect"
+              styleClass="!w-40"
+              [options]="multiSelectPartyLedgerData"
+              label=""
+              name="filterPartyLedgerGUID"
+              (onValueChange)="applyFilter()"
+              (onValueClear)="applyFilter()"
+            >
+            </app-input-select>
+          </th>
+
+          @if (fieldContainsValue('chequeNumber')) {
+            <th>
+              <app-input label="" styleClass="!w-40" [controlName]="getFilterFormControls('chequeNumber')" type="text" name="filterChequeNumber" (onValueChange)="applyFilter()" />
+            </th>
+          }
+          @if (fieldContainsValue('paymentMode')) {
+            <th>
+              <app-input-select
+                [controlName]="getFilterFormControls('paymentMode')"
+                valueKey="actualValue"
+                key="displayName"
+                styleClass="!w-40 "
+                [options]="paymentModeData"
+                label=""
+                name="filterPaymentMode"
+                (onValueChange)="applyFilter()"
+              >
+              </app-input-select>
+            </th>
+          }
+          @if (fieldContainsValue('gstRegistration') && gstRegistrationData.length >= 1) {
+            <th>
+              <app-input-select
+                [controlName]="getFilterFormControls('gstRegistrationGUID')"
+                valueKey="guid"
+                key="name"
+                styleClass="!w-40"
+                [options]="gstRegistrationData"
+                label=""
+                name="filterGstRegistration"
+                (onValueChange)="applyFilter()"
+              >
+              </app-input-select>
+            </th>
+          }
+
+          @if (fieldContainsValue('voucherSeries') && gstRegistrationData.length >= 1) {
+            <th>
+              <app-input
+                label=""
+                styleClass="!w-32"
+                [controlName]="getFilterFormControls('voucherSeries')"
+                type="text"
+                name="filterVoucherSeries"
+                (onValueChange)="applyFilter()"
+              />
+            </th>
+          }
+
+          @if (fieldContainsValue('costCenter')) {
+            <th>
+              <app-input-select
+                [controlName]="getFilterFormControls('costCenterGUID')"
+                valueKey="guid"
+                key="name"
+                styleClass="!w-40"
+                [options]="costCenterData"
+                label=""
+                name="filterCostCenter"
+                (onValueChange)="applyFilter()"
+              >
+              </app-input-select>
+            </th>
+          }
+          @if (EBankListType.INBOX !== listType) {
+            <th class="!w-12">
+              <app-input-select
+                type="status"
+                [controlName]="getFilterFormControls('processStatus')"
+                valueKey=""
+                key=""
+                styleClass="!w-12"
+                [options]="processStatus"
+                label=""
+                name="filterProcessSstatus"
+                (onValueChange)="applyFilter()"
+              >
+              </app-input-select>
+            </th>
+          }
+          <th>
+            <div class="flex justify-center items-center">
+              <app-table-input
+                type="checkbox"
+                label="Duplicate"
+                [controlName]="getFilterFormControls('isDuplicateOnly')"
+                [showCheckboxLabel]="true"
+                styleClass="!w-48"
+                (onValueChange)="applyFilter()"
+              />
+              <app-input-select
+                [controlName]="getFilterFormControls('setOfOrSplit')"
+                valueKey="actualValue"
+                key="displayName"
+                styleClass="!w-40"
+                [options]="setOfOrSplitOptions"
+                label=""
+                name="filterGstRegistration"
+                (onValueChange)="applyFilter()"
+              >
+              </app-input-select>
+            </div>
+          </th>
+        </tr>
+      }
+    </ng-template>
+    <ng-template #body let-inbox let-editing="editing" let-ri="rowIndex">
+      <tr [formGroup]="inbox" [pEditableRow]="inbox">
+        <td>
+          <p-tableCheckbox [value]="inbox" class="pl-3"></p-tableCheckbox>
+        </td>
+
+        @if (tallyConnected && listType === bankInbox) {
+          <td>
+            <app-sync-ledgers
+              [buttonType]="buttonType.SYNC"
+              [rounded]="true"
+              severity="success"
+              (onClickPushToTallyEvent)="pushToTallyIndividual(inbox)"
+              tooltipText="Push To Tally"
+            />
+          </td>
+        }
+        <!-- <td>
+          <div class="flex items-start gap-2">
+            @if (EBankListType.INBOX === listType) {
+              @if (!editing && !isEditColumn) {
+                <app-button [buttonType]="buttonType.EDIT" severity="success" pInitEditableRow (click)="onRowEditInit(inbox)" />
+              }
+              @if (editing) {
+                <app-button [buttonType]="buttonType.SAVE" pSaveEditableRow (click)="onRowEditSave(inbox)" />
+                <app-button [buttonType]="buttonType.CANCEL" pCancelEditableRow (click)="onRowEditCancel(inbox)" />
+              }
+            }
+          </div>
+        </td> -->
+
+        <td class="!text-center">
+          <span>{{ inbox.get('srNo')?.value }}</span>
+        </td>
+        <td class="!w-32 !text-center">
+          <p-cellEditor>
+            <ng-template #input>
+              <app-input label="" [controlName]="inbox.get('date')" type="date" name="date" styleClass="!w-32 " />
+            </ng-template>
+            <ng-template #output>
+              <p class="!w-32">{{ inbox.get('date')?.value ? (inbox.get('date')?.value | date: 'dd-MM-yyyy') : '' }}</p>
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td class="!text-left !w-36">
+          <p-cellEditor>
+            <ng-template #input>
+              <app-table-input label="" [controlName]="inbox.get('description')" label="Description" type="textarea" name="description" styleClass="!w-full" />
+            </ng-template>
+            <ng-template #output>
+              <p class="!text-wrap" [pTooltip]="inbox.get('description')?.value">{{ inbox.get('description')?.value | slice: 0 : 98 }}</p>
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td class="!text-right">
+          <p-cellEditor>
+            <ng-template #input>
+              <app-table-input label="" [controlName]="inbox.get('amount')" type="currency" name="amount" styleClass="!w-40" />
+            </ng-template>
+            <ng-template #output>
+              <p>
+                {{ inbox.get('amount')?.value | formatDecimal: true }}
+              </p>
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td class="!text-center">
+          <p-cellEditor>
+            <ng-template #input>
+              <app-input-select
+                [controlName]="inbox.get('type')"
+                valueKey="actualValue"
+                key="displayName"
+                styleClass="!w-40"
+                [options]="typeData"
+                label=""
+                name="type"
+                (onValueChange)="onChangeType($event, inbox)"
+              ></app-input-select>
+            </ng-template>
+            <ng-template #output>
+              <span class="!text-center" [ngClass]="inbox.get('type')?.value === 'RECEIPT' ? 'text-green-500' : inbox.get('type')?.value === 'PAYMENT' ? 'text-red-500' : ''">{{
+                inbox.get('type')?.value
+              }}</span>
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        @if (fieldContainsValue('voucherType')) {
+          <td class="!w-20 !text-center">
+            <p-cellEditor>
+              <ng-template #input>
+                <app-ledger-select
+                  [ledgerNameControl]="inbox.get('voucherType')"
+                  [ledgerGUIDControl]="inbox.get('voucherTypeGUID')"
+                  valueKey="guid"
+                  key="purchaseVoucherType"
+                  styleClass="!w-48"
+                  [options]="voucherTypeData"
+                  label=""
+                  name="voucherType"
+                  [floatLabel]="true"
+                  (onValueChange)="onChangeVoucherType($event, inbox)"
+                ></app-ledger-select>
+              </ng-template>
+              <ng-template #output>
+                {{ inbox.get('voucherType')?.value }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+        }
+
+        <td class="!w-80">
+          @if (editing) {
+            <p-cellEditor>
+              <ng-template #input>
+                <app-ledger-master-select
+                  [ledgerNameControl]="inbox.get('partyLedger')"
+                  [ledgerGUIDControl]="inbox.get('partyLedgerGUID')"
+                  valueKey="guid"
+                  key="ledger"
+                  styleClass="!w-100"
+                  (onValueChange)="onChangePartyLedger(inbox, !editing); clearEditRow()"
+                  [options]="inbox.get('type').value === 'CONTRA' ? contrPartyLedgerData : partyLedgerData"
+                  label=""
+                  name="partyLedger"
+                  [floatLabel]="true"
+                />
+              </ng-template>
+            </p-cellEditor>
+          } @else {
+            @if (listType === bankInbox) {
+              @if (inbox.get('id')?.value === editRowId) {
+                <app-ledger-master-select
+                  [ledgerNameControl]="inbox.get('partyLedger')"
+                  [ledgerGUIDControl]="inbox.get('partyLedgerGUID')"
+                  valueKey="guid"
+                  key="ledger"
+                  styleClass="!w-80 !h-8"
+                  (onValueChange)="onChangePartyLedger(inbox, !editing); clearEditRow()"
+                  [options]="inbox.get('type').value === 'CONTRA' ? contrPartyLedgerData : partyLedgerData"
+                  label=""
+                  name="partyLedger"
+                  [floatLabel]="false"
+                />
+              } @else {
+                <p class="flex justify-between items-center border border-[#cbd5e1] rounded-md py-1 px-2.5 cursor-pointer !w-88 !h-8" (click)="setEditingRow(inbox)">
+                  <span>{{ inbox.get('partyLedger')?.value || 'No Ledger Selected' }}</span>
+                  <i class="pi pi-angle-down text-xs ml-2"></i>
+                </p>
+              }
+            } @else {
+              <p class="!w-80">{{ inbox.get('partyLedger')?.value }}</p>
+            }
+          }
+        </td>
+
+        @if (fieldContainsValue('chequeNumber')) {
+          <td class="!w-20 !text-center">
+            <p-cellEditor>
+              <ng-template #input>
+                <app-input label="" [controlName]="inbox.get('chequeNumber')" type="text" name="chequeNumber" styleClass="!w-20 " />
+              </ng-template>
+              <ng-template #output>
+                {{ inbox.get('chequeNumber')?.value }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+        }
+
+        @if (fieldContainsValue('paymentMode')) {
+          <td>
+            <p-cellEditor>
+              <ng-template #input>
+                <app-input-select
+                  [controlName]="inbox.get('paymentMode')"
+                  valueKey="actualValue"
+                  key="displayName"
+                  [options]="paymentModeData"
+                  label=""
+                  name="paymentMode"
+                  [showClear]="false"
+                ></app-input-select>
+              </ng-template>
+              <ng-template #output>
+                {{ inbox.get('paymentMode')?.value }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+        }
+
+        @if (fieldContainsValue('gstRegistration') && gstRegistrationData.length >= 1) {
+          <td>
+            <p-cellEditor>
+              <ng-template #input>
+                <app-ledger-select
+                  [ledgerNameControl]="inbox.get('gstRegistration')"
+                  [ledgerGUIDControl]="inbox.get('gstRegistrationGUID')"
+                  valueKey="guid"
+                  key="name"
+                  styleClass="!w-48"
+                  [options]="gstRegistrationData"
+                  label=""
+                  name="gstRegistration"
+                  [floatLabel]="true"
+                  (onValueChange)="onGstRegistrationChange($event, inbox)"
+                ></app-ledger-select>
+              </ng-template>
+              <ng-template #output>
+                {{ inbox.get('gstRegistration')?.value }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+        }
+
+        @if (fieldContainsValue('voucherSeries') && gstRegistrationData.length >= 1) {
+          <td>
+            <p-cellEditor>
+              <ng-template #input>
+                <app-input-select
+                  [controlName]="inbox.get('voucherSeries')"
+                  valueKey="name"
+                  key="name"
+                  [options]="voucherSeriesData"
+                  label=""
+                  name="voucherSeries"
+                  (onValueChange)="onChangeVoucherSeries($event.value, inbox)"
+                ></app-input-select>
+              </ng-template>
+              <ng-template #output>
+                {{ inbox.get('voucherSeries')?.value }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+        }
+
+        @if (fieldContainsValue('costCenter')) {
+          <td>
+            <p-cellEditor>
+              <ng-template #input>
+                <app-ledger-select
+                  [ledgerNameControl]="inbox.get('costCenter')"
+                  [ledgerGUIDControl]="inbox.get('costCenterGUID')"
+                  valueKey="guid"
+                  key="name"
+                  styleClass="!w-48"
+                  [options]="costCenterData"
+                  label=""
+                  name="costCenter"
+                  [floatLabel]="true"
+                ></app-ledger-select>
+              </ng-template>
+              <ng-template #output>
+                {{ inbox.get('costCenter')?.value }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+        }
+
+        @if (EBankListType.INBOX !== listType) {
+          <td><app-status [value]="inbox.get('processStatus')?.value ?? ''" /></td>
+        }
+
+        <td class="!w-40">
+          <div class="flex items-start gap-2">
+            @if (inbox.get('isDuplicate')?.value) {
+              <app-button [buttonType]="buttonType.DUPLICATE" tooltipText="Duplicate Invoice" [hideAutoLoading]="true" />
+            }
+            @if (EBankListType.INBOX === listType) {
+              @if (!editing && !isEditColumn) {
+                <app-button [buttonType]="buttonType.EDIT" severity="success" pInitEditableRow (click)="onRowEditInit(inbox)" />
+              }
+              @if (editing) {
+                <app-button [buttonType]="buttonType.SAVE" pSaveEditableRow (click)="onRowEditSave(inbox)" />
+                <app-button [buttonType]="buttonType.CANCEL" pCancelEditableRow (click)="onRowEditCancel(inbox)" />
+              }
+            }
+            @if ((listType === bankInbox || (listType !== bankInbox && inbox.get('totalBankSetOff')?.value > 0)) && fieldContainsValue('setoff')) {
+              <app-button
+                [buttonType]="buttonType.SET_OFF"
+                [text]="!inbox.get('totalBankSetOff')?.value"
+                [label]="inbox.get('totalBankSetOff')?.value > 0 ? inbox.get('totalBankSetOff')?.value : ''"
+                (click)="onSetOff(inbox.value)"
+              />
+            }
+
+            @if (listType === bankInbox || (listType !== bankInbox && inbox.get('totalBankSplitEntry')?.value > 0)) {
+              <app-button
+                [buttonType]="buttonType.SPLIT"
+                [text]="!inbox.get('totalBankSplitEntry')?.value"
+                [label]="inbox.get('totalBankSplitEntry')?.value > 0 ? inbox.get('totalBankSplitEntry')?.value : ''"
+                (click)="onSplitEntry(inbox.value)"
+              />
+            }
+
+            @if (inbox?.value?.errorMsg && inbox?.value?.processStatus === errorFromTallyStatus) {
+              <app-button [buttonType]="buttonType.ERROR_INFO" (onClick)="showPopover($event, inbox.value, 'error')" />
+            }
+            @if (fieldContainsValue('chat')) {
+              <app-button [buttonType]="buttonType.CHAT" (onClick)="chat(inbox.value)" />
+            }
+            @if (fieldContainsValue('info')) {
+              <app-button [buttonType]="buttonType.INFO" (onClick)="showPopover($event, inbox.value, 'info')" />
+            }
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="this.appConfig.filterPage.fields.length + (EBankListType.INBOX === listType ? 9 : 10)">
+          @if (EBankListType.INBOX === listType && !bankId) {
+            <p class="text-center">Select Bank And Bank Statement</p>
+          } @else {
+            <p class="text-center">No Bank Transaction Found.</p>
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  @if (filterDialog) {
+    <p-dialog
+      class="p-fluid"
+      [positionTop]="50"
+      [position]="'topright'"
+      showEffect="fade"
+      [header]="'Filter'"
+      [showHeader]="true"
+      [modal]="true"
+      [draggable]="false"
+      [style]="{ width: '450px', height: 'auto', top: '80px', right: '50px' }"
+      [closable]="true"
+      [(visible)]="filterDialog"
+    >
+      <ng-template pTemplate="content">
+        <hr />
+        <form [formGroup]="appConfig.filterForm">
+          <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+            <div class="flex gap-x-1 justify-between">
+              <app-input bodyClass="py-3" label="Invoice Date (From)" styleClass="max-w-56" [controlName]="getFilterFormControls('fromDate')" type="date" name="fromDate" />
+              <app-input bodyClass="py-3" label="Invoice Date (To)" styleClass="max-w-56" [controlName]="getFilterFormControls('toDate')" type="date" name="toDate" />
+            </div>
+            <div class="flex gap-x-1 justify-between">
+              <app-input
+                bodyClass="py-3"
+                label="Amount (From)"
+                styleClass="max-w-56"
+                [min]="0"
+                [controlName]="getFilterFormControls('fromAmount')"
+                type="number"
+                name="fromAmount"
+              />
+              <app-input bodyClass="py-3" label="Amount (To)" styleClass="max-w-56" [min]="0" [controlName]="getFilterFormControls('toAmount')" type="number" name="toAmount" />
+            </div>
+          </div>
+        </form>
+      </ng-template>
+      <ng-template pTemplate="footer">
+        <div class="flex justify-between">
+          <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+          <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+        </div>
+      </ng-template>
+    </p-dialog>
+  }
+
+  @if (setOffDialog) {
+    <app-set-off [setOffDialog]="setOffDialog" [setOffHeader]="setOffHeader" [setOffData]="setOffData" [isSplitEntry]="false" (onClose)="onCloseSetOffDialog()"></app-set-off>
+  }
+
+  @if (splitEntryDialog) {
+    <app-split-entry
+      [splitEntryDialog]="splitEntryDialog"
+      [splitEntryHeader]="splitEntryHeader"
+      [splitEntryData]="splitEntryData"
+      (onClose)="onCloseSplitEntryDialog()"
+    ></app-split-entry>
+  }
+
+  @if (configureDialog) {
+    <app-configure-dialog
+      [selectedData]="appConfig.filterPage.fields"
+      [configureList]="configureList"
+      [tableName]="tableName"
+      (onApplySelection)="applySelections($event)"
+      (onPopupHide)="configureDialog = false"
+    >
+    </app-configure-dialog>
+  }
+
+  @if (showAddLedgerDialog) {
+    <app-add-ledger [header]="'Add Ledger'" [displayLedgerDialog]="showAddLedgerDialog" (submit)="onCloseDialog()" />
+  }
+
+  @if (chatConfig.display) {
+    <app-chat-dialog (dialogClosed)="onDialogClosed($event)" [chatConfig]="chatConfig" />
+  }
+
+  @if (bulkUpdateDialog) {
+    <p-dialog
+      class="p-fluid"
+      showEffect="fade"
+      [header]="'Edit Multiple'"
+      [showHeader]="true"
+      [modal]="true"
+      [draggable]="false"
+      [style]="{ width: '50rem', height: 'auto' }"
+      [closable]="true"
+      [(visible)]="bulkUpdateDialog"
+    >
+      <ng-template pTemplate="content">
+        <hr />
+        <form [formGroup]="bulkUpdateForm">
+          <div class="grid grid-cols-3 w-full mt-4 gap-2 justify-between">
+            <div>
+              <app-input-select
+                styleClass="w-full"
+                [controlName]="getBulkUpdateControls('transactionType')"
+                valueKey="actualValue"
+                key="displayName"
+                [options]="typeData"
+                label="Transaction Type"
+                name="type"
+                (onValueChange)="onTransactionTypeChange()"
+                (onValueClear)="clearControl()"
+              />
+            </div>
+            <div>
+              <app-ledger-select
+                [floatLabel]="true"
+                [ledgerNameControl]="getBulkUpdateControls('partyLedger')"
+                [ledgerGUIDControl]="getBulkUpdateControls('partyLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                styleClass="w-full"
+                [options]="getBulkUpdateControls('transactionType').value === 'CONTRA' ? contrPartyLedgerData : multiSelectPartyLedgerData"
+                label="Party Ledger"
+                name="partyLedger"
+              />
+            </div>
+            <div>
+              <app-input bodyClass="py-3" label="Remove Selected Ledger" [controlName]="getBulkUpdateControls('isRemovePartyLedger')" type="checkbox" name="isRemovePartyLedger" />
+            </div>
+            <div>
+              <app-ledger-select
+                [ledgerNameControl]="getBulkUpdateControls('voucherType')"
+                [ledgerGUIDControl]="getBulkUpdateControls('voucherTypeGUID')"
+                valueKey="guid"
+                key="purchaseVoucherType"
+                styleClass=""
+                [options]="voucherTypeData"
+                label="Voucher Type"
+                name="voucherType"
+                [floatLabel]="true"
+                (onValueChange)="onVoucherTypeChange($event)"
+              ></app-ledger-select>
+            </div>
+            <div>
+              <app-ledger-select
+                [ledgerNameControl]="getBulkUpdateControls('gstRegistration')"
+                [ledgerGUIDControl]="getBulkUpdateControls('gstRegistrationGUID')"
+                valueKey="guid"
+                key="name"
+                styleClass=""
+                [options]="gstRegistrationData"
+                label="Gst Registration"
+                name="gstRegistration"
+                [floatLabel]="true"
+                (onValueChange)="onChangeGstRegistration($event)"
+              ></app-ledger-select>
+            </div>
+            <div>
+              <app-ledger-select
+                [ledgerNameControl]="getBulkUpdateControls('costCenter')"
+                [ledgerGUIDControl]="getBulkUpdateControls('costCenterGUID')"
+                valueKey="guid"
+                key="name"
+                styleClass=""
+                [options]="costCenterData"
+                label="Cost Center"
+                name="costCenter"
+                [floatLabel]="true"
+              ></app-ledger-select>
+            </div>
+
+            <div>
+              <app-input-select
+                [controlName]="getBulkUpdateControls('voucherSeries')"
+                valueKey="name"
+                key="name"
+                [options]="voucherSeriesData"
+                label="Voucher Series"
+                name="voucherSeries"
+              ></app-input-select>
+            </div>
+          </div>
+
+          <p class="error">* To select the voucher type, please first select the transaction type.</p>
+        </form>
+      </ng-template>
+      <ng-template pTemplate="footer">
+        <div class="flex justify-between">
+          <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="bulkUpdateForm.reset(); bulkUpdateDialog = false" />
+          <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onBulkFormSubmit()" />
+        </div>
+      </ng-template>
+    </p-dialog>
+  }
+
+  <p-popover #op appendTo="body">
+    @if (popUpInfo) {
+      <div class="flex flex-col justify-start">
+        @if (popUpInfo.popupType === 'info') {
+          <div>
+            <span
+              >Uploaded By: <strong>{{ selectedBankStatement?.createdBy?.displayName }}</strong>
+            </span>
+          </div>
+          <div>
+            <span
+              >Date: <strong>{{ selectedBankStatement?.createdAt | date: 'dd-MM-yyyy' }}</strong></span
+            >
+          </div>
+        } @else {
+          <div>
+            <span
+              >Error: <strong>{{ popUpInfo.selectedBank?.errorMsg }}</strong>
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </p-popover>
+
+  @if (addRuleDialog) {
+    <p-dialog
+      class="p-fluid"
+      [header]="'Add Rule'"
+      [showHeader]="true"
+      [modal]="true"
+      [draggable]="false"
+      (onHide)="onRuleSubmit(-1)"
+      [style]="{
+        minWidth: '300px',
+        maxWidth: '780px',
+        width: 'auto',
+        minHeight: '240px',
+        maxHeight: 'auto',
+        height: 'auto'
+      }"
+      [closable]="true"
+      [(visible)]="addRuleDialog"
+    >
+      <app-add-rule (submit)="onRuleSubmit($event)" [bankFileId]="this.selectedBankStatement?.id || null"></app-add-rule>
+    </p-dialog>
+  }
+</section>
+@if (showProcessDialog) {
+  <app-tally-processor [processData]="processData" (onHide)="showProcessDialog = false"></app-tally-processor>
+}
+
+@if (bankSetoffConfigDialog) {
+  <p-dialog header="Bank Setoff Config" [modal]="true" [(visible)]="bankSetoffConfigDialog" draggable="false" [style]="{ width: '30rem' }">
+    <ng-template pTemplate="content">
+      <form [formGroup]="bankSetOffConfigForm">
+        <div class="grid grid-cols-2 gap-4">
+          @for (setOff of setOffConfigData; track $index) {
+            <div>
+              <p-radioButton [inputId]="setOff.actualValue" [value]="setOff.actualValue" formControlName="setOffType"> </p-radioButton>
+              <label [for]="setOff.actualValue" class="ml-2 mr-3">{{ setOff.displayName }} </label>
+            </div>
+          }
+        </div>
+        <div class="flex justify-center mt-4 mb-1">
+          <app-button [buttonType]="buttonType.SUBMIT" label="Save" (click)="setOffConfigSubmit()" />
+        </div>
+      </form>
+    </ng-template>
+  </p-dialog>
+}

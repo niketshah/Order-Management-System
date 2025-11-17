@@ -1,0 +1,177 @@
+<p-dialog
+  class="p-fluid"
+  [header]="'Upload Statement'"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+  [style]="{ width: '50vw' }"
+  [closable]="true"
+  [(visible)]="uploadStatementDialog"
+  (onHide)="onClose()"
+>
+  <!-- <div class="text-center mb-4">
+    <img src="assets/accomation/images/next-step.svg" alt="Product Image" style="width: -webkit-fill-available !important" />
+  </div> -->
+  <hr class="mx-5" />
+
+  <div class="md:pt-3 sm:pt-1 md:px-5 sm:px-1">
+    <form [formGroup]="uploadBankStatementForm" (ngSubmit)="onSubmit()">
+      <div class="grid grid-cols-1 gap-4">
+        <div>
+          <p-floatlabel variant="on">
+            <p-select
+              id="bank"
+              [options]="bankList"
+              optionValue="id"
+              formControlName="bank"
+              class="w-full mb-2"
+              (onChange)="onChangeBank($event)"
+              [filter]="true"
+              [filterBy]="'bank.displayName,accountName,accountNumber'"
+            >
+              <ng-template let-item pTemplate="item">
+                <div class="flex align-items-center">
+                  <span class="ml-2">{{ item.bank.displayName }} - {{ item.accountName }} ({{ item.accountNumber }})</span>
+                </div>
+              </ng-template>
+
+              <ng-template let-item pTemplate="selectedItem">
+                <div class="flex align-items-center">
+                  <span class="ml-2">{{ item.bank.displayName }} - {{ item.accountName }} ({{ item.accountNumber }})</span>
+                </div>
+              </ng-template>
+            </p-select>
+            <label for="bank">Bank *</label>
+          </p-floatlabel>
+
+          <div *ngIf="uploadBankStatementForm.get('bank')?.hasError('required') && uploadBankStatementForm.get('bank')?.touched" class="error">Bank is required</div>
+        </div>
+
+        <div>
+          <div>
+            <app-input label="Date Range" (onValueChange)="onDateSelect($event)" [controlName]="getUploadStatementForm('dateRange')" type="range" name="dateRange" />
+          </div>
+        </div>
+
+        <div>
+          <p-fileupload name="myfile[]" [multiple]="false" accept=".jpg,.jpeg,.png,.pdf,.xls,.xlsx" (onSelect)="onSelectedFiles($event)">
+            <ng-template #header let-files let-chooseCallback="chooseCallback" let-clearCallback="clearCallback" let-uploadCallback="uploadCallback">
+              <div class="flex w-full flex-col items-center gap-4">
+                <div class="flex flex-col justify-center items-center w-full">
+                  <p class="p-text-secondary m-0" style="color: red">Header in file must be Present*</p>
+                  <p class="p-text-secondary m-0" style="color: red">Maximum Page Limit is 30*</p>
+                  @if (existBankStatement) {
+                    <br />
+                    <span class="p-text-secondary m-0" style="color: red">Selected Bank and Date is Already uploaded</span>
+                  }
+                </div>
+                <div
+                  class="flex items-center justify-center flex-col hover:text-gray-950 hover:cursor-pointer hover:scale-105"
+                  (keypress)="choose($event, chooseCallback)"
+                  (click)="choose($event, chooseCallback)"
+                >
+                  <i class="pi pi-cloud-upload !border-2 !rounded-full !p-8 !text-4xl"></i>
+                  <p class="mt-2 mb-0">Click here to Choose Files</p>
+                </div>
+              </div>
+            </ng-template>
+
+            <ng-template #file></ng-template>
+            <ng-template #empty>
+              <div class="flex items-center justify-center flex-col h-24">
+                <p>Drag and drop files here</p>
+              </div>
+            </ng-template>
+            <ng-template #content let-uploadedFiles="uploadedFiles" let-removeFileCallback="removeFileCallback" let-removeUploadedFileCallback="removeUploadedFileCallback">
+              @if (this.uploadBankStatementForm.controls.file.value) {
+                <div class="file-list mt-4 space-y-4">
+                  <div class="file-card bg-white shadow rounded-md p-4 border border-gray-200 flex items-center justify-between">
+                    <div class="flex items-center space-x-4" tooltipPosition="bottom" pTooltip="Preview">
+                      <div class="file-details text-start">
+                        <div class="text-gray-700 font-medium">{{ truncateFileName(uploadBankStatementForm.controls.name.value ?? '') }}</div>
+                      </div>
+                    </div>
+                    @if (uploadBankStatementForm.controls.pageCount.value) {
+                      <!-- Page Options -->
+                      <div class="flex items-center space-x-4">
+                        <!-- Start and End Page Inputs -->
+                        <div class="flex items-center space-x-2">
+                          <label for="start" class="text-gray-600">Header Page No.</label>
+                          <p-inputnumber
+                            buttonLayout="vertical"
+                            spinnerMode="vertical"
+                            id="start"
+                            type="number"
+                            formControlName="headerPageNo"
+                            [min]="1"
+                            [max]="uploadBankStatementForm.controls.pageCount.value"
+                            class="w-16"
+                          />
+                          <label for="start" class="text-gray-600">Start</label>
+                          <p-inputnumber
+                            buttonLayout="vertical"
+                            spinnerMode="vertical"
+                            id="start"
+                            type="number"
+                            formControlName="fromPage"
+                            #min
+                            [min]="1"
+                            [max]="uploadBankStatementForm.controls.pageCount.value"
+                            class="w-16"
+                          />
+                          <label for="end" class="text-gray-600">End</label>
+                          <p-inputnumber
+                            buttonLayout="horizontal"
+                            spinnerMode="horizontal"
+                            id="end"
+                            type="number"
+                            [min]="min.value ?? 1"
+                            #max
+                            [max]="uploadBankStatementForm.controls.pageCount.value"
+                            formControlName="toPage"
+                            class="w-16"
+                          />
+                        </div>
+
+                        <!-- Upload and Cancel Buttons -->
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </ng-template>
+          </p-fileupload>
+          @if (!file && uploadBankStatementForm.get('bank')?.hasError('required') && uploadBankStatementForm.get('bank')?.touched) {
+            <div class="error">File is required</div>
+          }
+        </div>
+
+        <div class="flex justify-center">
+          <app-button [buttonType]="buttonType.SUBMIT" label="Upload" tooltipText="Upload" (click)="onSubmit()" />
+        </div>
+      </div>
+    </form>
+  </div>
+</p-dialog>
+<p-dialog
+  class="p-fluid"
+  [header]="'File Password'"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{
+    minWidth: '350px',
+    height: 'auto'
+  }"
+  [closable]="true"
+  [(visible)]="showPasswordDialog"
+>
+  @if (passwordIncorrect) {
+    <span class="mb-2">Incorrect password please provide correct password</span>
+  } @else {
+    <span class="mb-2">Given file is password protected please provide password below</span>
+  }
+  <app-input [controlName]="getUploadStatementForm('password')" label="Password" type="text" name="file-password" bodyClass="my-2" />
+  <app-button [buttonType]="buttonType.PRIMARY" label="save" [rounded]="false" [text]="false" (onClick)="onPasswordSave()" />
+</p-dialog>

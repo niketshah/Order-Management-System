@@ -1,0 +1,189 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f6f7fb;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  max-width: fit-content;
+  width: 100%;
+  margin: auto;
+  padding: 20px;
+}
+
+.container .steps {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  flex-wrap: wrap;
+}
+
+.progress-section {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 20px;
+}
+
+.steps .circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  width: 40px;
+  color: #6f6c90;
+  font-size: 18px;
+  font-weight: 500;
+  border-radius: 50%;
+  background: #eff0f6;
+  border: 4px solid #eff0f6;
+  transition: all 200ms ease;
+  transition-delay: 0s;
+  z-index: 2;
+  margin-left: 10px;
+}
+
+.steps .circle.active {
+  transition-delay: 100ms;
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+.steps .progress-bar {
+  position: relative;
+  height: 8px;
+  width: 80px;
+  background: #eff0f6;
+  z-index: 1;
+  border-radius: 16px;
+  margin-right: 10px;
+}
+
+.progress-bar .indicator {
+  position: absolute;
+  height: 100%;
+  width: 0%;
+  left: 0;
+  border-radius: 16px;
+  background: #4070f4;
+  transition: all 300ms ease;
+}
+
+.container .buttons {
+  display: flex;
+  gap: 20px;
+}
+
+.buttons button {
+  padding: 8px 25px;
+  background: #4070f4;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+  transition: all 200ms linear;
+}
+
+.buttons button:active {
+  transform: scale(0.97);
+}
+
+.buttons button:disabled {
+  background: #87a5f8;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .container .steps {
+    flex-direction: row;
+  }
+
+  .steps .circle {
+    height: 30px;
+    width: 30px;
+    font-size: 16px;
+  }
+
+  .steps .progress-bar {
+    width: 60px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container[_ngcontent-ng-c46507267] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    max-width: -moz-fit-content;
+    max-width: fit-content;
+    width: 100%;
+    margin: auto;
+    padding: 0px;
+  }
+
+  .steps .circle {
+    height: 25px;
+    width: 25px;
+    font-size: 14px;
+  }
+
+  .steps .progress-bar {
+    width: 30px;
+  }
+
+  .buttons button {
+    padding: 6px 20px;
+    font-size: 14px;
+  }
+
+  .progress-section {
+    display: flex;
+    align-items: center;
+    position: relative;
+    gap: 5px;
+  }
+
+  .container .steps {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    flex-wrap: nowrap;
+  }
+
+  .steps .circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: 500;
+    border-radius: 50%;
+    border: 4px solid #eff0f6;
+    transition: all 200ms ease;
+    z-index: 2;
+    margin-left: 0px;
+  }
+}

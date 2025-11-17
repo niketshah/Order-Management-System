@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Non E-Invoice</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #ffffff;
+            font-size: 12px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #ffffff;
+            border: 1px solid #ddd;
+            max-height: 100vh;
+            height: calc(100vh - 42px);
+            padding: 20px;
+
+        }
+
+        .table-spacing {
+            height: 10px;
+        }
+
+        .company-header {
+            width: 100%;
+            height: 125px;
+            border-collapse: collapse;
+        }
+
+        .basic-details,
+        .item-details {
+            border: 1px solid black;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .border-td-basic-details,
+        .border-td-post-tax-details {
+            border: 1px solid black;
+            padding: 10px;
+        }
+
+        .border-th-item-details,
+        .border-td-item-details {
+            border: 1px solid black;
+            padding: 5px;
+
+        }
+
+        .font-term {
+            font-size: 7px;
+            color: #000;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .p0 {
+            padding: 0;
+        }
+
+        .p5 {
+            padding: 5px;
+        }
+
+        .border-top {
+            border-top: 1px solid #000;
+        }
+
+        .border-bottom {
+            border-bottom: 1px solid #000;
+        }
+
+        .minus-margin {
+            margin-top: -40px;
+            margin-bottom: -40px;
+        }
+
+        .col-3 {
+            width: 33.333%;
+        }
+
+
+        .span-supplier {
+            padding: 2px !important;
+        }
+
+        .span-padding {
+            padding: 5px 0px 5px 0px;
+        }
+
+        .w30 {
+            width: 30%;
+        }
+
+        .w70 {
+            width: 70%;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .border-summary {
+            border: 1px solid black;
+            padding: 5px;
+        }
+
+        .ml-6 {
+            margin-left: 6px;
+        }
+
+        .page-break {
+            page-break-after: always;
+        }
+
+        .narrow-container {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .table-font {
+            font-size: 9px !important;
+        }
+
+        .v-hidden {
+            visibility: hidden;
+        }
+
+        .new-border-td-item-details {
+            border-top: none !important;
+            border-right: 1px solid black !important;
+            border-bottom: none !important;
+            border-left: 1px solid black !important;
+            padding: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    {{#each data}}
+    <div class="container {{#unless @first}}narrow-container{{/unless}}">
+
+        <!--  company details -->
+        {{#if showLetterPad}}
+        <table class="company-header">
+            <tr>
+                <td>
+                    <h3 class="text-center">
+                        {{companyName}}
+                    </h3>
+                </td>
+            <tr>
+                <td class="span-padding text-center"> {{companyAdd1}}</td>
+            </tr>
+            <tr>
+                <td class="span-padding text-center"> {{companyAdd2}}</td>
+            </tr>
+            <tr>
+                <td class="span-padding text-center"> {{companyCity}}</td>
+            </tr>
+            {{#if (companyContactNo)}}
+            <tr>
+                <td class="span-padding text-center"> {{companyContactNo}}</td>
+            </tr>
+            {{/if}}
+        </table>
+        {{else}}
+        <div style="height:170px;"></div>
+        {{/if}}
+        <!-- simple receipt name and header -->
+
+        <!-- simple receipt name and header -->
+        <table style="width: 100%;">
+            <tr>
+                <td>
+                    <h3 class="text-center">Tax Invoice</h3>
+                </td>
+            </tr>
+        </table>
+
+        <!-- bill to, shop to, and invoice basic details -->
+        <table class="basic-details">
+
+            <tr>
+                <td colspan="5" class="border-td-basic-details">
+                    <p style="text-align: center; font-size: 12px"><u> Details of Receiver (Billed To)</u></p>
+
+                    <span class="span-padding">{{partyName}}</span><br>
+                    <br>
+                    <span class="span-padding">{{partyAdd1}}</span><br>
+                    <span class="span-padding">{{partyAdd2}}</span><br>
+                    <span class="span-padding">{{partyCity}}</span><br>
+                    <br><br>
+                    <span class="span-padding">GSTIN. : {{partyGSTIN}}</span><br>
+                    <span class="span-padding">PAN :{{partyPAN}}</span><br>
+                    <span class="span-padding">State : {{partyState}}</span><br>
+
+                </td>
+                <td colspan="5" class="border-td-basic-details">
+                    <p style="text-align: center;font-size: 12px"><u> Details of Consignee (Shipped To)</u></p>
+
+                    <span class="span-padding">{{shipToName}}</span><br>
+                    <br>
+                    <span class="span-padding">{{shipToAdd1}}</span><br>
+                    <span class="span-padding">{{shipToAdd2}}</span><br>
+                    <span class="span-padding">{{shipToCity}}</span><br>
+                    <br><br>
+                    <span class="span-padding">GSTIN. : {{shipToGSTIN}}</span><br>
+                    <span class="span-padding">PAN : {{shipToPAN}}</span><br>
+                    <span class="span-padding">State : {{shipToState}}</span><br>
+                </td>
+                <td colspan="4" class="border-td-basic-details">
+                    <br>
+                    <span class="span-padding">Invoice No : {{invoiceNumber}}</span><br>
+                    <span class="span-padding">Invoice Date : {{billDate}}</span><br>
+                    <span class="span-padding">Challan No. : {{challanNo}}</span><br>
+                    <span class="span-padding">Vehicle No. : {{vehicleNo}}</span><br>
+
+                    <span class="span-padding">Transport : {{transporter}}</span><br>
+                    <span class="span-padding"> L.R. No : {{lrNo}}</span><br>
+                    <span class="span-padding"> Through. : {{salesRepresentative}}</span><br>
+                    <br><br>
+                    <span class="span-padding"> Credit Days: {{creditDays}}</span><br><br>
+                </td>
+            </tr>
+
+            <!-- ITEM DETAILS -->
+            <tr>
+                <th class="border-th-item-details table-font" style="width: 10px !important;" colspan="1">Sr. No</th>
+                <th class="border-th-item-details table-font" colspan="4">Item Description</th>
+                <th class="border-th-item-details table-font" colspan="2">HSN/SAC</th>
+                <th class="border-th-item-details table-font" colspan="1">Unit</th>
+                <th class="border-th-item-details table-font" colspan="1">Quantity</th>
+                <th class="border-th-item-details table-font" colspan="2">Rate</th>
+                <th class="border-th-item-details table-font" colspan="3">Taxable Amt</th>
+            </tr>
+
+
+            <!-- Updated row -->
+            {{#each items}}
+            <tr>
+                <td class="new-border-td-item-details table-font text-center" style="width: 10px !important;"
+                    colspan="1">
+                    {{index}}
+                </td>
+                <td class="new-border-td-item-details table-font text-left" style=" white-space:normal;" colspan="4">
+                    {{#if itemName}}
+                    {{slice itemName 0 100}}
+                    {{else if itemDescription}}
+                    {{slice itemDescription 0 100}}
+                    {{/if}}
+                <td class="new-border-td-item-details table-font text-center" colspan="2">{{hsnCode}}</td>
+                <td class="new-border-td-item-details table-font" colspan="1">{{unit}}</td>
+                <td class="new-border-td-item-details table-font" colspan="1">
+                    {{#if qty}}
+                    {{formatDecimal qty 3}}
+                    {{else}}
+                    <span class="v-hidden">0</span>
+                    {{/if}}
+                </td>
+                <td class="new-border-td-item-details table-font text-right" colspan="2">
+                    {{#if rate}}
+                    {{formatDecimal rate 2}}
+                    {{else}}
+                    <span class="v-hidden">0</span>
+                    {{/if}}
+                </td>
+                <td class="new-border-td-item-details table-font text-right" colspan="3">
+                    {{#if amount}}
+                    {{formatDecimal amount 2}}
+                    {{else}}
+                    <span class="v-hidden">0</span>
+                    {{/if}}
+                </td>
+            </tr>
+            {{/each}}
+            <!-- Total row -->
+
+
+            <tr style="padding: 0;">
+                <td colspan="8" class="border-td-item-details p0">
+                    <div>
+                        <!-- <b>Supplier Type</b> -->
+
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr colspan="8">
+                                <th colspan="8" class="text-center p0"
+                                    style="border-bottom: 1px solid #000; border-collapse: collapse;"
+                                    class="border-td-item-details">
+                                    Supplier Details
+                                </th>
+                            </tr>
+                            <tr colspan="8">
+                                <td class="span-supplier"> GSTIN: {{disPatchGst}}</td>
+                            </tr>
+                            <tr>
+                                <td class="span-supplier"> PAN No.: {{disPatchPan}}</td>
+                            </tr>
+                            <tr>
+                                <td class="span-supplier"> State: {{disPatchState}} &nbsp; &nbsp; &nbsp; UDYAM No:
+                                    {{udyamNo}}</td>
+                            </tr>
+                            <tr colspan="8">
+                                <th colspan="8" class="text-center p0 border-top border-bottom">
+                                    Bank Detail.
+                                </th>
+                            </tr>
+                            <tr colspan="8">
+                                <td class="span-supplier"> Bank Name : {{bankAcName}}</td>
+                            </tr>
+                            <tr>
+                                <td class="span-supplier"> Bank Branch. : {{bankBranchName}}</td> &nbsp;
+                            </tr>
+                            <tr>
+                                <td class="span-supplier"> IFSC Code. : {{bankIfsc}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Bank
+                                    A/c. No. : {{bankAcNo}}</td>
+                            </tr>
+
+                            <tr colspan="8">
+                                <td colspan="8" class="border-top">
+                                    <span><b> Amount In Word: </b> {{totalAmountInWord}}</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                </td>
+
+                {{#if @last}}
+                <td colspan="4" class="border-td-item-details p0" style="vertical-align: top;">
+                    <div class="atalText">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td><br>Taxable Amount.</td>
+                            </tr>
+                            {{#if (op totalIGST '>' 0)}}
+                            <tr>
+                                <td>IGST</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                            </tr>
+                            {{else}}
+                            <tr>
+                                <td>CGST</td>
+                            </tr>
+                            <tr>
+                                <td>SGST</td>
+                            </tr>
+                            {{/if}}
+                            <tr>
+                                <td>
+                                    <br>
+                                    <br>
+                                    <br>
+                                    <br>
+                                    <br>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    {{#if (op posaTaxAmt1 '>' 0)}}
+                                    {{slice posaTaxParty1 0 15}} ({{posaTaxRate1}}%)
+                                    {{else}}
+                                    <br>
+                                    {{/if}}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    {{#if (op posaTaxAmt2 '>' 0)}}
+                                    {{slice posaTaxParty2 0 15}} ({{posaTaxRate2}}%)
+                                    <br>
+                                    {{else}}
+                                    <br>
+                                    <br>
+                                    {{/if}}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    {{#if (op roundOff '!=' 0)}}
+                                    Round Off.
+                                    {{/if}}
+                                    <br>
+                                    <br>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="border-top">
+                                    Bill Amount.
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+                <td colspan="2" class="border-td-item-details p0" style="vertical-align: top;">
+                    <div class="totalAmt">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td class="text-right"><br>{{formatDecimal totalTaxableAmt 2}}</td>
+                            </tr>
+                            {{#if (op totalIGST '>' 0)}}
+                            <tr>
+                                <td class="text-right">{{formatDecimal totalIGST 2}}</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                            </tr>
+                            {{else}}
+                            <tr>
+                                <td class="text-right">{{formatDecimal totalCGST 2}}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-right">{{formatDecimal totalSGST 2}}</td>
+                            </tr>
+                            {{/if}}
+                            <tr>
+                                <td>
+                                    <br>
+                                    <br>
+                                    <br>
+                                    <br>
+                                    <br>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-right">
+                                    {{#if (op posaTaxAmt1 '>' 0)}}
+                                    {{formatDecimal posaTaxAmt1 2}}
+                                    <br>
+                                    {{else}}
+                                    <br>
+                                    {{/if}}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-right">
+                                    {{#if (op posaTaxAmt2 '>' 0)}}
+                                    {{formatDecimal posaTaxAmt2 2}}
+                                    <br>
+                                    {{else}}
+                                    <br>
+                                    <br>
+                                    {{/if}}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-right">
+                                    {{#if (op roundOff '!=' 0)}}
+                                    {{formatDecimal roundOff 2}}
+                                    {{/if}}
+                                    <br>
+                                    <br>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="border-top text-right">
+                                    {{formatDecimal totalOfTotalAmount 2}}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+                {{else}}
+                <td colspan="6" class="border-td-item-details text-center">
+                    <strong>Forwarded to next page...</strong>
+                </td>
+                {{/if}}
+                {{!-- Total Amt Section --}}
+
+            </tr>
+
+        </table>
+        <!-- bank and  supplier details -->
+
+        <table class="basic-details border-none border-bottom">
+            <tr>
+                <td class="border-th-item-details p0 w70" colspan="6">
+                    <div class="term-and-note">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td class="p5">
+                                    <b>TERMS OF SUPPLY </b>
+                                    <ol style="font-size: 10px;">
+                                        {{{splitLines termAndCondition}}}
+                                    </ol>
+                                </td>
+                            </tr>
+
+                        </table>
+                    </div>
+                </td>
+
+
+                <td class="border-th-item-details w30" colspan="3">
+                    <div class="authorized-sign">
+                        <table style="width: 100%; border-collapse: collapse;" class="minus-margin">
+                            <tr>
+                                <td class="text-center"><br>For <b>{{companyName}}</b>
+                                    <br> <br> <br> <br>
+                                </td>
+                </td>
+            </tr>
+            <tr>
+                <td class="text-right"><b>Authorized Signatory</b></td>
+            </tr>
+        </table>
+    </div>
+    </td>
+    </tr>
+    </table>
+    <div class="page-break"></div>
+    </div>
+    {{/each}}
+
+    </div>
+</body>
+
+</html>

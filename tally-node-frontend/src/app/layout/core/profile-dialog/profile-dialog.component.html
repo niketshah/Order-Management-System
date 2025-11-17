@@ -1,0 +1,37 @@
+<hr class="p-mt-1 p-mb-2 profile-hr profile-hr-tag" />
+<div class="p-flex-column p-align-center">
+  @if (appName === APP_NAME.ACCOMATION) {
+    @if (!isSuperAdmin) {
+      <div class="p-2 cursor-pointer font-medium" (click)="onClickProfile()" pTooltip="Profile">
+        <i class="pi pi-user-edit profile-icon text-primary"></i>
+        <span> &nbsp;&nbsp; Profile</span>
+      </div>
+
+      <hr class="p-mt-1 p-mb-2 profile-hr profile-hr-tag" />
+
+      <div class="p-2 cursor-pointer font-medium" (click)="onClickPlan()" pTooltip="Plan">
+        <i class="pi pi-wallet profile-icon text-primary"></i>
+        <span> &nbsp;&nbsp; Plan</span>
+      </div>
+
+      <hr class="p-mt-1 p-mb-2 profile-hr profile-hr-tag" />
+    }
+
+    <div class="p-2 cursor-pointer font-medium" (click)="changePassword()" pTooltip="Change Password">
+      <i class="pi pi-unlock profile-icon text-primary"></i>
+      <span> &nbsp;&nbsp; Change Password</span>
+    </div>
+
+    <hr class="p-mt-1 p-mb-2 profile-hr profile-hr-tag" />
+  }
+  <div class="p-2 cursor-pointer font-medium" (click)="logout()" pTooltip="Log out">
+    <i class="pi pi-sign-out profile-icon text-red-700"></i>
+    <span>&nbsp; &nbsp; Log out</span>
+  </div>
+</div>
+
+@if (changePasswordDialog) {
+  <p-dialog header="Change Password" [modal]="true" [draggable]="false" [appendTo]="'body'" [(visible)]="changePasswordDialog" [style]="{ width: '35rem' }">
+    <app-change-password (onClose)="onCloseChangePassword()"></app-change-password>
+  </p-dialog>
+}

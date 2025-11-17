@@ -1,0 +1,420 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Purchase/Expense {{ listType | titlecase }}</span>
+          @if (appConfig.permissionAddOrUpload && listType === expenseInbox) {
+            <app-button [buttonType]="buttonType.UPLOAD" (click)="uploadInvoice()" />
+            <app-button [buttonType]="buttonType.ADD" tooltipText="Add Manually" (click)="addInvoiceManually()" />
+          }
+
+          @if (appConfig.permissionPushToReview && listType === expenseInbox) {
+            <app-button [buttonType]="buttonType.PUSH" tooltipText="Push to Review" (click)="pushToReview(pushToReviewStatus)" />
+          }
+
+          @if (appConfig.permissionPushBackToInbox && listType === expenseReview) {
+            <app-button [buttonType]="buttonType.REVERT" tooltipText="Revert to inbox" (click)="backToInbox(backToInboxStatus)" />
+          }
+          @if (!tallyConnected && appConfig.permissionApprove && (listType === expenseReview || listType === expenseInbox)) {
+            <app-button [buttonType]="buttonType.APPROVE" (click)="approveInvoice()" />
+          }
+          @if (tallyConnected && appConfig.permissionApprove && (listType === expenseReview || listType === expenseInbox)) {
+            <app-sync-ledgers
+              [tooltipText]="'Approve and Push to Tally'"
+              [buttonType]="buttonType.SYNC"
+              [rounded]="true"
+              [severity]="'success'"
+              (onClickPushToTallyEvent)="approveInvoice(true)"
+            ></app-sync-ledgers>
+          }
+
+          @if (appConfig.permissionDelete) {
+            <app-button [buttonType]="buttonType.DELETE" (click)="multipleDelete()" />
+          }
+          @if (appConfig.permissionDownload) {
+            <app-button [buttonType]="buttonType.DOWNLOAD" tooltipText="Download Files" (click)="downloadZip()" />
+          }
+          <app-button [buttonType]="buttonType.REFRESH" (click)="getExpenseInboxData()" />
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <app-search (onSearch)="filterGlobal($event)" [placeHolder]="'Search on Party Name...'" />
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="right">
+        <div class="p-toolbar-separator flex items-center">
+          <div class="w-60">
+            <app-tally-progress-bar [processData]="processData"></app-tally-progress-bar>
+          </div>
+          @if (tallyConnected && listType === expenseReview) {
+            <app-sync-ledgers
+              [buttonType]="buttonType.SYNC"
+              [rounded]="true"
+              [text]="false"
+              [severity]="'success'"
+              (onClickPushToTallyEvent)="approvedInvoicePushToTally()"
+              [tooltipText]="'Push all approved invoices to Tally'"
+            ></app-sync-ledgers>
+          }
+          <!-- @if (listData.length > 0) {
+            <app-button [buttonType]="buttonType.EXPORT_CSV" (click)="exportData('csv')" />
+            <app-button [buttonType]="buttonType.EXPORT_EXCEL" (click)="exportData('xlsx')" />
+          } -->
+          @if (permissionToBulkUpload) {
+            <div class="ml-3 flex gap-3"><p-toggleswitch [(ngModel)]="_commonService.isExpenseBulkMode" /> Excel Mode</div>
+          }
+          <app-button [buttonType]="buttonType.CONFIG" (click)="configure()" />
+          <app-button [buttonType]="buttonType.FILTER" (click)="filter()" />
+        </div>
+      </ng-template>
+    </p-toolbar>
+
+    <p-table
+      #dt
+      [value]="listData"
+      [(selection)]="selectedRows"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="listData.length > 0"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      [first]="first"
+      (onSort)="onSort($event)"
+      [scrollable]="true"
+      scrollHeight="calc(100vh - 13rem)"
+      showGridlines
+      stripedRows
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="selectAll" style="width: 3rem">
+            <p-tableHeaderCheckbox />
+          </th>
+          <th id="no">Sr No.</th>
+          <th id="fname" pSortableColumn="originalFileName">Filename<p-sortIcon field="originalFileName" /></th>
+          <th id="invoiceNo" pSortableColumn="invoiceNo">Invoice Number<p-sortIcon field="invoiceNo" /></th>
+          <th id="invoiceDate" pSortableColumn="invoiceDate">Invoice Date<p-sortIcon field="invoiceDate" /></th>
+          <th id="pname" pSortableColumn="partyName">Party Name<p-sortIcon field="partyName" /></th>
+          <th id="baseTotal" pSortableColumn="baseTotal">Base Total<p-sortIcon field="baseTotal" /></th>
+          @if (fieldContainsValue('subTotal')) {
+            <th id="subTotal" pSortableColumn="subTotal">Sub Total<p-sortIcon field="subTotal" /></th>
+          }
+          @if (fieldContainsValue('CGST')) {
+            <th id="CGST" pSortableColumn="CGST">CGST<p-sortIcon field="CGST" /></th>
+          }
+          @if (fieldContainsValue('SGST')) {
+            <th id="SGST" pSortableColumn="SGST">SGST<p-sortIcon field="SGST" /></th>
+          }
+          @if (fieldContainsValue('IGST')) {
+            <th id="IGST" pSortableColumn="IGST">IGST<p-sortIcon field="IGST" /></th>
+          }
+          <th id="grandTotal" pSortableColumn="grandTotal">Grand Total<p-sortIcon field="grandTotal" /></th>
+          @if (fieldContainsValue('TCS')) {
+            <th id="TCS" pSortableColumn="TCS">TCS<p-sortIcon field="TCS" /></th>
+          }
+          @if (fieldContainsValue('TDS')) {
+            <th id="TDS" pSortableColumn="TDS">TDS<p-sortIcon field="TDS" /></th>
+          }
+          <th id="status" pSortableColumn="processStatus">Status<p-sortIcon field="processStatus" /></th>
+          @if (listType === 'inbox') {
+            <th id="chat">Chat</th>
+          }
+          <th id="action">Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-inbox let-rowIndex="rowIndex">
+        <tr>
+          <td>
+            <p-tableCheckbox [value]="inbox"></p-tableCheckbox>
+          </td>
+          <td class="!text-center">{{ inbox.srNo }}</td>
+          <td>
+            @if (inbox.originalFileName) {
+              <a pTooltip="Preview Invoice" class="cursor-pointer text-primary" (click)="onPreview(inbox.S3BucketFileLocation, inbox.fileType)">{{
+                inbox.originalFileName || 'NA'
+              }}</a>
+            } @else {
+              <span class="text-black">Manually Added</span>
+            }
+          </td>
+          <td>
+            @if (appConfig.permissionEnable) {
+              <a class="cursor-pointer text-primary" (click)="onDocumentData(inbox)">{{ inbox.invoiceNo || 'NA' }}</a>
+            } @else {
+              <span>{{ inbox.invoiceNo || 'NA' }}</span>
+            }
+          </td>
+          @if (inbox.invoiceDate && inbox.invoiceDate !== '0000-00-00') {
+            <td>
+              {{ inbox.invoiceDate | date: 'dd-MM-yyyy' }}
+            </td>
+          }
+          @if (inbox.invoiceDate === '0000-00-00' || !inbox.invoiceDate) {
+            <td>-</td>
+          }
+          <td>{{ inbox.partyName || 'NA' }}</td>
+          <td class="!text-right">
+            {{ inbox.baseTotal ?? 0 | formatDecimal }}
+          </td>
+          @if (fieldContainsValue('subTotal')) {
+            <td class="!text-right">
+              {{ inbox.subTotal ?? 0 | formatDecimal }}
+            </td>
+          }
+          @if (fieldContainsValue('CGST')) {
+            <td class="!text-right">
+              {{ inbox.CGST ?? 0 | formatDecimal }}
+            </td>
+          }
+          @if (fieldContainsValue('SGST')) {
+            <td class="!text-right">
+              {{ inbox.SGST ?? 0 | formatDecimal }}
+            </td>
+          }
+          @if (fieldContainsValue('IGST')) {
+            <td class="!text-right">
+              {{ inbox.IGST ?? 0 | formatDecimal }}
+            </td>
+          }
+          <td class="!text-right">
+            {{ inbox.grandTotal ?? 0 | formatDecimal }}
+          </td>
+          @if (fieldContainsValue('TCS')) {
+            <td class="!text-right">
+              {{ inbox.TCS ?? 0 | formatDecimal }}
+            </td>
+          }
+          @if (fieldContainsValue('TDS')) {
+            <td>
+              {{ inbox.TDS ?? 0 | formatDecimal }}
+            </td>
+          }
+          <td>
+            <div class="flex items-center justify-between">
+              <app-status [value]="inbox.processStatus" />
+              @if (errorFromTallyStatus === inbox.processStatus && inbox.errorMsg?.length) {
+                <app-button [buttonType]="buttonType.ERROR_INFO" (onClick)="showPopover($event, inbox, 'error')" />
+              }
+              @if (inbox.isDuplicate) {
+                <app-button [buttonType]="buttonType.DUPLICATE" tooltipText="Duplicate Invoice" [hideAutoLoading]="true" />
+              }
+              @if (inbox.jobId && inbox.jobStatus === 'processing' && (inbox.createdAt | showAfter)) {
+                <app-button [buttonType]="buttonType.REFRESH" (click)="onJobSync(inbox.jobId)" />
+              }
+              @if (inbox.processStatus === 'processing' && inbox.documentId && (inbox.createdAt | showAfter)) {
+                <app-button [buttonType]="buttonType.REFRESH" (click)="refreshInvoice(inbox.documentId)" />
+              }
+              <!-- @if (inbox.processStatus === 'error' && (appConfig.permissionAddOrUpload || appConfig.permissionEdit)) {
+                <app-button [buttonType]="buttonType.REFRESH" tooltipText="Re upload" (click)="reUploadInvoice(inbox.id)" />
+              } -->
+            </div>
+          </td>
+          @if (listType === 'inbox') {
+            <td>
+              <app-button [buttonType]="buttonType.CHAT" (click)="chat(inbox)" />
+            </td>
+          }
+          <td>
+            <div class="flex items-center justify-between">
+              <app-button [buttonType]="buttonType.INFO" (onClick)="showPopover($event, inbox, 'info')" />
+              <app-event-list-button [refId]="inbox.id" [refName]="eventRefName.EXPENSE"></app-event-list-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="16">No Inbox Data found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+  <!-- Filter Dialog -->
+  <p-dialog
+    class="p-fluid"
+    [positionTop]="50"
+    [position]="'topright'"
+    showEffect="fade"
+    [header]="'Filter'"
+    [showHeader]="true"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '450px', height: 'auto', top: '80px', right: '50px' }"
+    [closable]="true"
+    [(visible)]="filterDialog"
+  >
+    <ng-template pTemplate="content">
+      <hr />
+      <form [formGroup]="appConfig.filterForm">
+        <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+          <app-input bodyClass="py-3" label="Invoice Number" [controlName]="getFormControls('searchInvoiceNumber')" type="text" name="searchInvoiceNumber" />
+          <div class="flex gap-x-1 justify-between">
+            <app-input
+              bodyClass="py-3"
+              label="Invoice Date (From)"
+              styleClass="max-w-56"
+              [maxDate]="getFormControls('searchInvoiceToDate').value"
+              [controlName]="getFormControls('searchInvoiceFromDate')"
+              type="date"
+              name="searchInvoiceFromDate"
+            />
+            <app-input
+              bodyClass="py-3"
+              label="Invoice Date (To)"
+              styleClass="max-w-56"
+              [minDate]="getFormControls('searchInvoiceFromDate').value"
+              [controlName]="getFormControls('searchInvoiceToDate')"
+              type="date"
+              name="searchInvoiceToDate"
+            />
+          </div>
+          <app-input bodyClass="py-3" label="Party Name" [controlName]="getFormControls('searchPartyName')" type="text" name="searchPartyName" />
+          <div class="flex gap-x-1 justify-between">
+            <app-input
+              bodyClass="py-3"
+              label="Base Total (From)"
+              styleClass="max-w-56"
+              [max]="getFormControls('searchToBaseTotal').value ?? undefined"
+              [min]="0"
+              [controlName]="getFormControls('searchFromBaseTotal')"
+              type="number"
+              name="searchFromBaseTotal"
+            />
+            <app-input
+              bodyClass="py-3"
+              label="Base Total (To)"
+              styleClass="max-w-56"
+              [min]="getFormControls('searchFromBaseTotal').value ?? 0"
+              [controlName]="getFormControls('searchToBaseTotal')"
+              type="number"
+              name="searchToBaseTotal"
+            />
+          </div>
+
+          <div class="flex gap-x-1 justify-between">
+            <app-input
+              bodyClass="py-3"
+              label="Sub Total (From)"
+              styleClass="max-w-56"
+              [max]="getFormControls('searchToSubTotal').value ?? undefined"
+              [min]="0"
+              [controlName]="getFormControls('searchFromSubTotal')"
+              type="number"
+              name="searchFromSubTotal"
+            />
+            <app-input
+              bodyClass="py-3"
+              label="Sub Total (To)"
+              styleClass="max-w-56"
+              [min]="getFormControls('searchFromSubTotal').value ?? 0"
+              [controlName]="getFormControls('searchToSubTotal')"
+              type="number"
+              name="searchToSubTotal"
+            />
+          </div>
+
+          <div class="flex gap-x-1 justify-between">
+            <app-input
+              bodyClass="py-3"
+              label="TDS/ TCS (From)"
+              styleClass="max-w-56"
+              [min]="0"
+              [max]="getFormControls('searchToTcsTotal').value ?? undefined"
+              [controlName]="getFormControls('searchFromTcsTotal')"
+              type="number"
+              name="searchFromTcsTotal"
+            />
+            <app-input
+              bodyClass="py-3"
+              label="TDS/ TCS (To)"
+              styleClass="max-w-56"
+              [min]="getFormControls('searchFromTcsTotal').value ?? 0"
+              [controlName]="getFormControls('searchToTcsTotal')"
+              type="number"
+              name="searchToTcsTotal"
+            />
+          </div>
+        </div>
+      </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+      <div class="flex justify-between w-full">
+        <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+        <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  @if (configureDialog) {
+    <app-configure-dialog
+      [selectedData]="appConfig.filterPage.fields"
+      [configureList]="configureList"
+      [tableName]="tableName"
+      (onApplySelection)="applySelections($event)"
+      (onPopupHide)="configureDialog = false"
+    />
+  }
+  @if (showUploadDialog) {
+    <app-upload-invoice invoice="expense" (submit)="onUploadInvoiceSubmit($event)" [uploadInvoiceFlag]="showUploadDialog" />
+  }
+
+  @if (chatConfig.display) {
+    <app-chat-dialog (dialogClosed)="onDialogClosed($event)" [chatConfig]="chatConfig" />
+  }
+
+  @if (previewDisplay) {
+    <p-dialog header="File Preview" [(visible)]="previewDisplay" modal="modal" [style]="{ width: '980px' }" [draggable]="false" [modal]="true" [closable]="true">
+      @if (previewType === 'pdf') {
+        <ng-container>
+          <iframe [src]="pdfUrl" class="mt-4" title="document" style="width: 100%; height: 70vh"></iframe>
+        </ng-container>
+      } @else if (previewType === 'image') {
+        <ng-container>
+          <img [src]="imageUrl" alt="document" class="mt-4" style="width: 100%; height: auto" />
+        </ng-container>
+      }
+    </p-dialog>
+  }
+}
+<p-popover #op appendTo="body">
+  @if (popUpInfo) {
+    <div class="flex flex-col justify-start">
+      @if (popUpInfo.popupType === 'info') {
+        <div>
+          <span
+            >Uploaded By: <strong>{{ popUpInfo.selectedExpense?.createdByUser?.displayName }}</strong>
+          </span>
+        </div>
+        <div>
+          <span
+            >Date: <strong>{{ popUpInfo.selectedExpense?.createdAt | date: 'dd-MM-yyyy' }}</strong></span
+          >
+        </div>
+      } @else {
+        <div>
+          <span
+            >Error: <strong>{{ popUpInfo.selectedExpense?.errorMsg }}</strong>
+          </span>
+        </div>
+      }
+    </div>
+  }
+</p-popover>
+
+@if (showProcessDialog) {
+  <app-tally-processor [processData]="processData" (onHide)="showProcessDialog = false"></app-tally-processor>
+}

@@ -1,0 +1,216 @@
+<section class="heading min-h-screen">
+  <p-toast />
+  <h2 class="mb-10">
+    {{ headingData.startOfHeading ? headingData.startOfHeading : 'Start Your' }}
+    <span>{{ headingData.middleOfHeading ? headingData.middleOfHeading : 'Free Trial' }}</span>
+    {{ headingData.lastPartOfHeading ? headingData.lastPartOfHeading : 'Today' }}
+  </h2>
+  <div class="px-32 m-auto">
+    <div class="col-12">
+      <p-card>
+        <app-process [currentStep]="activeIndex + 1"></app-process>
+        <p-steps class="hidden" [model]="routeItems" [(activeIndex)]="activeIndex" [readonly]="false"></p-steps>
+        @if (activeIndex === 0) {
+          <hr />
+        }
+        @if (activeIndex === 0) {
+          <div class="md:p-5 sm:p-1">
+            <form [formGroup]="registrationForm" (ngSubmit)="onRegistrationSubmit()">
+              <div class="p-fluid p-formgrid grid">
+                @if (listUserType.length) {
+                  <div class="text-left grid py-3">
+                    <label for="userType">Select User Type <span class="">*</span></label>
+                    <p-selectbutton [options]="listUserType" formControlName="userType" class="flex flex-wrap lg:flex-nowrap gap-5" styleClass="w-full custom-text-left">
+                      <ng-template #item let-item let-i="index">
+                        <div class="flex items-center">
+                          <img [src]="i % 2 === 0 ? businessIcon : accountingIcon" alt="img" height="30px" width="30px" class="img" />
+                          <span class="selectOne ml-2">{{ item.name }}</span>
+                        </div>
+                      </ng-template>
+                    </p-selectbutton>
+                    @if (registrationForm.get('userType')?.hasError('required') && registrationForm.get('userType')?.touched) {
+                      <div class="error">User type is required</div>
+                    }
+                  </div>
+                }
+                <div class="field col-12 md:col-12">
+                  <app-input bodyClass="py-3" label="Name*" [controlName]="getFormControls('name')" type="text" name="Name" />
+                  <app-input bodyClass="py-3" label="Organization Name*" [controlName]="getFormControls('organizationName')" type="text" name="organizationName" />
+                  <app-input bodyClass="py-3" label="Email*" [controlName]="getFormControls('email')" type="text" name="email" />
+                  <app-input bodyClass="py-3" label="Mobile No" [controlName]="getFormControls('contactNo')" [maxLength]="10" type="number" name="number" />
+                  <!-- agent code -->
+                  <app-agent-code-input (onCodeChange)="onCodeChange($event)" />
+                </div>
+                @if (!registrationFormEditFlag) {
+                  <div class="grid text-left">
+                    <ngx-recaptcha2 #captchaElem [siteKey]="siteKey" formControlName="recaptcha"> </ngx-recaptcha2>
+                    @if (registrationForm.get('recaptcha')?.hasError('required') && registrationForm.get('recaptcha')?.touched) {
+                      <div class="error">Verification is Required</div>
+                    }
+                  </div>
+                }
+              </div>
+              <div class="flex justify-center my-4">
+                @if (!showContinueButton) {
+                  <app-button [buttonType]="buttonType.SUBMIT" label="Proceed" (click)="onRegistrationSubmit()" />
+                } @else {
+                  <app-button [buttonType]="buttonType.POSITIVE" icon="" [rounded]="false" label="Continue From Step 3" (click)="continueFromStep3()" />
+                }
+              </div>
+            </form>
+          </div>
+        } @else if (activeIndex === 1) {
+          <div>
+            <form [formGroup]="informationForm" (ngSubmit)="onInformationSubmit()">
+              <div>
+                <div class="flex flex-col py-3">
+                  <label for="designation">Your Designation<span class="">*</span></label>
+                  <p-selectButton
+                    [options]="designationOptions"
+                    formControlName="designation"
+                    class="flex flex-wrap md:flex-nowrap gap-5"
+                    styleClass="w-full custom-text-left"
+                    optionLabel="icon"
+                  >
+                    <ng-template #item let-item pTemplate>
+                      <img [src]="item.icon" alt="img" class="img" height="30px" width="30px" />
+                      <span class="selectOne ml-2">{{ item.name }}</span>
+                    </ng-template>
+                  </p-selectButton>
+                  @if (informationForm.get('designation')?.hasError('required') && informationForm.get('designation')?.touched) {
+                    <div class="error mt-1">Designation is required</div>
+                  }
+                </div>
+                @if (leadsResponseData && leadsResponseData.userTypeId.name == this.userType.ACCOUNTING_FIRM) {
+                  <div class="field col-12 md:col-12 my-4">
+                    <label for="noOfAcc">No of Accountants<span class="">*</span></label>
+                    <div class="">
+                      <div class="flex flex-wrap md:flex-nowrap gap-5">
+                        @for (option of accountingInformationOptions; track option.value) {
+                          <div class="w-full">
+                            <p-radioButton name="noOfAcc" [value]="option.value" formControlName="noOfAcc" inputId="{{ option.value }}" variant="filled" size="large">
+                            </p-radioButton>
+                            <label [for]="option.value">
+                              <span class="selectOne ml-2">{{ option.name }}</span>
+                            </label>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                    @if (informationForm.get('noOfAcc')?.hasError('required') && informationForm.get('noOfAcc')?.touched) {
+                      <div class="error mt-1">No of Accountants is required</div>
+                    }
+                  </div>
+                }
+                <div class="field col-12 md:col-12 my-4">
+                  <label for="volOfAcc">Volume of Accounting Transactions (Monthly)<span class="">*</span></label>
+                  <div class="">
+                    <div class="flex flex-wrap md:flex-nowrap gap-5">
+                      @for (option of transactionVolumeOptionData; track option.value) {
+                        <div class="w-full">
+                          <p-radioButton name="volOfAcc" [value]="option.value" variant="filled" size="large" formControlName="volOfAcc" inputId="{{ option.value }}">
+                          </p-radioButton>
+                          <label [for]="option.value">
+                            <span class="selectOne ml-2">{{ option.name }}</span>
+                          </label>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                  @if (informationForm.get('volOfAcc')?.hasError('required') && informationForm.get('volOfAcc')?.touched) {
+                    <div class="error mt-1">Volume of Accounting Information is required</div>
+                  }
+                </div>
+                <div class="field col-12 md:col-12 my-4">
+                  <label for="currAccSoftware">Current Accounting Software<span class="">*</span></label>
+
+                  <div class="flex flex-col">
+                    <p-selectButton [options]="softwareOptions" formControlName="currAccSoftware" class="flex flex-wrap md:flex-nowrap gap-5" styleClass="w-full h-12">
+                      <ng-template #item let-item let-i="index" pTemplate>
+                        <div>
+                          @if (item.icon) {
+                            <img [src]="item.icon" alt="img" class="img" />
+                          } @else {
+                            <span class="selectOne ml-2">{{ item.name }}</span>
+                          }
+                        </div>
+                      </ng-template>
+                    </p-selectButton>
+                  </div>
+                  @if ((informationForm.get('currAccSoftware')?.value?.name ?? '') === 'Other') {
+                    <app-input bodyClass="py-3" label="Other Software*" [controlName]="getInfoFormControls('otherSoftware')" type="text" name="otherSoftware" />
+                  }
+                  @if (informationForm.get('currAccSoftware')?.hasError('required') && informationForm.get('currAccSoftware')?.touched) {
+                    <div class="error mt-1">Current Accounting Software is required</div>
+                  }
+                </div>
+
+                <div class="field col-12 md:col-12 my-4">
+                  <label for="industryId" class="mb-2">Industries <span class="">*</span></label>
+                  <p-select
+                    [options]="listIndustry"
+                    class="w-full"
+                    formControlName="industryId"
+                    placeholder="Select a Industry"
+                    optionLabel="name"
+                    [showClear]="false"
+                    [filter]="true"
+                    optionLabel="name"
+                  >
+                    <ng-template let-usergroup #item>
+                      <div class="flex align-items-center">
+                        <span class="ml-2">{{ usergroup?.name }}</span>
+                      </div>
+                    </ng-template>
+                  </p-select>
+                  @if (informationForm.get('industryId')?.hasError('required') && informationForm.get('industryId')?.touched) {
+                    <div class="error mt-1">Industries are required</div>
+                  }
+                </div>
+              </div>
+              <div class="flex justify-between">
+                <app-button [buttonType]="buttonType.NEGATIVE" icon="" [rounded]="false" tooltipText="Previous Step" label="Previous Step" (click)="prevPage()" />
+                <app-button [buttonType]="buttonType.SUBMIT" label="Proceed" (click)="onInformationSubmit()" />
+              </div>
+            </form>
+          </div>
+        } @else if (activeIndex === 2) {
+          <div>
+            <div class="flex justify-start flex-wrap">
+              @for (card of planCards; track card.id) {
+                <app-plan-card [card]="card" class="p-4 h-full flex flex-col w-full lg:w-1/4" (onSelectPlan)="onPlanPricingClick($event)" />
+              } @empty {
+                <section class="m-auto">
+                  <h2>No Plans Found!</h2>
+                </section>
+              }
+            </div>
+          </div>
+        }
+      </p-card>
+    </div>
+  </div>
+</section>
+
+<p-dialog [(visible)]="showLoginPopup" [draggable]="false" [modal]="true" [closable]="false" sh>
+  <section>
+    <div class="text-center">
+      <img
+        class="w-100"
+        height="auto"
+        width="auto"
+        alt="accomation"
+        src="assets/accomation/images/loginPlan/welcome.svg"
+        style="background: linear-gradient(180deg, #3a3df4, transparent); margin-top: 24px"
+        alt="Product Image"
+      />
+    </div>
+    <div class="confirm-form-container">
+      <p-card>
+        <div class="flex justify-center mt-4">
+          <app-button [buttonType]="buttonType.POSITIVE" icon="" class="w-full" [rounded]="false" tooltipText="Login Here" label="Login Here" (click)="OnConfirmClick()" />
+        </div>
+      </p-card>
+    </div>
+  </section>
+</p-dialog>

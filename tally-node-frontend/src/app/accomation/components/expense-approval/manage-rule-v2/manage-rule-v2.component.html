@@ -1,0 +1,452 @@
+<p-toolbar>
+  <ng-template pTemplate="left">
+    <div class="p-toolbar-separator">
+      <span class="md:mr-3 sm:mr-2 toolbar-header">Manage Category & Rule</span>
+      <app-button [buttonType]="buttonType.ADD" tooltipText="Add Manually" (click)="onAdd($event)" />
+    </div>
+  </ng-template>
+  <ng-template pTemplate="center">
+    <div class="flex flex-wrap justify-between gap-2 mt-2 ml-2">
+      <div class="!w-60">
+        <app-input-select
+          [controlName]="getFilterFormControls('categoryName')"
+          valueKey="name"
+          key="name"
+          [options]="categoryData"
+          label=""
+          [placeHolder]="'Filter by Categories'"
+          name="name"
+          [type]="'multi-select'"
+          [selectAll]="false"
+          styleClass="!w-72 common-toolbar-searchbox-size"
+          (onValueChange)="filterRecords()"
+          (onValueClear)="filterRecords()"
+        >
+        </app-input-select>
+      </div>
+      <div class="!w-60">
+        <app-input-select
+          [controlName]="getFilterFormControls('approverName')"
+          valueKey="displayName"
+          key="displayName"
+          [options]="expenseApprovalUsers"
+          label=""
+          [placeHolder]="'Filter by Approvers'"
+          name="name"
+          [type]="'multi-select'"
+          [selectAll]="false"
+          styleClass="!w-72 common-toolbar-searchbox-size"
+          (onValueChange)="filterRecords()"
+          (onValueClear)="filterRecords()"
+        >
+        </app-input-select>
+      </div>
+      <div class="!w-60">
+        <app-input-select
+          [controlName]="getFilterFormControls('categoryFilters')"
+          valueKey="value"
+          key="name"
+          [options]="categoryFilterData"
+          label=""
+          [placeHolder]="'Filter by Records'"
+          name="name"
+          [type]="'multi-select'"
+          [selectAll]="false"
+          styleClass="!w-72 common-toolbar-searchbox-size"
+          (onValueChange)="filterRecords()"
+          (onValueClear)="filterRecords()"
+        >
+        </app-input-select>
+      </div>
+    </div>
+  </ng-template>
+  <ng-template pTemplate="right">
+    <app-button [buttonType]="buttonType.INFO" [icon]="'pi pi-sort-alpha-up'" tooltipText="Sort A to Z" (click)="onSortAsc()" />
+    <app-button [buttonType]="buttonType.INFO" [icon]="'pi pi-sort-alpha-down-alt'" tooltipText="Sort Z to A" (click)="onSortDesc()" />
+  </ng-template>
+</p-toolbar>
+
+<div class="bg-white rounded-lg border border-gray-200">
+  <p-accordion>
+    <form [formGroup]="formWrapper">
+      <div formArrayName="expenseRules">
+        <div class="grid grid-cols-1 gap-4">
+          @for (item of _expenseRuleFormService.expenseRuleForm.controls; track item.controls.categoryId; let expenseRuleIndex = $index) {
+            <p-accordion-panel [value]="$index">
+              <p-accordion-header>
+                <table class="w-full">
+                  <tr>
+                    <td>
+                      <div class="flex items-center !w-80">
+                        @if (!item.get('isEditing')?.value) {
+                          <div class="flex mr-2">
+                            <app-button [buttonType]="buttonType.EDIT" tooltipText="Edit" (click)="onEdit($event, item)" />
+                          </div>
+                        }
+                        <span class="font-bold">{{ item.get('categoryName')?.value }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <p-tag
+                        icon="pi pi-info-circle"
+                        severity="info"
+                        class="mx-2"
+                        (click)="showPopover($event, item, 'assignee')"
+                        [value]="'Approver ' + -getCurrentAssignments(item)!.length"
+                      />
+                      <p-tag
+                        icon="pi pi-info-circle"
+                        severity="info"
+                        class="mx-2"
+                        (click)="showPopover($event, item, 'rules')"
+                        [value]="'Rules -' + item.controls.rules.controls.length"
+                      />
+                      <p-tag
+                        icon="pi pi-info-circle"
+                        severity="info"
+                        class="mx-2"
+                        [value]="'Auto Mapping - ' + item.get('autoMappedExpenseCount')?.value"
+                        (click)="preventEvent($event)"
+                      />
+
+                      <p-tag icon="pi pi-info-circle" severity="info" class="mx-2" (click)="showPopover($event, item, 'invoices')" value="Invoices" class="mx-2" />
+                      <!-- <p-tag
+                        icon="pi pi-info-circle"
+                        severity="warn"
+                        class="mx-2"
+                        [value]="'Pending Invoice - ' + item.get('expensePendingApprovalsCount')?.value"
+                        (click)="preventEvent($event)"
+                      />
+
+                      <p-tag
+                        icon="pi pi-check"
+                        severity="success"
+                        class="mx-2"
+                        [value]="'Approved Invoice - &nbsp;' + item.get('expenseApprovedApprovalsCount')?.value"
+                        (click)="preventEvent($event)"
+                      />
+                      <p-tag
+                        icon="pi pi-times"
+                        severity="danger"
+                        class="mx-2"
+                        [value]="'Rejected Invoice - &nbsp;' + item.get('expenseRejectedApprovalsCount')?.value"
+                        (click)="preventEvent($event)"
+                      /> -->
+                    </td>
+
+                    <td>
+                      <div class="flex items-center justify-end ml-auto mr-5">
+                        <span
+                          (click)="
+                            activeInActiveCategory(
+                              $event,
+                              getControlNumber(item.controls.categoryId.value),
+                              item.get('status')?.value === 'active' ? eStatus.DEACTIVE : eStatus.ACTIVE
+                            )
+                          "
+                          [ngClass]="{
+                            'bg-green-100 text-green-500': item.get('status')?.value === 'active',
+                            'bg-red-100 text-red-500': item.get('status')?.value !== 'active'
+                          }"
+                          class="px-3 py-1 rounded-full text-sm font-medium"
+                        >
+                          {{ item.get('status')?.value | titlecase }}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </p-accordion-header>
+
+              <p-accordion-content class="overflow-y-auto">
+                <div class="flex w-full bg-gray-50 p-4 space-x-4">
+                  <div class="flex-1 rounded-lg overflow-y-auto">
+                    <div class="bg-gray-50">
+                      <div class="mx-auto rounded-lg">
+                        @for (rule of item.controls.rules.controls; track rule.controls.id; let ruleIndex = $index) {
+                          <div class="card !mb-4" [ngClass]="{ 'p-custom-striped-even': ruleIndex % 2 === 0 }">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-3 mb-4 mt-4">
+                              <div>
+                                <app-input
+                                  label="From Amount"
+                                  [max]="rule.controls.toAmount.value === 0 ? null : rule.controls.toAmount.value"
+                                  [controlName]="_expenseRuleFormService.getControl(rule, 'fromAmount')"
+                                  name="fromAmount"
+                                  type="currency"
+                                />
+                              </div>
+
+                              <div>
+                                <app-input
+                                  label="To Amount"
+                                  [min]="rule.controls.fromAmount.value"
+                                  [controlName]="_expenseRuleFormService.getControl(rule, 'toAmount')"
+                                  name="toAmount"
+                                  type="currency"
+                                />
+                              </div>
+                              <div></div>
+                              <div>
+                                <div class="flex gap-4">
+                                  <div class="w-full flex items-center justify-end">
+                                    @if (getControlNumber(rule.controls.id.value)) {
+                                      @if (!rule.controls.isEditing?.value) {
+                                        <app-button
+                                          [buttonType]="buttonType.EDIT"
+                                          [hideAutoLoading]="true"
+                                          [rounded]="true"
+                                          [tooltipText]="'Edit Rule'"
+                                          (onClick)="onEditRule(rule)"
+                                        />
+                                      } @else {
+                                        <app-button
+                                          [buttonType]="buttonType.SAVE"
+                                          [hideAutoLoading]="true"
+                                          [rounded]="true"
+                                          [tooltipText]="'Save Changes'"
+                                          (onClick)="onUpdateRule(rule)"
+                                        />
+                                        <app-button
+                                          [buttonType]="buttonType.CANCEL"
+                                          [hideAutoLoading]="true"
+                                          [rounded]="true"
+                                          [tooltipText]="'Discard'"
+                                          (onClick)="onDiscardRule(expenseRuleIndex, ruleIndex, rule)"
+                                        />
+                                      }
+
+                                      <app-button
+                                        [buttonType]="buttonType.DELETE"
+                                        [hideAutoLoading]="true"
+                                        [rounded]="true"
+                                        [tooltipText]="'Delete Rule'"
+                                        (onClick)="onRuleDelete(getControlNumber(rule.controls.id.value))"
+                                      />
+                                    } @else {
+                                      <app-button
+                                        [buttonType]="buttonType.SAVE"
+                                        [hideAutoLoading]="true"
+                                        [rounded]="true"
+                                        [tooltipText]="'Save Rule'"
+                                        (onClick)="onSaveRule(rule)"
+                                      />
+                                      <app-button
+                                        [buttonType]="buttonType.DELETE"
+                                        [hideAutoLoading]="true"
+                                        [rounded]="true"
+                                        [tooltipText]="'Remove Rule'"
+                                        (onClick)="onRemoveRule(expenseRuleIndex, ruleIndex)"
+                                      />
+                                    }
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div>
+                              <span class="text-lg font-semibold text-gray-900 mb-3">Approvers</span>
+
+                              <div class="flex flex-col md:flex-row items-center gap-4">
+                                <!-- Approvers -->
+                                @for (approvalUser of rule.controls.ruleApprovers.controls; track approvalUser.controls.approverId; let approvalUserIndex = $index) {
+                                  <div
+                                    class="relative rounded-lg p-8 w-full md:w-76"
+                                    [ngClass]="{
+                                      'bg-blue-50 border-blue-200': approvalUserIndex === 0,
+                                      'bg-orange-50 border-orange-200': approvalUserIndex === 1,
+                                      'bg-red-50 border-red-200': approvalUserIndex === 2
+                                    }"
+                                  >
+                                    @if (rule.controls.isEditing?.value) {
+                                      @if (
+                                        approvalUserIndex !== rule.controls.ruleApprovers.controls.length - 1 ||
+                                        rule.controls.ruleApprovers.controls.length === 2 ||
+                                        rule.controls.ruleApprovers.controls.length === 3
+                                      ) {
+                                        <button class="absolute top-2 left-2 rounded-full text-red-600 transition-colors duration-300 cursor-pointer">
+                                          <i class="pi pi-minus" (click)="_expenseRuleFormService.removeApprover(expenseRuleIndex, ruleIndex, approvalUserIndex)"></i>
+                                        </button>
+                                      }
+
+                                      @if (rule.controls.ruleApprovers.controls.length < 3 && approvalUserIndex === rule.controls.ruleApprovers.controls.length - 1) {
+                                        <i
+                                          class="pi pi-plus absolute top-2 right-2 rounded-full text-blue-600 cursor-pointer"
+                                          (click)="_expenseRuleFormService.addApprover(expenseRuleIndex, ruleIndex, null, false)"
+                                        ></i>
+                                      }
+                                    }
+
+                                    <div class="relative">
+                                      <app-input-select
+                                        [options]="_expenseRuleFormService.getAvailableUsers(expenseRuleIndex, ruleIndex, approvalUserIndex, expenseApprovalUsers)"
+                                        valueKey="id"
+                                        key="displayName"
+                                        [controlName]="approvalUser.controls.approverId"
+                                        [label]="'Approver ' + (+approvalUserIndex + 1)"
+                                        name="approver"
+                                      />
+                                    </div>
+                                  </div>
+
+                                  @if (approvalUserIndex < rule.controls.ruleApprovers.controls.length - 1) {
+                                    <div class="hidden md:block text-gray-400">
+                                      <i class="pi pi-arrow-right"> </i>
+                                    </div>
+                                  }
+                                }
+                              </div>
+                            </div>
+                          </div>
+                        }
+                        <div class="w-full flex items-center justify-between my-4">
+                          <div class="card !p-2 w-full">
+                            <app-button
+                              [buttonType]=""
+                              [hideAutoLoading]="true"
+                              [rounded]="false"
+                              styleClass="mx-4 my-6"
+                              [label]="' + Add New Rule '"
+                              tooltipText=""
+                              (click)="addNewRule(expenseRuleIndex, item)"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="w-80 bg-white rounded-lg shadow p-4">
+                    <div class="mb-3">
+                      <div class="text-blue-600 font-semibold">{{ item.get('categoryName')?.value }}</div>
+                      <div class="text-ls text-gray-500">Created By : {{ item.get('createdBy')?.value }}</div>
+                    </div>
+
+                    <div class="mb-4">
+                      <div class="font-medium mb-2">Current Assignments</div>
+                      @if (getCurrentAssignments(item)!.length) {
+                        @for (assignUser of getCurrentAssignments(item); track assignUser.id; let assignUserIndex = $index) {
+                          <div class="flex items-center space-x-2">
+                            <span class="w-2 h-2 rounded-full" [class.bg-blue-500]="assignUserIndex % 2 === 0" [class.bg-green-500]="assignUserIndex % 2 !== 0"></span>
+                            <span>{{ assignUser.displayName }}</span>
+                          </div>
+                        }
+                      }
+                    </div>
+
+                    <!-- <div class="mb-4">
+                    <div class="font-medium mb-2">Auto-mapping Rules</div>
+                    <div class="mb-2">
+                      <div class="text-xs text-gray-500">Seller Keywords:</div>
+                      <div class="flex flex-wrap gap-1 mt-1">
+                        <span class="text-xs bg-gray-100 px-2 py-0.5 rounded">Microsoft</span>
+                        <span class="text-xs bg-gray-100 px-2 py-0.5 rounded">Adobe</span>
+                        <span class="text-xs bg-gray-100 px-2 py-0.5 rounded">Slack</span>
+                      </div>
+                    </div>
+                    <div class="text-xs text-gray-500">Amount Range: $0 - $5,000</div>
+                  </div> -->
+
+                    <!-- Statistics -->
+                    <div class="flex space-x-4">
+                      <div class="flex-1 text-center p-5 rounded bg-green-100 text-green-700">
+                        <div class="text-lg font-semibold">{{ item.get('expenseApprovalsCount')?.value }}</div>
+                        <div class="text-lg text-gray-500">Pending Invoices</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </p-accordion-content>
+            </p-accordion-panel>
+          }
+        </div>
+      </div>
+    </form>
+  </p-accordion>
+</div>
+
+<p-dialog class="p-fluid" [(visible)]="modalData.showModal" [header]="modalData.modalHeader" [modal]="true" [draggable]="false" [style]="{ width: '60rem' }">
+  @if (modalData.showModal) {
+    <app-add-edit-category [modalData]="modalData" (onClose)="onClose()" />
+  }
+</p-dialog>
+
+<p-popover #op appendTo="body">
+  @if (popUpInfo) {
+    <div class="bg-white rounded-lg shadow-lg p-4 w-72 text-gray-800">
+      @if (popUpInfo.popupType === 'assignee') {
+        <div class="mb-3 border-b-2 pb-2">
+          <h3 class="text-lg font-semibold text-blue-600">Assigned Users</h3>
+        </div>
+        <div class="space-y-2">
+          @if (convertToArray(popUpInfo.selectedData?.currentAssignments).length) {
+            @for (item of convertToArray(popUpInfo.selectedData?.currentAssignments); track $index) {
+              <div class="flex items-center justify-between p-2 rounded-md bg-gray-50 hover:bg-gray-100 transition-transform transform hover:translate-y-[-2px] shadow-sm">
+                <span class="text-sm text-gray-700">{{ item.displayName }}</span>
+              </div>
+            }
+          } @else {
+            <div class="flex items-center justify-between p-2 rounded-md bg-white hover:bg-white transition-transform transform hover:translate-y-[-2px] shadow-sm cursor-pointer">
+              <span class="text-sm text-gray-700">No Assignee Found</span>
+            </div>
+          }
+        </div>
+      } @else if (popUpInfo.popupType === 'rules') {
+        <div class="mb-3 border-b-2 pb-2">
+          <h3 class="text-lg font-semibold text-blue-600">Rules</h3>
+        </div>
+        <div class="space-y-2">
+          @if (popUpInfo.selectedData?.rules?.length) {
+            @for (item of popUpInfo.selectedData?.rules; track $index) {
+              <div class="flex items-center justify-between p-2 rounded-md bg-gray-50 hover:bg-gray-100 transition-transform transform hover:translate-y-[-2px] shadow-sm">
+                <span class="text-sm font-semibold text-blue-600">{{ $index + 1 }}.</span>
+                <span class="text-sm text-gray-700">{{ item.fromAmount }} - {{ item.toAmount }}</span>
+              </div>
+            }
+          } @else {
+            <div class="flex items-center justify-between p-2 rounded-md bg-white hover:bg-white transition-transform transform hover:translate-y-[-2px] shadow-sm cursor-pointer">
+              <span class="text-sm text-gray-700">No Rules Found</span>
+            </div>
+          }
+        </div>
+      } @else if (popUpInfo.popupType === 'invoices') {
+        <div class="mb-3 border-b-2 pb-2">
+          <h3 class="text-lg font-semibold text-blue-600">Invoices</h3>
+        </div>
+        <div class="space-y-2">
+          <div
+            class="flex items-center justify-between p-2 rounded-md bg-yellow-200 hover:bg-yellow-300 transition-transform transform hover:translate-y-[-2px] shadow-sm cursor-pointer"
+            [pTooltip]="'Click to Navigate Inbox'"
+            (click)="navigateInbox('pendingApprovals', popUpInfo.selectedData)"
+          >
+            <span class="text-sm text-gray-700">Pending Invoices</span>
+            <span class="text-sm font-semibold text-warning-500">
+              {{ popUpInfo.selectedData?.expensePendingApprovalsCount }}
+            </span>
+          </div>
+
+          <div
+            class="flex items-center justify-between p-2 rounded-md bg-green-200 hover:bg-green-300 transition-transform transform hover:translate-y-[-2px] shadow-sm cursor-pointer"
+            [pTooltip]="'Click to Navigate Inbox'"
+            (click)="navigateInbox('approvedApprovals', popUpInfo.selectedData)"
+          >
+            <span class="text-sm text-gray-700">Approved Invoices</span>
+            <span class="text-sm font-semibold text-success-500">
+              {{ popUpInfo.selectedData?.expenseApprovedApprovalsCount }}
+            </span>
+          </div>
+
+          <div
+            class="flex items-center justify-between p-2 rounded-md bg-red-200 hover:bg-red-300 transition-transform transform hover:translate-y-[-2px] shadow-sm cursor-pointer"
+            [pTooltip]="'Click to Navigate Inbox'"
+            (click)="navigateInbox('rejectedApprovals', popUpInfo.selectedData)"
+          >
+            <span class="text-sm text-gray-700">Rejected Invoices</span>
+            <span class="text-sm font-semibold text-danger-500">
+              {{ popUpInfo.selectedData?.expenseRejectedApprovalsCount }}
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</p-popover>

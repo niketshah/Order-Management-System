@@ -1,0 +1,154 @@
+<p-dialog
+  class="p-fluid"
+  header="Upload Invoice"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '1080px', height: 'auto' }"
+  [closable]="true"
+  (onHide)="onClose()"
+  [(visible)]="uploadInvoiceFlag"
+>
+  <p-fileupload name="demo[]" #fileUpload (onSelect)="onFileSelect($event)" [multiple]="true" accept="image/*, .pdf" mode="advanced">
+    <ng-template #header let-chooseCallback="chooseCallback">
+      <div class="flex w-full flex-col items-center gap-4">
+        <div class="flex justify-center w-full">
+          <p class="p-text-secondary m-0" style="color: red">Max limit: 10 files *</p>
+        </div>
+        <div class="flex justify-between w-full">
+          <p class="p-text-secondary m-0"><strong>Credit Balance:</strong> {{ companyCreditBalance }}</p>
+          <p class="p-text-secondary m-0"><strong>Total Pages:</strong> {{ calculateTotalPageCount() }}</p>
+        </div>
+        <div class="flex justify-between w-full">
+          <p class="p-text-secondary m-0"><strong>Uploaded Files:</strong> {{ getUploadedFileCount() }}</p>
+          <p class="p-text-secondary m-0"><strong>Remaining Files:</strong> {{ getRemainingFileCount() }}</p>
+        </div>
+        @if (this.invoice === 'expense-approval') {
+          <div class="flex justify-between w-full">
+            <app-input-select type="select" styleClass="!w-72" label="Category" [options]="categories" valueKey="id" key="name" [controlName]="selectedCategory" name="name" />
+          </div>
+        }
+
+        <div
+          class="flex items-center justify-center flex-col hover:text-gray-950 hover:cursor-pointer hover:scale-105"
+          (keypress)="choose($event, chooseCallback)"
+          (click)="choose($event, chooseCallback)"
+        >
+          <i class="pi pi-cloud-upload !border-2 !rounded-full !p-8 !text-4xl"></i>
+          <p class="mt-2 mb-0">Click here to Choose Files</p>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template #file></ng-template>
+    <ng-template #empty>
+      <div class="flex items-center justify-center flex-col h-24">
+        <p>Drag and drop files here</p>
+      </div>
+    </ng-template>
+    <ng-template #content let-uploadedFiles="uploadedFiles" let-removeFileCallback="removeFileCallback" let-removeUploadedFileCallback="removeUploadedFileCallback">
+      @if (files.length > 0) {
+        <div class="file-list mt-4 space-y-4">
+          @for (file of files; track file.name) {
+            <div class="file-card bg-white shadow rounded-md p-4 border border-gray-200 flex items-center justify-between">
+              <!-- File Thumbnail and Details -->
+              <div class="flex items-center space-x-4" tooltipPosition="bottom" (click)="onPreview(file)" (keydown)="onPreview(file)" pTooltip="Preview">
+                <div class="file-thumbnail">
+                  @if (file.thumbnail) {
+                    <img [src]="file.thumbnail" alt="Thumbnail" class="w-8 h-8 rounded-md" />
+                  } @else if (!file.thumbnail && file.type === 'application/pdf') {
+                    <i class="pi pi-file !text-4xl text-gray-500 w-8 h-8"></i>
+                  }
+                </div>
+                <div class="file-details text-start">
+                  <div class="text-gray-700 font-medium">{{ truncateFileName(file.name, 20) }}</div>
+                </div>
+              </div>
+
+              <!-- Page Options -->
+              @if (file.pageCount && file.pageCount > 1 && file.showRadioButtons) {
+                <div class="flex items-center space-x-4">
+                  <!-- Start and End Page Inputs -->
+                  <div class="flex items-center space-x-2">
+                    <label for="start-{{ file.name }}" class="text-gray-600">Start</label>
+                    <p-inputnumber
+                      buttonLayout="vertical"
+                      spinnerMode="vertical"
+                      id="start-{{ file.name }}"
+                      type="number"
+                      #min="ngModel"
+                      [min]="1"
+                      [max]="file.pageCount"
+                      [(ngModel)]="file.fromPage"
+                      class="w-16"
+                    />
+                    <label for="end-{{ file.name }}" class="text-gray-600">End</label>
+                    <p-inputnumber
+                      buttonLayout="horizontal"
+                      spinnerMode="horizontal"
+                      id="end-{{ file.name }}"
+                      type="number"
+                      [min]="min.value"
+                      #max="ngModel"
+                      [max]="file.pageCount"
+                      [class.ng-invalid]="max.value < min.value"
+                      [(ngModel)]="file.toPage"
+                      class="w-16"
+                    />
+                    <label for="{{ invoiceType.SINGLE_INVOICE }}">
+                      <p-radiobutton
+                        size="large"
+                        inputId="{{ invoiceType.SINGLE_INVOICE }}"
+                        type="radio"
+                        name="pageCount-{{ file.name }}"
+                        [value]="invoiceType.SINGLE_INVOICE"
+                        [(ngModel)]="file.invoiceType"
+                      />
+                      Single Invoice
+                    </label>
+
+                    <label for="{{ invoiceType.MULTIPLE_INVOICE }}">
+                      <p-radiobutton
+                        size="large"
+                        inputId="{{ invoiceType.MULTIPLE_INVOICE }}"
+                        type="radio"
+                        name="pageCount-{{ file.name }}"
+                        [value]="invoiceType.MULTIPLE_INVOICE"
+                        [(ngModel)]="file.invoiceType"
+                      />
+                      Multiple Invoice with single page
+                    </label>
+                  </div>
+
+                  <!-- Upload and Cancel Buttons -->
+                  @if (!file.uploaded) {
+                    <app-button [buttonType]="buttonType.UPLOAD" (click)="onPdfUpload(file)" />
+                    <app-button [buttonType]="buttonType.CANCEL" (click)="onCancel(file, removeFileCallback)" />
+                  } @else {
+                    <app-button [buttonType]="buttonType.APPROVE" tooltipText="Uploaded" />
+                  }
+                </div>
+              } @else {
+                <div class="flex items-center space-x-4">
+                  @if (file.uploaded) {
+                    <app-button [buttonType]="buttonType.APPROVE" tooltipText="Uploaded" />
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </ng-template>
+  </p-fileupload>
+</p-dialog>
+
+<p-dialog header="File Preview" [(visible)]="previewDisplay" modal="modal" [style]="{ width: '980px' }" [draggable]="false" [modal]="true" [closable]="true">
+  @if (previewType === 'pdf') {
+    <ng-container>
+      <iframe [src]="pdfUrl" class="mt-4" style="width: 100%; height: 70vh"></iframe>
+    </ng-container>
+  } @else if (previewType === 'image') {
+    <ng-container>
+      <img [src]="imageUrl" class="mt-4" style="width: 100%; height: auto" />
+    </ng-container>
+  }
+</p-dialog>

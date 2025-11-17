@@ -1,0 +1,48 @@
+<div class="col-12">
+  <p-card>
+    <div class="p-toolbar-separator page-header">
+      <span class="md:mr-3 mb-4 sm:mr-2 toolbar-header"> Profile</span>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 mt-3" [formGroup]="myProfileForm">
+      <div>
+        <p-floatlabel variant="on">
+          <input id="name" formControlName="name" pInputText class="w-full" />
+          <label for="name">Name</label>
+        </p-floatlabel>
+      </div>
+      <div>
+        <p-floatlabel variant="on">
+          <input id="email" formControlName="email" pInputText class="w-full" />
+          <label for="email">E-mail</label>
+        </p-floatlabel>
+      </div>
+      <div>
+        <p-floatlabel variant="on">
+          <input id="phoneNo" formControlName="phoneNo" pInputText class="w-full" />
+          <label for="phoneNo">Phone No.</label>
+        </p-floatlabel>
+      </div>
+      <div>
+        <p-floatlabel variant="on">
+          <input id="role" formControlName="role" pInputText class="w-full" />
+          <label for="role">Role</label>
+        </p-floatlabel>
+      </div>
+
+      <div>
+        <p-floatlabel variant="on">
+          <input id="orgName" formControlName="orgName" pInputText class="w-full" />
+          <label for="orgName">Organization Name</label>
+        </p-floatlabel>
+      </div>
+
+      <div>
+        <p-floatlabel variant="on">
+          <input id="orgAdminName" formControlName="orgAdminName" pInputText class="w-full" />
+          <label for="orgAdminName">Organization Admin Name</label>
+        </p-floatlabel>
+      </div>
+    </div>
+  </p-card>
+</div>

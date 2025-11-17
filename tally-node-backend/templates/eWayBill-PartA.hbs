@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part A - Slip</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f5f5f5;
+            font-size: 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #ffffff;
+            border: 1px solid #ddd;
+            padding: 20px;
+            max-height: 100vh;
+            height: calc(100vh - 42px);
+        }
+
+        h1,
+        h2 {
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 5px;
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid #ddd;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        .header,
+        .footer {
+            text-align: center;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .highlight {
+            font-weight: bold;
+        }
+
+        .center-image {
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            height: 50px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <table>
+            <tr>
+                <td>
+                    <h2 style="padding:0; margin:0">Part - A Slip</h2>
+                </td>
+            </tr>
+        </table>
+        <table>
+            <tr>
+                <td>Unique No.</td>
+                <td class="highlight">{{ewbNo}}</td>
+            </tr>
+            <tr>
+                <td>Entered Date</td>
+                <td class="highlight">{{ewayBillDate}}</td>
+            </tr>
+            <tr>
+                <td>Entered By</td>
+                <td class="highlight">{{fromGstin}} - {{fromTrdName}}</td>
+            </tr>
+            <tr>
+                <td>Valid From</td>
+                <td class="highlight">Not Valid for Movement as Part B is not entered [1Kms]</td>
+            </tr>
+            <tr>
+                <td colspan="2"><b>Part A</b></td>
+            </tr>
+            <tr>
+                <td>GSTIN of Supplier</td>
+                <td class="highlight">{{fromGstin}}</td>
+            </tr>
+            <tr>
+                <td>Place of Dispatch</td>
+                <td class="highlight">{{fromAddr}}</td>
+            </tr>
+            <tr>
+                <td>GSTIN of Recipient</td>
+                <td class="highlight">{{toGstin}}</td>
+            </tr>
+            <tr>
+                <td>Recipient Name</td>
+                <td class="highlight">{{toTrdName}}</td>
+            </tr>
+            <tr>
+                <td>Place of Delivery</td>
+                <td class="highlight">{{toAddr}}</td>
+            </tr>
+            <tr>
+                <td>Document No.</td>
+                <td class="highlight">{{docNo}}</td>
+            </tr>
+            <tr>
+                <td>Document Date</td>
+                <td class="highlight">{{docDate}}</td>
+            </tr>
+            <tr>
+                <td>Transaction Type</td>
+                <td class="highlight">{{transactionTypeNm}}</td>
+            </tr>
+            <tr>
+                <td>Value of Goods</td>
+                <td class="highlight">11.8</td>
+            </tr>
+            <tr>
+                <td>HSN Code</td>
+                <td class="highlight">72149990</td>
+            </tr>
+            <tr>
+                <td>Reason for Transportation</td>
+                <td class="highlight">Outward - Supply</td>
+            </tr>
+            <tr>
+                <td>Transporter</td>
+                <td class="highlight">{{transporterName}}</td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <img src="{{barCode}}" alt="Bar Code" class="center-image" />
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+
+</html>

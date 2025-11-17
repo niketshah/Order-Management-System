@@ -1,0 +1,24 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator flex gap-2 items-center">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Invoice - Transaction mode</span>
+        <app-button [buttonType]="buttonType.SAVE" label="Save Changes" (click)="onSaveClick()" />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="right">
+      <app-button [buttonType]="buttonType.LEDGER" (click)="showAddLedgerDialog = true" />
+      <app-button [buttonType]="buttonType.LEDGER" (click)="showAddStockLedgerDialog = true" icon="pi pi-list" tooltipText="Stock Item" />
+    </ng-template>
+  </p-toolbar>
+  <div class="w-full bg-white h-[calc(107vh-17rem)] overflow-auto">
+    <app-invoice-form-wrapper />
+  </div>
+</section>
+
+@if (showAddLedgerDialog) {
+  <app-add-ledger [header]="'Add Ledger'" [displayLedgerDialog]="showAddLedgerDialog" (submit)="onCloseDialog()" />
+}
+@if (showAddStockLedgerDialog) {
+  <app-add-stock-ledger [header]="'Add Stock Ledger'" [displayLedgerDialog]="true" (submit)="onCloseStockDialog()" />
+}

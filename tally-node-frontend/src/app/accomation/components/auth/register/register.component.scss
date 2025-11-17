@@ -1,0 +1,25 @@
+section {
+  font-family: 'Poppins', sans-serif;
+  background-repeat: repeat;
+  background-size: cover;
+  background-position: center;
+  background-image: url('../../../../../assets/accomation/images/loginPlan/background.jpg');
+}
+
+section h2 {
+  padding-top: 60px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 40px;
+  letter-spacing: 0em;
+  text-align: center;
+  color: rgb(0, 0, 0);
+}
+
+section h2 span {
+  background: linear-gradient(to right, var(--primary-color), rgba(177, 206, 253, 1));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}

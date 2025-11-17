@@ -1,0 +1,1173 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Sales {{ listType | titlecase }}</span>
+          @if (appConfig.permissionAddOrUpload && listType === salesInbox) {
+            <app-button [buttonType]="buttonType.UPLOAD" (click)="showBulkUploadDialog = true" />
+          }
+          @if (appConfig.permissionEdit) {
+            <app-button [buttonType]="buttonType.EDIT" (click)="updateMultiple()" />
+          }
+
+          @if (appConfig.permissionPushToReview && listType === salesInbox) {
+            <app-button [buttonType]="buttonType.PUSH" tooltipText="Push to Review" (click)="pushToReview(pushToReviewStatus)" />
+          }
+
+          @if (appConfig.permissionPushBackToInbox && listType === salesReview) {
+            <app-button [buttonType]="buttonType.REVERT" tooltipText="Revert to inbox" (click)="backToInbox(backToInboxStatus)" />
+          }
+          @if (!tallyConnected && appConfig.permissionApprove && (listType === salesReview || listType === salesInbox)) {
+            <app-button [buttonType]="buttonType.APPROVE" (click)="approveInvoice()" />
+          }
+          @if (tallyConnected && appConfig.permissionApprove && (listType === salesReview || listType === salesInbox)) {
+            <app-sync-ledgers
+              [buttonType]="buttonType.SYNC"
+              severity="success"
+              [rounded]="true"
+              tooltipText="Approve and Push to Tally"
+              (onClickPushToTallyEvent)="approveInvoice(true)"
+            />
+          }
+
+          @if (appConfig.permissionDelete) {
+            <app-button [buttonType]="buttonType.DELETE" (click)="multipleDelete()" />
+          }
+          @if (permissionToListFiles) {
+            <app-button [buttonType]="buttonType.FOLDER" (click)="showListFiles = true" />
+          }
+          @if (appConfig.permissionDownloadSample && listType === salesInbox) {
+            <app-button [buttonType]="buttonType.DOWNLOAD" tooltipText="Download Sample File" (click)="showDownloadDialog = true" />
+          }
+
+          <p-select
+            [options]="bulkFileList"
+            placeholder="Select File"
+            [appendTo]="'body'"
+            optionLabel="originalFileName"
+            optionValue="id"
+            dataKey="id"
+            styleClass="!w-80 h-9 ml-4"
+            [filter]="true"
+            filterBy="originalFileName"
+            (onChange)="onBulkFileChange($event)"
+            [(ngModel)]="selectedBulkFile"
+          >
+          </p-select>
+          @if (bulkSalesType) {
+            <span class="ml-4">
+              <p-tag severity="secondary" class="!text-lg">{{ salesFileType }}</p-tag>
+            </span>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="right">
+        <div class="p-toolbar-separator flex items-center">
+          <div class="w-60">
+            <app-tally-progress-bar [processData]="processData"></app-tally-progress-bar>
+          </div>
+          @if (tallyConnected && listType === salesReview) {
+            <app-sync-ledgers
+              [buttonType]="buttonType.SYNC"
+              severity="success"
+              [rounded]="true"
+              [text]="false"
+              (onClickPushToTallyEvent)="approvedInvoicePushToTally()"
+              tooltipText="Push to Tally Approved Invoice"
+            />
+          }
+
+          @if (permissionToSales) {
+            <div class="flex gap-2"><p-toggleswitch [(ngModel)]="_commonService.isSalesBulkMode" /> Excel Mode</div>
+          }
+          @if (listType === salesInbox) {
+            <app-button [buttonType]="buttonType.LEDGER" (click)="showAddLedgerDialog = true" />
+            <app-button [buttonType]="buttonType.LEDGER" (click)="showAddStockLedgerDialog = true" icon="pi pi-list" tooltipText="Stock Item" />
+          }
+          <app-button [buttonType]="buttonType.CONFIG" (click)="configureDialog = true" />
+          <app-button [buttonType]="buttonType.FILTER" (click)="openFilterDialog()" />
+        </div>
+      </ng-template>
+    </p-toolbar>
+
+    <p-table
+      #dt
+      [value]="filteredData"
+      [(selection)]="selectedRows"
+      [columns]="filterColumns"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="filteredData.length > 0"
+      [rowsPerPageOptions]="[100, 200, 500]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      [first]="first"
+      (onSort)="onSort($event)"
+      [scrollable]="true"
+      editMode="row"
+      scrollHeight="calc(100vh - 18rem)"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="index" colspan="3"></th>
+          @for (item of parentColumns; track item.order) {
+            <th id="parent-{{ item.order }}" [attr.colspan]="item.isActive ? item.children : item.defaultChildren" class="!text-center">
+              <div class="flex items-center justify-between">
+                {{ item.header }}
+                @if (item.defaultChildren < item.children && !item.isActive) {
+                  <app-button [buttonType]="buttonType.PLUS" (click)="activeParentColumn(item)" />
+                } @else if (item.isActive) {
+                  <app-button [buttonType]="buttonType.MINUS" (click)="activeParentColumn(item)" />
+                }
+              </div>
+            </th>
+          }
+          <th id="action"></th>
+        </tr>
+        <tr>
+          <th id="selectAll" style="width: 3rem">
+            <p-tableHeaderCheckbox />
+          </th>
+          <th style="width: 3rem"></th>
+          <th id="srno" style="width: 5rem">Sr No.</th>
+          @for (col of filterColumns; track col.order) {
+            <th [id]="col.header" style="min-width: 6rem !important">
+              <span>
+                {{ col.header }}
+              </span>
+            </th>
+          }
+          <th id="action" style="width: 5rem">Action</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-inbox let-editing="editing" let-rowIndex="rowIndex">
+        @for (item of inbox.saleDetails; track item.id; let i = $index) {
+          @if (editing) {
+            <ng-container>
+              <tr
+                [pEditableRow]="inbox"
+                [formGroup]="_formService.bulkUploadForm"
+                [class.error-row]="inbox.isValid === false"
+                [ngClass]="{ 'p-custom-striped-even': rowIndex % 2 === 0 }"
+              >
+                @if (i == 0) {
+                  <td [attr.rowspan]="inbox.saleDetails.length">
+                    <p-tableCheckbox [value]="inbox"></p-tableCheckbox>
+                  </td>
+                  <td [attr.rowspan]="inbox.saleDetails.length">
+                    @if (editing) {
+                      <div class="flex items-start gap-2">
+                        <app-button [buttonType]="buttonType.SAVE" (click)="onRowEditSave()" />
+                        <app-button [buttonType]="buttonType.CANCEL" (click)="onRowEditCancel(inbox)" />
+                      </div>
+                    }
+                  </td>
+                }
+                @if (i == 0) {
+                  <td [attr.rowspan]="inbox.saleDetails.length">{{ inbox.srNo }}</td>
+                }
+                @for (col of filterColumns; track col.order) {
+                  @if (col.parent === 'itemDetails') {
+                    @switch (col.field) {
+                      @case ('stockItem') {
+                        <td>
+                          <app-stock-ledger-select
+                            [ledgerNameControl]="_formService.getSaleDetailsControl(i, 'stockItemLedger')"
+                            [ledgerGUIDControl]="_formService.getSaleDetailsControl(i, 'stockItemLedgerGUID')"
+                            valueKey="guid"
+                            key="stockItem"
+                            [options]="stockItemLedgerData"
+                            label="Sale Ledger"
+                            name="ledger"
+                            styleClass="!w-60"
+                            [itemData]="itemData"
+                            (ledgerCreateEvent)="stockItemData(i)"
+                            (onValueChange)="_formService.onStockItemLedgerChange($event, i)"
+                          />
+                          <br />
+                          {{ item['stockItemLedger'] }}
+                        </td>
+                      }
+                      @case ('saleName') {
+                        <td>
+                          <app-ledger-select
+                            [ledgerNameControl]="_formService.getSaleDetailsControl(i, 'saleLedger')"
+                            [ledgerGUIDControl]="_formService.getSaleDetailsControl(i, 'saleLedgerGUID')"
+                            valueKey="guid"
+                            key="ledger"
+                            [options]="additionLedger"
+                            label="Sale Ledger"
+                            name="ledger"
+                            styleClass="!w-60"
+                          />
+                          <br />
+                          {{ item[col.field] }}
+                        </td>
+                      }
+                      @case (col.field === 'description' ? col.field : false) {
+                        <td>
+                          <app-table-input type="text" [label]="col.header" [controlName]="_formService.getSaleDetailsControl(i, col.field)" styleClass="!w-48" />
+                        </td>
+                      }
+                      @case (col.field === 'hsnSacCode' ? col.field : false) {
+                        <td>
+                          <app-table-input type="hsnCode" [label]="col.header" [controlName]="_formService.getSaleDetailsControl(i, col.field)" styleClass="!w-48" />
+                        </td>
+                      }
+                      @case (col.field === 'isRcmApplicable' ? col.field : false) {
+                        <td>
+                          <app-table-input type="checkbox" [label]="col.header" [controlName]="_formService.getSaleDetailsControl(i, col.field)" styleClass="!w-36" />
+                        </td>
+                      }
+                      @case ('taxabilityType') {
+                        <td>
+                          <app-table-input
+                            type="select"
+                            [options]="taxabilityType"
+                            valueKey="actualValue"
+                            key="displayName"
+                            label="taxabilityType"
+                            [controlName]="_formService.getSaleDetailsControl(i, col.field)"
+                            styleClass="!w-60"
+                          />
+                        </td>
+                      }
+
+                      @case (col.field === 'amount' || col.field === 'subTotal' || col.field === 'rate' ? col.field : false) {
+                        <td>
+                          <app-table-input type="currency" [label]="col.field" [controlName]="_formService.getSaleDetailsControl(i, col.field)" styleClass="!w-36" />
+                        </td>
+                      }
+
+                      @case ('quantity') {
+                        <td>
+                          <app-table-input type="quantity" [label]="col.field" [controlName]="_formService.getSaleDetailsControl(i, col.field)" styleClass="!w-36" />
+                        </td>
+                      }
+                      @case ('discount') {
+                        <td>
+                          <app-table-input type="percentage" [label]="col.field" [controlName]="_formService.getSaleDetailsControl(i, col.field)" styleClass="!w-36" />
+                        </td>
+                      }
+                      @case ('freightDiscount') {
+                        <td class="!text-right w-60">
+                          <div class="flex flex-col gap-2">
+                            <div class="w-full font-bold">{{ item['freightDiscount'] }}</div>
+                          </div>
+                        </td>
+                      }
+                      @case ('launchDiscount') {
+                        <td class="!text-right w-60">
+                          <div class="flex flex-col gap-2">
+                            <div class="w-full font-bold">{{ item['launchDiscount'] }}</div>
+                          </div>
+                        </td>
+                      }
+                      @case ('CGSTRate') {
+                        <td class="!w-60">
+                          <div class="flex flex-col gap-2">
+                            <div class="!w-full">
+                              <app-ledger-select
+                                [ledgerNameControl]="_formService.getSaleDetailsControl(i, 'CGSTLedger')"
+                                [ledgerGUIDControl]="_formService.getSaleDetailsControl(i, 'CGSTLedgerGUID')"
+                                valueKey="guid"
+                                key="ledger"
+                                [options]="gstLedgerData"
+                                label="Ledger"
+                                name="ledger"
+                                styleClass="!w-60"
+                              />
+                            </div>
+                            <div class="flex gap-2">
+                              <app-table-input type="percentage" label="CGST Rate" [controlName]="_formService.getSaleDetailsControl(i, 'CGSTRate')" styleClass="!w-20" />
+                              <app-table-input type="currency" label="CGST Amount" [controlName]="_formService.getSaleDetailsControl(i, 'CGSTAmount')" styleClass="!w-36" />
+                            </div>
+                          </div>
+                        </td>
+                      }
+                      @case ('SGSTRate') {
+                        <td class="!w-60">
+                          <div class="flex flex-col gap-2">
+                            <div class="!w-full">
+                              <app-ledger-select
+                                [ledgerNameControl]="_formService.getSaleDetailsControl(i, 'SGSTLedger')"
+                                [ledgerGUIDControl]="_formService.getSaleDetailsControl(i, 'SGSTLedgerGUID')"
+                                valueKey="guid"
+                                key="ledger"
+                                [options]="gstLedgerData"
+                                label="Ledger"
+                                name="ledger"
+                                styleClass="!w-60"
+                              />
+                            </div>
+                            <div class="flex gap-2">
+                              <app-table-input type="percentage" label="SGST Rate" [controlName]="_formService.getSaleDetailsControl(i, 'SGSTRate')" styleClass="!w-20" />
+                              <app-table-input type="currency" label="SGST Amount" [controlName]="_formService.getSaleDetailsControl(i, 'SGSTAmount')" styleClass="!w-36 " />
+                            </div>
+                          </div>
+                        </td>
+                      }
+                      @case ('IGSTRate') {
+                        <td class="!w-60">
+                          <div class="flex flex-col gap-2">
+                            <div class="!w-full">
+                              <app-ledger-select
+                                [ledgerNameControl]="_formService.getSaleDetailsControl(i, 'IGSTLedger')"
+                                [ledgerGUIDControl]="_formService.getSaleDetailsControl(i, 'IGSTLedgerGUID')"
+                                valueKey="guid"
+                                key="ledger"
+                                [options]="gstLedgerData"
+                                label="Ledger"
+                                name="ledger"
+                                styleClass="!w-60"
+                              />
+                            </div>
+                            <div class="flex gap-2">
+                              <app-table-input type="percentage" label="IGST Rate" [controlName]="_formService.getSaleDetailsControl(i, 'IGSTRate')" styleClass="!w-20" />
+                              <app-table-input type="currency" label="IGST Amount" [controlName]="_formService.getSaleDetailsControl(i, 'IGSTAmount')" styleClass="!w-36 " />
+                            </div>
+                          </div>
+                        </td>
+                      }
+
+                      @default {
+                        <td>
+                          {{ item[col.field] }}
+                        </td>
+                      }
+                    }
+                  } @else if (col.parent === 'tcsDetails') {
+                    @if (i == 0) {
+                      @switch (col.field) {
+                        @case ('ledgerName') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-ledger-select
+                              [ledgerNameControl]="_formService.getControl('saleTcsDetails.ledger')"
+                              [ledgerGUIDControl]="_formService.getControl('saleTcsDetails.ledgerGUID')"
+                              valueKey="guid"
+                              key="ledger"
+                              [options]="gstLedgerData"
+                              label="Tcs Ledger"
+                              name="ledger"
+                              styleClass="!w-48"
+                            />
+                          </td>
+                        }
+                        @case ('assessableValue') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-table-input
+                              type="currency"
+                              label="Assessable Value"
+                              [controlName]="_formService.getControl('saleTcsDetails.assessableValue')"
+                              styleClass="!w-40"
+                            />
+                          </td>
+                        }
+                        @case ('tcsRate') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-table-input type="percentage" label="Rate" [controlName]="_formService.getControl('saleTcsDetails.rate')" styleClass="!w-28" />
+                          </td>
+                        }
+                        @case ('TCS') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-table-input type="currency" label="Amount" [controlName]="_formService.getControl('saleTcsDetails.amount')" styleClass="!w-36" />
+                          </td>
+                        }
+                        @default {
+                          <td [attr.rowspan]="inbox.saleDetails.length">{{ inbox.saleTcsDetails[col.field] }}</td>
+                        }
+                      }
+                    }
+                  } @else if (col.parent === 'tdsDetails') {
+                    @if (i == 0) {
+                      @switch (col.field) {
+                        @case ('ledgerName') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-ledger-select
+                              [ledgerNameControl]="_formService.getControl('saleTdsDetails.ledger')"
+                              [ledgerGUIDControl]="_formService.getControl('saleTdsDetails.ledgerGUID')"
+                              valueKey="guid"
+                              key="ledger"
+                              [options]="gstLedgerData"
+                              label="Tds Ledger"
+                              name="ledger"
+                              styleClass="!w-48"
+                            />
+                          </td>
+                        }
+                        @case ('assessableValue') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-table-input
+                              type="currency"
+                              label="Assessable Value"
+                              [controlName]="_formService.getControl('saleTdsDetails.assessableValue')"
+                              styleClass="!w-40"
+                            />
+                          </td>
+                        }
+                        @case ('tdsRate') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-table-input type="percentage" label="Rate" [controlName]="_formService.getControl('saleTdsDetails.rate')" styleClass="!w-28" />
+                          </td>
+                        }
+                        @case ('TDS') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-table-input type="currency" label="Amount" [controlName]="_formService.getControl('saleTdsDetails.amount')" styleClass="!w-36" />
+                          </td>
+                        }
+                        @default {
+                          <td [attr.rowspan]="inbox.saleDetails.length">{{ inbox.saleTdsDetails[col.field] }}</td>
+                        }
+                      }
+                    }
+                  } @else {
+                    @if (i == 0) {
+                      @switch (col.field) {
+                        @case (col.field === 'invoiceDate' || col.field === 'voucherDate' ? col.field : false) {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-input
+                              label=""
+                              [controlName]="_formService.getControl(col.field)"
+                              type="date"
+                              name="date"
+                              styleClass="!w-40 "
+                              [minDate]="col.field === 'voucherDate' ? (_formService.getControl('invoiceDate').value ?? undefined) : undefined"
+                              [maxDate]="col.field === 'invoiceDate' ? (_formService.getControl('voucherDate').value ?? undefined) : undefined"
+                            />
+                          </td>
+                        }
+                        @case ('saleLedger') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-ledger-select
+                              [ledgerNameControl]="_formService.getControl('saleLedger')"
+                              [ledgerGUIDControl]="_formService.getControl('saleLedgerGUID')"
+                              valueKey="guid"
+                              key="ledger"
+                              [options]="salesLedgerData"
+                              label="Sale Ledger"
+                              name="ledger"
+                              styleClass="!w-60"
+                            />
+                            <br />
+                            {{ item[col.field] }}
+                          </td>
+                        }
+                        @case (col.field === 'invoiceNo' || col.field === 'voucherNumber' ? col.field : false) {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-table-input type="text" [label]="col.header" [controlName]="_formService.getControl(col.field)" styleClass="!w-40" />
+                          </td>
+                        }
+
+                        @case ('partyName') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-ledger-master-select
+                              [ledgerNameControl]="_formService.getControl('partyLedger')"
+                              [ledgerGUIDControl]="_formService.getControl('partyLedgerGUID')"
+                              valueKey="guid"
+                              key="ledger"
+                              [options]="partyLedgerData"
+                              [itemData]="LedgerData"
+                              label="Party Ledger"
+                              name="partyLedger"
+                              styleClass="!w-60"
+                              (ledgerCreateEvent)="ledgerMasterData()"
+                              (onValueChange)="_formService.onPartyLedgerChange($event)"
+                            />
+                            <br />
+                            {{ _formService.getControl('partyName').value }}
+                          </td>
+                        }
+
+                        @case ('voucherNumberSerial') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-input-select
+                              [controlName]="_formService.getControl('voucherNumberSerial')"
+                              valueKey="name"
+                              key="name"
+                              [options]="voucherNumberSerialData"
+                              label=""
+                              name="voucherNumberSerial"
+                              styleClass="!w-40"
+                              (onValueChange)="onVoucherSeriesChange($event.value)"
+                            ></app-input-select>
+                          </td>
+                        }
+                        @case ('voucherType') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-ledger-select
+                              [ledgerNameControl]="_formService.getControl('voucherType')"
+                              [ledgerGUIDControl]="_formService.getControl('voucherTypeGUID')"
+                              valueKey="guid"
+                              key="purchaseVoucherType"
+                              [options]="voucherTypeData"
+                              label="Voucher Type"
+                              name="voucherType"
+                              styleClass="!w-40"
+                              (onValueChange)="onVoucherTypeChange($event)"
+                            />
+                          </td>
+                        }
+                        @case ('gstRegistration') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-ledger-select
+                              [ledgerNameControl]="_formService.getControl('gstRegistration')"
+                              [ledgerGUIDControl]="_formService.getControl('gstRegistrationGUID')"
+                              valueKey="guid"
+                              key="name"
+                              [options]="gstRegistrationData"
+                              label="GST Registration"
+                              name="GSTRegistration"
+                              styleClass="!w-40"
+                              (onValueChange)="_formService.onGstRegistrationChange($event)"
+                            />
+                          </td>
+                        }
+                        @case ('costCenter') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-ledger-select
+                              [ledgerNameControl]="_formService.getControl('costCenter')"
+                              [ledgerGUIDControl]="_formService.getControl('costCenterGUID')"
+                              valueKey="guid"
+                              key="name"
+                              [options]="costCenterData"
+                              label="Cost Centre"
+                              styleClass="!w-40"
+                              name="costCenter"
+                            />
+                          </td>
+                        }
+                        @case ('godown') {
+                          @if (isSapOrganization) {
+                            <td [attr.rowspan]="inbox.saleDetails.length">
+                              <app-ledger-select
+                                [ledgerNameControl]="_formService.getControl('godown')"
+                                [ledgerGUIDControl]="_formService.getControl('godownGUID')"
+                                valueKey="guid"
+                                key="name"
+                                [options]="godownData"
+                                label="Godown"
+                                styleClass="!w-40"
+                                name="godown"
+                              />
+                            </td>
+                          }
+                        }
+                        @case ('consignee') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-ledger-select
+                              [ledgerNameControl]="_formService.getControl('consigneeLedger')"
+                              [ledgerGUIDControl]="_formService.getControl('consigneeLedgerGUID')"
+                              valueKey="guid"
+                              key="ledger"
+                              [options]="partyLedgerData"
+                              label="consignee Ledger"
+                              name="consigneeLedger"
+                              styleClass="!w-60"
+                              (onValueChange)="_formService.onConsigneeLedgerChange($event)"
+                            />
+                            <br />
+                            {{ _formService.getControl('consigneeName').value }}
+                          </td>
+                        }
+                        @case ('roundOfAmount') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-ledger-select
+                              [ledgerNameControl]="_formService.getControl('roundOfLedger')"
+                              [ledgerGUIDControl]="_formService.getControl('roundOfLedgerGUID')"
+                              valueKey="guid"
+                              key="ledger"
+                              styleClass="!w-60"
+                              [options]="ledgerData"
+                              label="Round-off Ledger"
+                              name="roundOffLedger"
+                            />
+                            <div class="!text-right">
+                              {{ _formService.getControl('roundOfAmount').value ?? 0 }}
+                              @if (listType === salesInbox) {
+                                @if (_formService.getControl('roundOfAmount').value && !_formService.getControl('isRoundOfCleared').value) {
+                                  <app-button
+                                    [buttonType]="buttonType.CANCEL"
+                                    [outlined]="false"
+                                    [raised]="false"
+                                    [hideAutoLoading]="true"
+                                    (click)="_formService.clearRoundOff()"
+                                    tooltipText="Clear Round-off"
+                                  />
+                                } @else if (_formService.getControl('isRoundOfCleared').value) {
+                                  <app-button
+                                    [buttonType]="buttonType.SYNC"
+                                    [outlined]="false"
+                                    [raised]="false"
+                                    [hideAutoLoading]="true"
+                                    (click)="_formService.autoCalculateRoundOff()"
+                                    tooltipText="Auto Round-off"
+                                  />
+                                }
+                              }
+                            </div>
+                          </td>
+                        }
+                        @case ('freightDiscount') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right w-60">
+                            <div class="flex flex-col gap-2">
+                              <div class="w-full font-bold">{{ item['freightDiscount'] }}</div>
+                            </div>
+                          </td>
+                        }
+                        @case ('launchDiscount') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right w-60">
+                            <div class="flex flex-col gap-2">
+                              <div class="w-full font-bold">{{ item['launchDiscount'] }}</div>
+                            </div>
+                          </td>
+                        }
+                        @case ('narration') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-input
+                              label=""
+                              [controlName]="_formService.getControl('narration')"
+                              type="textarea"
+                              name="narration"
+                              [row]="inbox.saleDetails.length"
+                              [column]="20"
+                              styleClass="!w-50"
+                            />
+                          </td>
+                        }
+                        @case ('grandTotal') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right">
+                            {{ _formService.getControl('grandTotal').value ?? 0 }}
+                          </td>
+                        }
+                        @case ('partyGSTIN') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">{{ _formService.getControl('partyGSTINFromOCR').value }}</td>
+                        }
+                        @case ('processStatus') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <app-status [value]="inbox.processStatus" />
+                          </td>
+                        }
+                        @default {
+                          <td [attr.rowspan]="inbox.saleDetails.length">{{ col.field }} <br />{{ _formService.getControl(col.field).value }}</td>
+                        }
+                      }
+                    }
+                  }
+                }
+                @if (i == 0) {
+                  <td [attr.rowspan]="inbox.saleDetails.length">
+                    <div class="flex items-start gap-2">
+                      @if (editing) {
+                        <app-button [buttonType]="buttonType.SAVE" (click)="onRowEditSave()" />
+                        <app-button [buttonType]="buttonType.CANCEL" (click)="onRowEditCancel(inbox)" />
+                      }
+                    </div>
+                  </td>
+                }
+              </tr>
+            </ng-container>
+          } @else {
+            <ng-container>
+              <tr [pEditableRow]="inbox" [class.error-row]="inbox.isValid === false" [ngClass]="{ 'p-custom-striped-even': rowIndex % 2 === 0 }">
+                @if (i == 0) {
+                  <td [attr.rowspan]="inbox.saleDetails.length">
+                    <p-tableCheckbox [value]="inbox"></p-tableCheckbox>
+                  </td>
+                  <td [attr.rowspan]="inbox.saleDetails.length">
+                    @if (!editing && !isEditColumn && listType === 'inbox' && appConfig.permissionEdit) {
+                      <div class="flex items-start gap-2">
+                        <app-button [buttonType]="buttonType.EDIT" pInitEditableRow (click)="onRowEditInit(inbox)" />
+                      </div>
+                    }
+                  </td>
+                }
+                @if (i == 0) {
+                  <td [attr.rowspan]="inbox.saleDetails.length">{{ inbox.srNo }}</td>
+                }
+                @for (col of filterColumns; track col.order) {
+                  @if (col.parent === 'itemDetails') {
+                    @switch (col.field) {
+                      @case ('saleName') {
+                        <td>
+                          <span class="font-bold">
+                            @if (listType === 'inbox') {
+                              @if (inbox.id === editRowId) {
+                                <p-select
+                                  inputId="saleLedger"
+                                  [options]="additionLedger"
+                                  appendTo="body"
+                                  [showClear]="true"
+                                  optionValue="guid"
+                                  optionLabel="ledger"
+                                  [disabled]="bulkSalesType == withItemSale && item.quantity"
+                                  dataKey="guid"
+                                  [(ngModel)]="item['saleLedgerGUID']"
+                                  [virtualScroll]="true"
+                                  [virtualScrollItemSize]="30"
+                                  [filter]="true"
+                                  filterBy="ledger"
+                                  styleClass="!w-60"
+                                  (onChange)="onSalesChange($event, inbox, item)"
+                                />
+                              } @else {
+                                <p
+                                  class="flex justify-between items-center border border-[#cbd5e1] rounded-md py-1 px-2.5 cursor-pointer !w-60 !h-10"
+                                  (click)="setEditingRow(inbox)"
+                                >
+                                  <span>{{ (item['saleLedger'] | slice: 0 : 22) || 'No Ledger Selected' }}</span>
+                                  <i class="pi pi-angle-down text-xs ml-2"></i>
+                                </p>
+                              }
+                            } @else {
+                              {{ item['saleLedger'] | slice: 0 : 25 }}
+                            }
+                          </span>
+                          {{ item[col.field] }}
+                        </td>
+                      }
+                      @case ('stockItem') {
+                        <td>
+                          <span class="font-bold">
+                            @if (listType === 'inbox') {
+                              @if (inbox.id === editRowId) {
+                                <p-select
+                                  inputId="stockItemLedger"
+                                  [options]="stockItemLedgerData"
+                                  appendTo="body"
+                                  [showClear]="true"
+                                  optionValue="guid"
+                                  optionLabel="stockItem"
+                                  dataKey="guid"
+                                  [(ngModel)]="item['stockItemLedgerGUID']"
+                                  [virtualScroll]="true"
+                                  [virtualScrollItemSize]="30"
+                                  [disabled]="bulkSalesType == withItemSale && !item.quantity"
+                                  [filter]="true"
+                                  filterBy="stockItem"
+                                  styleClass="!w-60"
+                                  (onChange)="onStockLedgerChange($event, inbox, item)"
+                                />
+                              } @else {
+                                <p
+                                  class="flex justify-between items-center border border-[#cbd5e1] rounded-md py-1 px-2.5 cursor-pointer !w-60 !h-10"
+                                  (click)="setEditingRow(inbox)"
+                                >
+                                  <span>{{ (item['stockItemLedger'] | slice: 0 : 22) || 'No Ledger Selected' }}</span>
+                                  <i class="pi pi-angle-down text-xs ml-2"></i>
+                                </p>
+                              }
+                            } @else {
+                              {{ item['stockItemLedger'] | slice: 0 : 25 }}
+                            }
+                          </span>
+                          {{ item[col.field] }}
+                        </td>
+                      }
+                      @case (col.field === 'isRcmApplicable' ? col.field : false) {
+                        <td>
+                          {{ item[col.field] ? 'Yes' : 'No' }}
+                        </td>
+                      }
+                      @case ('discount') {
+                        <td>({{ item[col.field] }}%)</td>
+                      }
+
+                      @case (col.field === 'amount' || col.field === 'subTotal' ? col.field : '') {
+                        <td class="!text-right">
+                          {{ item[col.field] | formatDecimal }}
+                        </td>
+                      }
+                      @case ('freightDiscount') {
+                        <td class="!text-right w-60">
+                          <div class="flex flex-col gap-2">
+                            <div class="w-full font-bold">{{ item['freightDiscount'] }}</div>
+                          </div>
+                        </td>
+                      }
+                      @case ('launchDiscount') {
+                        <td class="!text-right w-60">
+                          <div class="flex flex-col gap-2">
+                            <div class="w-full font-bold">{{ item['launchDiscount'] }}</div>
+                          </div>
+                        </td>
+                      }
+                      @case ('CGSTRate') {
+                        <td class="!text-right w-60">
+                          <div class="flex flex-col gap-2">
+                            <div class="w-full font-bold">{{ item['CGSTLedger'] }}</div>
+                            <div class="flex gap-2 justify-end">
+                              <span> {{ item['CGSTAmount'] | formatDecimal }} ({{ item[col.field] }}%) </span>
+                            </div>
+                          </div>
+                        </td>
+                      }
+                      @case ('SGSTRate') {
+                        <td class="!text-right w-60">
+                          <div class="flex flex-col gap-2">
+                            <div class="w-full font-bold">{{ item['SGSTLedger'] }}</div>
+                            <div class="flex gap-2 justify-end">
+                              <span> {{ item['SGSTAmount'] | formatDecimal }} ({{ item[col.field] }}%) </span>
+                            </div>
+                          </div>
+                        </td>
+                      }
+                      @case ('IGSTRate') {
+                        <td class="!text-right w-40">
+                          <div class="flex flex-col gap-2">
+                            <div class="w-full font-bold">{{ item['IGSTLedger'] }}</div>
+                            <div class="flex gap-2 justify-end">
+                              <span> {{ item['IGSTAmount'] }} ({{ item[col.field] }}%) </span>
+                            </div>
+                          </div>
+                        </td>
+                      }
+
+                      @default {
+                        <td>
+                          {{ item[col.field] }}
+                        </td>
+                      }
+                    }
+                  } @else if (col.parent === 'tcsDetails') {
+                    @if (i == 0) {
+                      @switch (col.field) {
+                        @case ('ledgerName') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="font-bold">
+                            {{ inbox.saleTcsDetails.ledger }}
+                          </td>
+                        }
+                        @case ('assessableValue') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right">
+                            {{ inbox.saleTcsDetails[col.field] | formatDecimal }}
+                          </td>
+                        }
+                        @case ('tcsRate') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right">({{ inbox.saleTcsDetails['rate'] }}%)</td>
+                        }
+                        @case ('TCS') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right">{{ inbox.saleTcsDetails['amount'] | formatDecimal }}</td>
+                        }
+                        @default {
+                          <td [attr.rowspan]="inbox.saleDetails.length">{{ inbox.saleTcsDetails[col.field] }}</td>
+                        }
+                      }
+                    }
+                  } @else if (col.parent === 'tdsDetails') {
+                    @if (i == 0) {
+                      @switch (col.field) {
+                        @case ('ledgerName') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="font-bold">
+                            {{ inbox.saleTdsDetails.ledger }}
+                          </td>
+                        }
+                        @case ('assessableValue') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right">
+                            {{ inbox.saleTdsDetails[col.field] | formatDecimal }}
+                          </td>
+                        }
+                        @case ('tdsRate') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right">({{ inbox.saleTdsDetails['rate'] }}%)</td>
+                        }
+                        @case ('TDS') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right">{{ inbox.saleTdsDetails['amount'] | formatDecimal }}</td>
+                        }
+                        @default {
+                          <td [attr.rowspan]="inbox.saleDetails.length">{{ inbox.saleTdsDetails[col.field] }}</td>
+                        }
+                      }
+                    }
+                  } @else {
+                    @if (i == 0) {
+                      @switch (col.field) {
+                        @case (col.field === 'invoiceDate' || col.field === 'voucherDate' ? col.field : '') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            {{ inbox[col.field] | date: 'dd/MM/yyyy' }}
+                          </td>
+                        }
+
+                        @case ('partyName') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <span class="font-bold">
+                              @if (listType === 'inbox') {
+                                @if (inbox.id === editRowId) {
+                                  <p-select
+                                    inputId="partyLedger"
+                                    [options]="partyLedgerData"
+                                    appendTo="body"
+                                    [showClear]="true"
+                                    optionValue="guid"
+                                    optionLabel="ledger"
+                                    dataKey="guid"
+                                    [(ngModel)]="inbox['partyLedgerGUID']"
+                                    [virtualScroll]="true"
+                                    [virtualScrollItemSize]="30"
+                                    [filter]="true"
+                                    filterBy="ledger"
+                                    styleClass="!w-60"
+                                    (onChange)="onPartyChange($event, inbox)"
+                                  />
+                                } @else {
+                                  <p
+                                    class="flex justify-between items-center border border-[#cbd5e1] rounded-md py-1 px-2.5 cursor-pointer !w-60 !h-10"
+                                    (click)="setEditingRow(inbox)"
+                                  >
+                                    <span>{{ (inbox['partyLedger'] | slice: 0 : 20) || 'No Ledger Selected' }}</span>
+                                    <i class="pi pi-angle-down text-xs ml-2"></i>
+                                  </p>
+                                }
+                              } @else {
+                                {{ inbox['partyLedger'] | slice: 0 : 25 }}
+                              }
+                            </span>
+                            {{ inbox[col.field] }}
+                          </td>
+                        }
+                        @case ('consignee') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <span class="font-bold">
+                              @if (listType === 'inbox') {
+                                @if (inbox.id === editRowId) {
+                                  <p-select
+                                    inputId="consigneeLedger"
+                                    [options]="partyLedgerData"
+                                    appendTo="body"
+                                    [showClear]="true"
+                                    optionValue="guid"
+                                    optionLabel="ledger"
+                                    dataKey="guid"
+                                    [(ngModel)]="inbox['consigneeLedgerGUID']"
+                                    [virtualScroll]="true"
+                                    [virtualScrollItemSize]="30"
+                                    [filter]="true"
+                                    filterBy="ledger"
+                                    styleClass="!w-60"
+                                    (onChange)="onConsigneeChange($event, inbox)"
+                                  />
+                                } @else {
+                                  <p
+                                    class="flex justify-between items-center border border-[#cbd5e1] rounded-md py-1 px-2.5 cursor-pointer !w-60 !h-10"
+                                    (click)="setEditingRow(inbox)"
+                                  >
+                                    <span>{{ (inbox['consigneeLedger'] | slice: 0 : 22) || 'No Ledger Selected' }}</span>
+                                    <i class="pi pi-angle-down text-xs ml-2"></i>
+                                  </p>
+                                }
+                              } @else {
+                                {{ inbox['consigneeLedger'] | slice: 0 : 25 }}
+                              }
+                            </span>
+                            {{ inbox['consigneeName'] }}
+                          </td>
+                        }
+                        @case ('saleLedger') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <span class="font-bold">
+                              @if (listType === 'inbox') {
+                                @if (inbox.id === editRowId) {
+                                  <p-select
+                                    inputId="saleLedger"
+                                    [options]="salesLedgerData"
+                                    appendTo="body"
+                                    [showClear]="true"
+                                    optionValue="guid"
+                                    optionLabel="ledger"
+                                    dataKey="guid"
+                                    [(ngModel)]="inbox['saleLedgerGUID']"
+                                    [virtualScroll]="true"
+                                    [virtualScrollItemSize]="30"
+                                    [filter]="true"
+                                    filterBy="ledger"
+                                    styleClass="!w-60"
+                                    (onChange)="onWithItemSaleLedgerChange($event, inbox)"
+                                  />
+                                } @else {
+                                  <p
+                                    class="flex justify-between items-center border border-[#cbd5e1] rounded-md py-1 px-2.5 cursor-pointer !w-60 !h-10"
+                                    (click)="setEditingRow(inbox)"
+                                  >
+                                    <span>{{ (inbox['saleLedger'] | slice: 0 : 22) || 'No Ledger Selected' }}</span>
+                                    <i class="pi pi-angle-down text-xs ml-2"></i>
+                                  </p>
+                                }
+                              } @else {
+                                {{ inbox['saleLedger'] | slice: 0 : 25 }}
+                              }
+                            </span>
+                          </td>
+                        }
+
+                        @case ('roundOfAmount') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <span class="flex flex-col justify-center">
+                              <span class="font-bold">
+                                {{ inbox['roundOfLedger'] }}
+                              </span>
+                              <span class="!text-right"> {{ inbox[col.field] }} </span>
+                            </span>
+                          </td>
+                        }
+
+                        @case ('processStatus') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">
+                            <span class="flex flex-col justify-center">
+                              <td>
+                                <div class="flex items-center justify-between">
+                                  <app-status [value]="inbox.processStatus" />
+                                  <app-button [buttonType]="buttonType.INFO" (onClick)="showPopover($event, inbox, 'info')" />
+                                </div>
+                              </td>
+                            </span>
+                          </td>
+                        }
+                        @case ('freightDiscount') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right w-60">
+                            <div class="flex flex-col gap-2">
+                              <div class="w-full font-bold">{{ item['freightDiscount'] }}</div>
+                            </div>
+                          </td>
+                        }
+                        @case ('launchDiscount') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right w-60">
+                            <div class="flex flex-col gap-2">
+                              <div class="w-full font-bold">{{ item['launchDiscount'] }}</div>
+                            </div>
+                          </td>
+                        }
+                        @case ('grandTotal') {
+                          <td [attr.rowspan]="inbox.saleDetails.length" class="!text-right">
+                            {{ inbox[col.field] | formatDecimal }}
+                          </td>
+                        }
+                        @case ('partyGSTIN') {
+                          <td [attr.rowspan]="inbox.saleDetails.length">{{ inbox['partyGSTINFromOCR'] }}</td>
+                        }
+                        @default {
+                          <td [attr.rowspan]="inbox.saleDetails.length">{{ inbox[col.field] }}</td>
+                        }
+                      }
+                    }
+                  }
+                }
+                @if (i == 0) {
+                  <td [attr.rowspan]="inbox.saleDetails.length">
+                    <div class="flex items-start gap-2">
+                      @if (!editing && !isEditColumn && listType === 'inbox') {
+                        <app-button [buttonType]="buttonType.EDIT" pInitEditableRow (click)="onRowEditInit(inbox)" />
+                      }
+                    </div>
+                  </td>
+                }
+              </tr>
+            </ng-container>
+          }
+        }
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="38">No Inbox Data found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+}
+
+@if (showBulkUploadDialog) {
+  <app-bulk-upload-purchase-sales [uploadInvoiceFlag]="showBulkUploadDialog" [moduleType]="salesModule" (onCloseEvent)="onUploadDialogClose()" />
+}
+
+@if (showDownloadDialog) {
+  <p-dialog [(visible)]="showDownloadDialog" header="Download Sample File" [draggable]="false" [modal]="true" [style]="{ width: '45rem' }">
+    <div class="flex">
+      <div class="flex justify-around items-center py-4 w-full">
+        @for (type of salesType; track type) {
+          <div class="flex items-center">
+            <p-radiobutton [name]="type" [value]="type" [(ngModel)]="invoiceType" [inputId]="type" />
+            <label [for]="type" class="ml-2">{{ type }}</label>
+          </div>
+        }
+      </div>
+    </div>
+    <app-button [buttonType]="buttonType.SUBMIT" tooltipText="Download Sample File" label="DOWNLOAD" (onClick)="onDownload()" />
+  </p-dialog>
+}
+
+@if (showListFiles) {
+  <app-bulk-upload-files [showListFiles]="showListFiles" [moduleType]="salesModule" (onHide)="showListFiles = false" />
+}
+
+@if (configureDialog) {
+  <app-configure-dialog
+    [selectedTreeData]="appConfig.filterPage.tree"
+    [configureTree]="configureList"
+    [tableName]="tableName"
+    mode="tree"
+    (onApplyTreeSelection)="applySelections($event)"
+    (onPopupHide)="configureDialog = false"
+  >
+  </app-configure-dialog>
+}
+
+@if (showAddLedgerDialog) {
+  <app-add-ledger [header]="'Add Ledger'" [displayLedgerDialog]="showAddLedgerDialog" (submit)="onCloseDialog()" />
+}
+@if (showAddStockLedgerDialog) {
+  <app-add-stock-ledger [header]="'Add Stock Ledger'" [displayLedgerDialog]="true" (submit)="onCloseStockDialog()" />
+}
+@if (bulkFilter) {
+  <app-bulk-inbox-filter
+    [filterDialog]="filterDialog"
+    [appConfig]="appConfig"
+    [isFilterApplied]="isFilterApplied"
+    (filterApplied)="applyFilter($event)"
+    (filterDialogChange)="filterDialog = $event"
+    [partyLedgers]="partyLedgerData"
+    [itemLedgers]="salesLedgerData"
+    [module]="salesModule"
+    [stockLedgers]="stockItemLedgerData"
+    [additionalItemLedgers]="additionLedger"
+    [isWithItemInvoices]="bulkSalesType === withItemSale"
+  />
+}
+
+@if (bulkUpdateDialog) {
+  <app-update-multiple
+    [bulkUpdateDialog]="bulkUpdateDialog"
+    [gstRegistrationData]="gstRegistrationData"
+    [costCenterData]="costCenterData"
+    (onHide)="handleBulkUpdate()"
+    [voucherTypeData]="voucherTypeData"
+    [partyLedgers]="partyLedgerData"
+    [roundOfLedgers]="ledgerData"
+    [gstLedgers]="gstLedgerData"
+    [selectedItems]="selectedRows"
+    [saleLedgers]="salesLedgerData"
+    [moduleType]="salesModule"
+    [stockLedgers]="stockItemLedgerData"
+    [additionalItemLedgers]="additionLedger"
+    [isWithItemInvoices]="bulkSalesType === withItemSale"
+    [isSapOrganization]="isSapOrganization"
+  />
+}
+<p-popover #op appendTo="body">
+  @if (popUpInfo) {
+    <div class="flex flex-col justify-start">
+      @if (popUpInfo.popupType === 'info') {
+        <div>
+          <span
+            >Date: <strong>{{ popUpInfo.selectedSales?.createdAt | date: 'dd-MM-yyyy' }}</strong></span
+          >
+        </div>
+      }
+    </div>
+  }
+</p-popover>

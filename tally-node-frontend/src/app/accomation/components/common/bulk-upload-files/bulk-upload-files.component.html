@@ -1,0 +1,87 @@
+<p-dialog [(visible)]="showListFiles" header="Excel Files" [draggable]="false" [modal]="true" [style]="{ width: '100rem' }" (onHide)="onHide.emit()">
+  <ng-template pTemplate="header">
+    <div class="flex justify-between items-center">
+      <p class="font-bold text-lg mr-2">Upload Files</p>
+      <app-button [buttonType]="buttonType.REFRESH" (click)="getBulkUploadData()" />
+    </div>
+  </ng-template>
+  <section>
+    <p-table
+      #dt
+      [value]="filteredData"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="filteredData.length > 0"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+      [scrollable]="true"
+      scrollHeight="calc(100vh - 16rem)"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="no">Sr No.</th>
+          <th id="originalFileName" pSortableColumn="originalFileName">Filename<p-sortIcon field="originalFileName" /></th>
+          <th id="createdAt" pSortableColumn="createdAt">Uploaded At<p-sortIcon field="createdAt" /></th>
+          <th>Uploaded By</th>
+          <th id="status" pSortableColumn="status">Status<p-sortIcon field="status" /></th>
+          <th>Inbox</th>
+          @if (moduleType !== EModuleType.INVOICE) {
+            <th>Review</th>
+            <th>Archive</th>
+          }
+          <th>Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-inbox let-rowIndex="rowIndex">
+        <tr>
+          <td>{{ rowIndex + 1 }}</td>
+          <td>
+            @if (appConfig.permissionDownload && inbox.url) {
+              <a pTooltip="Preview Invoice" class="cursor-pointer text-primary" (click)="onDownloadFile(inbox)">{{ inbox.originalFileName || 'NA' }}</a>
+            } @else {
+              {{ inbox.originalFileName || 'NA' }}
+            }
+          </td>
+          <td>
+            {{ inbox.createdAt | date: 'dd-MM-yyyy' }}
+          </td>
+          <td>
+            {{ inbox.createdBy.displayName }}
+          </td>
+          <td>
+            {{ inbox.status }}
+          </td>
+          <td>
+            {{ inbox.inbox }}
+          </td>
+          @if (moduleType !== EModuleType.INVOICE) {
+            <td>
+              {{ inbox.review }}
+            </td>
+            <td>
+              {{ inbox.archive }}
+            </td>
+          }
+          <td>
+            <app-button [buttonType]="buttonType.DOWNLOAD" (click)="open(inbox)" />
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="16">No Inbox Data found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+</p-dialog>

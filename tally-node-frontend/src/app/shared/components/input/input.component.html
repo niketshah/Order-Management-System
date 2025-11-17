@@ -1,0 +1,192 @@
+<div [class]="'text-left ' + bodyClass">
+  @if (type === 'text') {
+    <p-floatlabel variant="on">
+      <input
+        [id]="name"
+        pInputText
+        [formControl]="controlName"
+        [class]="'w-full  ' + styleClass"
+        [placeholder]="placeHolder"
+        (blur)="onChange($event)"
+        (input)="onInputClick($event)"
+      />
+      <label [for]="name">{{ label }}</label>
+    </p-floatlabel>
+
+    @if (showClear && controlName.value) {
+      <i class="pi pi-times absolute top-2 right-1 cursor-pointer" (click)="onClearClick($event)"></i>
+    }
+  } @else if (type === 'percentage') {
+    <p-floatlabel variant="on">
+      <p-inputnumber
+        #input
+        [formControl]="controlName"
+        mode="decimal"
+        min="0"
+        max="100"
+        maxFractionDigits="2"
+        minFractionDigits="2"
+        [maxlength]="6"
+        suffix="%"
+        [class]="styleClass"
+      />
+      <label [for]="name">{{ label }}</label>
+    </p-floatlabel>
+  } @else if (type === 'text_with_length') {
+    <p-floatlabel variant="on">
+      <input [id]="name" pInputText [formControl]="controlName" [maxlength]="maxLength" [minlength]="minLength" [class]="'w-full  ' + styleClass" (blur)="onChange($event)" />
+      <label [for]="name">{{ label }}</label>
+    </p-floatlabel>
+  } @else if (type === 'tel') {
+    <p-floatlabel variant="on">
+      <input
+        [id]="name"
+        type="tel"
+        pInputText
+        [formControl]="controlName"
+        [class]="'w-full ' + styleClass"
+        (blur)="onChange($event)"
+        [maxlength]="maxLength"
+        [minlength]="minLength"
+        (keypress)="allowOnlyNumbers($event)"
+      />
+      <label [for]="name">{{ label }}</label>
+    </p-floatlabel>
+  } @else if (type === 'textarea') {
+    <p-floatlabel variant="on">
+      <textarea
+        pTextarea
+        id="over_label"
+        [formControl]="controlName"
+        [rows]="row"
+        [cols]="column"
+        [class]="'h-full  ' + styleClass"
+        style="resize: none"
+        [autoResize]="true"
+      ></textarea>
+      <label [for]="name">{{ label }}</label>
+    </p-floatlabel>
+  } @else if (type === 'password') {
+    <p-floatlabel variant="on">
+      <p-password
+        [toggleMask]="true"
+        [id]="name"
+        [styleClass]="'w-full  p-password p-component p-inputwrapper p-input-icon-right ' + styleClass"
+        [formControl]="controlName"
+        class="w-full"
+        [feedback]="passwordMeter"
+        [inputStyle]="{ width: '100%' }"
+      ></p-password>
+      <label [for]="name">{{ label }}</label>
+    </p-floatlabel>
+  } @else if (type === 'checkbox') {
+    <p-checkbox [formControl]="controlName" [inputId]="name" binary="true" size="large" [class]="'mr-2 w-full ' + styleClass" (onChange)="onChange($event)"></p-checkbox>
+    <label [for]="name">{{ label }}</label>
+  } @else if (type === 'hsnCode') {
+    <p-floatlabel variant="on">
+      <input type="text" pInputText [formControl]="controlName" [class]="'w-full ' + styleClass" [maxlength]="8" (blur)="onChange($event)" (keypress)="allowOnlyNumbers($event)" />
+      <label [for]="name">{{ label }}</label>
+    </p-floatlabel>
+  } @else if (type === 'number') {
+    <p-floatlabel variant="on">
+      <p-inputnumber
+        [inputId]="name"
+        [maxlength]="maxLength"
+        [max]="max"
+        [useGrouping]="false"
+        [min]="min"
+        [formControl]="controlName"
+        [class]="'w-full  ' + styleClass"
+        (onBlur)="onChange($event)"
+      />
+      <label [for]="name">{{ label }}</label>
+    </p-floatlabel>
+  } @else if (type === 'currency') {
+    <p-floatlabel variant="on">
+      <p-inputnumber
+        [inputId]="name"
+        [maxlength]="maxLength"
+        [max]="max"
+        [useGrouping]="false"
+        [min]="min"
+        [minFractionDigits]="0"
+        [maxFractionDigits]="2"
+        [formControl]="controlName"
+        [class]="'w-full  ' + styleClass"
+        (onBlur)="onChange($event)"
+        inputStyleClass="text-right"
+      />
+      <label [for]="name">{{ label }}</label>
+    </p-floatlabel>
+  } @else if (type === 'otp') {
+    <label [for]="name">{{ label }}</label>
+    <p-inputotp [formControl]="controlName" [id]="label" [integerOnly]="true" [length]="OTPLength" [styleClass]="'w-full  ' + styleClass" />
+  } @else if (type === 'date') {
+    <p-floatlabel variant="on">
+      <p-datepicker
+        [inputId]="name"
+        dateFormat="dd/mm/yy"
+        [appendTo]="'body'"
+        showIcon
+        iconDisplay="input"
+        [minDate]="minDate"
+        [maxDate]="maxDate"
+        fluid="true"
+        [formControl]="controlName"
+        [inputStyleClass]="'w-full  ' + styleClass"
+        [showButtonBar]="showButtonBar"
+        [readonlyInput]="readonlyInput"
+        (onSelect)="onChange($event)"
+      >
+      </p-datepicker>
+      <label [for]="name">{{ label }}</label>
+    </p-floatlabel>
+  } @else if (type === 'range') {
+    <p-floatlabel variant="on">
+      <p-datepicker
+        [inputId]="name"
+        selectionMode="range"
+        [appendTo]="'body'"
+        id="dateRange"
+        dateFormat="dd/mm/yy"
+        showIcon
+        iconDisplay="input"
+        fluid="true"
+        [formControl]="controlName"
+        [inputStyleClass]="'w-full  ' + styleClass"
+        [readonlyInput]="readonlyInput"
+        [showButtonBar]="showButtonBar"
+        (onSelect)="onChange($event)"
+        (onClearClick)="onClearClick($event)"
+        (onClear)="onClearClick($event)"
+      >
+      </p-datepicker>
+      <label [for]="name">{{ label }}</label>
+    </p-floatlabel>
+  }
+  @if ((controlName.invalid && controlName.dirty) || controlName.touched) {
+    <div class="error">
+      @if (controlName.errors?.['required']) {
+        <span>{{ label }} is required.</span>
+      } @else if (controlName.errors?.['minlength']) {
+        <span>{{ label }} must be at least {{ controlName.errors?.['minlength'].requiredLength }} characters long.</span>
+      } @else if (controlName.errors?.['maxlength']) {
+        <span>{{ label }} cannot be more than {{ controlName.errors?.['maxlength'].requiredLength }} characters long.</span>
+      } @else if (controlName.errors?.['pattern'] || controlName.errors?.['email']) {
+        <span>{{ label }} is not valid.</span>
+      } @else if (controlName.errors?.['passwordMismatch']) {
+        <span>Passwords do not match.</span>
+      } @else if (controlName.errors?.['amountRange']) {
+        <span> {{ controlName.errors?.['amountRange'] }}</span>
+      } @else if (controlName.errors?.['rangeRequired']) {
+        <span> {{ controlName.errors?.['rangeRequired'] }}</span>
+      } @else if (controlName.errors?.['emailNotAllowed']) {
+        <span>Email not allowed in {{ label }} field.</span>
+      } @else if (controlName.errors?.['nameExists']) {
+        <span>A ledger with this name already exists.</span>
+      } @else if (controlName.errors?.['invalidHsnLength']) {
+        <span>HSN/SAC code must be 2, 4, 6, or 8 digits long.</span>
+      }
+    </div>
+  }
+</div>

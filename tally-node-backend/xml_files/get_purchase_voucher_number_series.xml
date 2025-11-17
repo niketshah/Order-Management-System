@@ -1,0 +1,22 @@
+<ENVELOPE>
+    <header>
+        <VERSION>1</VERSION>
+        <TALLYREQUEST>EXPORT</TALLYREQUEST>
+        <TYPE>OBJECT</TYPE>
+        <SUBTYPE>Voucher Type</SUBTYPE>
+        <ID TYPE="Name">Purchase</ID>
+    </header>
+    <body>
+        <DESC>
+            <STATICVARIABLES>
+                <SVEXPORTFORMAT>$SysName:XML</SVEXPORTFORMAT>
+                <SVFROMDATE TYPE="Date"></SVFROMDATE>
+                <SVTODATE TYPE="Date"></SVTODATE>
+            </STATICVARIABLES>
+            <FETCHLIST>
+                <FETCH>VCHNUMSERIESID</FETCH>
+                <FETCH>VOUCHERNUMBERSERIES</FETCH>
+            </FETCHLIST>
+        </DESC>
+    </body>
+</ENVELOPE>

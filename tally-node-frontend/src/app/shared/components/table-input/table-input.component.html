@@ -1,0 +1,118 @@
+@if (type === 'text') {
+  <input pInputText [formControl]="controlName" [class]="styleClass" [placeholder]="placeHolder" />
+} @else if (type === 'checkbox') {
+  <p-checkbox [formControl]="controlName" binary="true" size="large" [class]="styleClass" (onChange)="onChange($event)" [inputId]="inputId"></p-checkbox>
+  @if (showCheckboxLabel) {
+    <label for="ny" class="ml-2">{{ label }}</label>
+  }
+} @else if (type === 'date') {
+  <p-datepicker dateFormat="dd/mm/yy" showIcon iconDisplay="input" fluid="true" [formControl]="controlName" [inputStyleClass]="styleClass" appendTo="body" showButtonBar />
+} @else if (type === 'select') {
+  <p-select [formControl]="controlName" [showClear]="true" [options]="options" appendTo="body" [optionLabel]="key" [optionValue]="valueKey" [class]="styleClass" />
+} @else if (type === 'quantity') {
+  <p-inputnumber
+    #input
+    [formControl]="controlName"
+    (onFocus)="onFocus(input)"
+    mode="decimal"
+    min="0"
+    maxFractionDigits="4"
+    minFractionDigits="4"
+    [maxlength]="12"
+    [class]="styleClass"
+  />
+} @else if (type === 'percentage') {
+  <p-inputnumber
+    #input
+    [formControl]="controlName"
+    (onFocus)="onFocus(input)"
+    mode="decimal"
+    min="0"
+    max="100"
+    maxFractionDigits="2"
+    minFractionDigits="2"
+    [maxlength]="6"
+    suffix="%"
+    [class]="styleClass"
+  />
+} @else if (type === 'number') {
+  <p-inputnumber [useGrouping]="false" [formControl]="controlName" [maxlength]="maxLength" [class]="styleClass" (onBlur)="onChange($event)" />
+} @else if (type === 'hsnCode') {
+  <input type="text" pInputText [formControl]="controlName" [class]="'w-full ' + styleClass" [maxlength]="8" (blur)="onChange($event)" (keypress)="allowOnlyNumbers($event)" />
+} @else if (type === 'currency') {
+  <p-inputnumber
+    [formControl]="controlName"
+    [max]="max ?? null"
+    [min]="min ?? null"
+    mode="decimal"
+    locale="en-IN"
+    maxFractionDigits="2"
+    minFractionDigits="2"
+    [maxlength]="15"
+    [class]="styleClass"
+    inputStyleClass="text-right"
+    (onBlur)="onChange($event)"
+  />
+} @else if (type === 'currencywithminus') {
+  <p-inputnumber
+    [formControl]="controlName"
+    [max]="max ?? null"
+    mode="decimal"
+    locale="en-IN"
+    maxFractionDigits="2"
+    minFractionDigits="2"
+    [maxlength]="15"
+    [class]="styleClass"
+    inputStyleClass="text-right"
+    (onBlur)="onChange($event)"
+  />
+} @else if (type === 'tel') {
+  <input
+    type="tel"
+    pInputText
+    [formControl]="controlName"
+    [class]="'w-full ' + styleClass"
+    (blur)="onChange($event)"
+    [maxlength]="maxLength"
+    [minlength]="minLength"
+    (keypress)="allowOnlyNumbers($event)"
+  />
+} @else if (type === 'textarea') {
+  <textarea
+    pTextarea
+    id="over_label"
+    [formControl]="controlName"
+    [rows]="row"
+    [cols]="column"
+    [class]="'h-full  ' + styleClass"
+    style="resize: none"
+    [autoResize]="autoResize"
+  ></textarea>
+} @else if (type === 'text_with_length') {
+  <input
+    type="text_with_length"
+    pInputText
+    [formControl]="controlName"
+    [class]="'w-full ' + styleClass"
+    (blur)="onChange($event)"
+    [maxlength]="maxLength"
+    [minlength]="minLength"
+  />
+}
+@if ((controlName.invalid && controlName.dirty) || controlName.touched) {
+  <div class="error">
+    @if (controlName.errors?.['required']) {
+      <span>{{ label }} is required.</span>
+    } @else if (controlName.errors?.['minlength']) {
+      <span>{{ label }} must be at least {{ controlName.errors?.['minlength'].requiredLength }} characters long.</span>
+    } @else if (controlName.errors?.['maxlength']) {
+      <span>{{ label }} cannot be more than {{ controlName.errors?.['maxlength'].requiredLength }} characters long.</span>
+    } @else if (controlName.errors?.['pattern'] || controlName.errors?.['email']) {
+      <span>{{ label }} is not valid.</span>
+    } @else if (controlName.errors?.['passwordMismatch']) {
+      <span>Passwords do not match.</span>
+    } @else if (controlName.errors?.['invalidHsnLength']) {
+      <div class="error">HSN/SAC code must be 2, 4, 6, or 8 digits long.</div>
+    }
+  </div>
+}

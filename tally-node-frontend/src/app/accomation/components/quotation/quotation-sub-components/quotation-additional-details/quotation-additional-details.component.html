@@ -1,0 +1,119 @@
+<section class="px-4 py-1">
+  <p-panel header="Additional Item Details" [toggleable]="true" [collapsed]="true" class="px-1">
+    <ng-template pTemplate="header">
+      @if (!_formService.addQuotationAdditionalDetails.length) {
+        <span class="ml-5">No Entries Are Available</span>
+      }
+      @if (_formService.isQuotationAdditionalDetailsInvalid) {
+        <p-message severity="error" variant="simple">* Some fields are missing or have incorrect values.</p-message>
+      }
+    </ng-template>
+    <ng-template #icons>
+      <app-button [buttonType]="buttonType.CONFIG" (click)="configure()" [raised]="false" severity="contrast" />
+    </ng-template>
+    <p-table [value]="additionalItems.controls" scrollHeight="350px">
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="taxableValue" pTooltip="Include in Taxable Value" class="!w-5 truncate overflow-hidden text-ellipsis">Taxable Value</th>
+          <th id="quotationLedger" class="!w-32">
+            <div class="flex items-center">
+              <span class="">Ledger Name</span>
+            </div>
+          </th>
+          <th id="amount" class="!w-28">Amount</th>
+          @if (fieldContainsValue('GST')) {
+            <th id="CGST" class="!w-20">GST</th>
+          }
+          @if (fieldContainsValue('totalAmount')) {
+            <th id="totalAmount" class="!w-28">Total Amount</th>
+          }
+          @if (!_formService.isReadonly) {
+            <th id="action" class="!w-14">
+              <app-button [buttonType]="buttonType.ADD" (click)="addNewItem()" tooltipText="Add New Item" />
+            </th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-i="rowIndex">
+        <tr [formGroup]="item" class="align-top">
+          <td>
+            <app-table-input type="checkbox" label="Taxable Value" [controlName]="item.get('taxableValue')" styleClass="!w-60" />
+          </td>
+          <td>
+            <app-input-search
+              [isShow]="'basicDetails'"
+              [controlName]="item.get('additionalItemName')"
+              [placeholder]="''"
+              [style]="'width: 88%;'"
+              [isShowClear]="true"
+              (onOptionSelect)="onServiceLedgerSelected(i, $event)"
+              [optionData]="addLedgerData"
+              labelName=""
+              [isRequired]="item.get('amount')?.value > 0"
+            />
+          </td>
+          <td>
+            <app-table-input type="currencywithminus" label="Amount" [controlName]="item.get('amount')" styleClass="!w-36" />
+          </td>
+          @if (fieldContainsValue('GST')) {
+            <td>
+              <div class="!w-36">
+                <app-table-input type="currency" label="GST Amount" [controlName]="item.get('GSTAmount')" styleClass="!w-36 mb-1" />
+                <div class="flex justify-between items-center">
+                  <!-- <span>
+                    @if ((item.get('GSTRate').value || item.get('SGSTRate').value) && !_formService.isReadonly) {
+                      <app-button [buttonType]="buttonType.CANCEL" [raised]="false" (click)="_formService.clearGstField(item, 'GST')" tooltipText="Clear GST & SGST Rate" />
+                    }
+                  </span> -->
+                  <app-table-input type="percentage" label="GST Rate" [controlName]="item.get('GSTRate')" styleClass="!w-20" />
+                </div>
+              </div>
+            </td>
+          }
+
+          @if (fieldContainsValue('totalAmount')) {
+            <td>
+              <app-table-input type="currency" label="Amount" [controlName]="item.get('subTotal')" styleClass="!w-36" />
+            </td>
+          }
+          @if (!_formService.isReadonly) {
+            <td class="!w-14">
+              <app-button [buttonType]="buttonType.REMOVE" (click)="removeItem(i)" tooltipText="Remove Item" />
+            </td>
+          }
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-panel>
+  @if (additionalItems.controls.length) {
+    <section id="additional-item-totals">
+      @if (_formService.totals$ | async; as total) {
+        <p-toolbar>
+          <div class="flex justify-between items-center w-full">
+            <span> <span class="font-bold text-lg">Number Of Entries </span>: <p-tag [value]="additionalItems.controls.length.toString()" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">BaseTotal </span>: <p-tag [value]="total.addItemBaseTotal ?? 0 | formatDecimal" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">CGST</span>: <p-tag [value]="total.addItemCGST ?? 0 | formatDecimal" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">SGST</span>: <p-tag [value]="total.addItemSGST ?? 0 | formatDecimal" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">IGST</span>: <p-tag [value]="total.addItemIGST ?? 0 | formatDecimal" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">Sub Total</span>: <p-tag [value]="total.addItemSubTotal ?? 0 | formatDecimal" /> </span>
+          </div>
+        </p-toolbar>
+      }
+    </section>
+  }
+
+  @if (configureDialog) {
+    <app-configure-transaction-table
+      [tableName]="tableName"
+      [selectedData]="appConfig.filterPage.fields"
+      [configureList]="configureList"
+      (onApplySelection)="applySelections($event)"
+      (onPopupHide)="closeConfigure()"
+    />
+  }
+</section>

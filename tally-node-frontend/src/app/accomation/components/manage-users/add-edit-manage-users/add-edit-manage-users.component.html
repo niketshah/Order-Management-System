@@ -1,0 +1,50 @@
+<section>
+  <div class="text-center mb-4">
+    <img src="assets/accomation/images/next-step.svg" alt="Product Image" style="width: -webkit-fill-available !important" />
+  </div>
+  <hr class="mx-5" />
+  <div class="md:pt-5 sm:pt-1 md:px-5 sm:px-1">
+    <form [formGroup]="addManageUserForm">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <app-input [controlName]="getFormControls('name')" label="Name" name="name" type="text"></app-input>
+        </div>
+        <div>
+          <app-input [controlName]="getFormControls('email')" label="Email" name="email" type="text"></app-input>
+        </div>
+        <div>
+          <app-input [controlName]="getFormControls('number')" label="Number" name="number" type="text"></app-input>
+        </div>
+        <div>
+          <app-input-select
+            [options]="companyData"
+            key="businessName"
+            valueKey="id"
+            [controlName]="getFormControls('companyId')"
+            label="Select Company"
+            name="name"
+            [type]="'multi-select'"
+            [selectAll]="false"
+          ></app-input-select>
+        </div>
+        @if (!receivedData.editInfo?.id) {
+          <div>
+            <app-input-select
+              [options]="roleData"
+              key="name"
+              valueKey="id"
+              [controlName]="getFormControls('roleId')"
+              label="Select Role"
+              name="roleId"
+              [type]="'select'"
+              [selectAll]="false"
+            ></app-input-select>
+          </div>
+        }
+      </div>
+      <div class="flex justify-center mt-4">
+        <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" label="submit" />
+      </div>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,311 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Organization Plans</span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="flex items-center gap-4">
+          <div class="p-input-icon-left">
+            <app-search (onSearch)="filterGlobal($event)" />
+          </div>
+          <div class="ml-3 flex items-center">
+            <label for="switch1" class="m-3">Expired WithIn 30 Days</label>
+            <p-toggleswitch [(ngModel)]="isExpiredWithInMonth" inputId="switch1" (onChange)="onFilterFormSubmit()" />
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="right">
+        @if (filteredData.length > 0) {
+          <app-button [buttonType]="buttonType.EXPORT_CSV" (click)="exportData('csv')" />
+          <app-button [buttonType]="buttonType.EXPORT_EXCEL" (click)="exportData('xlsx')" />
+        }
+        <app-button [buttonType]="buttonType.FILTER" (onClick)="filter()" />
+      </ng-template>
+    </p-toolbar>
+
+    <app-table
+      [value]="filteredData"
+      [totalRecords]="totalRecords"
+      [columns]="columns"
+      [rows]="rows"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [lazy]="lazy"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+      (onDropDownChange)="onDropDownChange($event)"
+    ></app-table>
+  </section>
+}
+
+@if (addManageDialog) {
+  <p-dialog
+    class="p-fluid"
+    header="Manage Credits"
+    [showHeader]="true"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '30vw' }"
+    [closable]="true"
+    [(visible)]="addManageDialog"
+  >
+    <div class="text-left ml-2">
+      <span class="customer-badge status-new mt-4 rounded-md text-[#23547B] bg-[#B3E5FC] p-1 font-bold">Total Credits : {{ this.orgCredit || '' }}</span>
+    </div>
+
+    <div class="md:pt-3 sm:pt-1 md:px-5 sm:px-1 my-2">
+      <form [formGroup]="manageCreditForm" (ngSubmit)="onSubmit()">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p-selectbutton [options]="switchOption" styleClass="!w-24" formControlName="isAssign" optionLabel="label" optionValue="value" />
+            @if (manageCreditForm.get('isAssign')?.hasError('isAssign') && manageCreditForm.get('isAssign')?.touched) {
+              <span class="error"> Assign Credit is required.</span>
+            }
+          </div>
+          <div>
+            <app-input styleClass="w-full" label="Credit Balance" [controlName]="getFormControls('creditBalance', manageCreditForm)" type="number" name="creditBalance" />
+          </div>
+        </div>
+
+        <div class="grid grid-nogutter justify-content-center mt-6">
+          <app-button [buttonType]="buttonType.SUBMIT" label="Submit" (click)="onSubmit()" />
+        </div>
+      </form>
+    </div>
+  </p-dialog>
+}
+
+@if (showPlanHistoryDialog) {
+  <p-dialog
+    [(visible)]="showPlanHistoryDialog"
+    header="Organization Plan History"
+    [modal]="true"
+    [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+    [style]="{ width: '60vw' }"
+    [draggable]="false"
+    [resizable]="false"
+  >
+    <div class="p-4">
+      <app-table [value]="orgPlanHistoryData" [totalRecords]="planHistoryTotalRecords" [columns]="planHistoryColumns" [lazy]="false"></app-table>
+    </div>
+  </p-dialog>
+}
+
+@if (orgCreditHistoryDialog) {
+  <p-dialog
+    [(visible)]="orgCreditHistoryDialog"
+    header="Org Credit History"
+    [modal]="true"
+    [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+    [style]="{ width: '60vw' }"
+    [draggable]="false"
+    [resizable]="false"
+  >
+    <div class="p-4">
+      <app-table
+        [value]="orgCreditHistory"
+        [totalRecords]="orgCreditHistoryTotalRecords"
+        [columns]="planCreditHistoryColumns"
+        [lazy]="false"
+        (onPage)="onPageChange($event)"
+        (onSort)="onSort($event)"
+      ></app-table>
+    </div>
+  </p-dialog>
+}
+
+@if (extendOrgDateDialog) {
+  <p-dialog [(visible)]="extendOrgDateDialog" header="Extend Organization Date" [modal]="true" [style]="{ width: '30vw' }" [draggable]="false" [resizable]="false">
+    <div class="p-4">
+      <form [formGroup]="extendOrgDateForm">
+        <app-input
+          styleClass="!w-32"
+          label="Select Date"
+          [controlName]="getFormControls('newDate', extendOrgDateForm)"
+          type="date"
+          name="Date"
+          styleClass="!w-28"
+          [readonlyInput]="true"
+        />
+
+        <div class="grid grid-nogutter justify-content-center mt-6">
+          <app-button [buttonType]="buttonType.SUBMIT" label="Submit" (click)="extendDateSubmit()" />
+        </div>
+      </form>
+    </div>
+  </p-dialog>
+}
+
+@if (showLeadDialog) {
+  <p-dialog [(visible)]="showLeadDialog" header="Lead Details" [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
+    <div class="p-4">
+      <form [formGroup]="leadForm">
+        <div class="grid grid-cols-2 gap-4">
+          <div><app-input [controlName]="geLeadFormControls('leadName')" label="Full Name" type="text" name="name" /></div>
+          <div><app-input [controlName]="geLeadFormControls('leadEmail')" label="Email" type="text" name="email" /></div>
+          <div>
+            <app-input label="Mobile No" [controlName]="geLeadFormControls('leadPhone')" [maxLength]="10" type="number" name="number" />
+          </div>
+          <div><app-input [controlName]="geLeadFormControls('gst')" label="GST number" type="text" name="gst" /></div>
+          <div><app-input [controlName]="geLeadFormControls('crmLink')" label="CRM Link" type="text" name="link" /></div>
+        </div>
+        <div class="flex justify-between my-4">
+          <app-button [buttonType]="buttonType.POSITIVE" (click)="onLeadSubmit()" tooltipText="Save" label="Save" />
+          <app-button [buttonType]="buttonType.NEGATIVE" (click)="showLeadDialog = false" label="Close" tooltipText="Close" />
+        </div>
+      </form>
+    </div>
+  </p-dialog>
+}
+
+@if (manageOrgBusinessDialog) {
+  <p-dialog
+    class="p-fluid"
+    header="Manage User and Business"
+    [showHeader]="true"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '25vw' }"
+    [closable]="true"
+    [(visible)]="manageOrgBusinessDialog"
+  >
+    <form [formGroup]="manageOrgBusinessForm">
+      <div class="grid grid-cols-2 gap-4 mt-3">
+        <div>
+          <app-input type="number" [controlName]="getFormControls('noOfUser', manageOrgBusinessForm)" label="No Of User" name="noOfUser" />
+        </div>
+        <div>
+          <app-input type="number" [controlName]="getFormControls('noOfBusiness', manageOrgBusinessForm)" label="No Of Business" name="noOfBusiness" />
+        </div>
+      </div>
+      <div class="grid grid-nogutter justify-content-center mt-6">
+        <app-button [buttonType]="buttonType.SUBMIT" label="Submit" (click)="manageOrgBusinessSubmit()" />
+      </div>
+    </form>
+  </p-dialog>
+}
+
+@if (showManagePlanDialog) {
+  <p-dialog
+    class="p-fluid"
+    header="Manage Plan"
+    [showHeader]="true"
+    [modal]="true"
+    (onHide)="onClosePlan()"
+    position="center"
+    [draggable]="false"
+    [style]="{ width: '60vw' }"
+    [closable]="true"
+    [(visible)]="showManagePlanDialog"
+  >
+    <div class="flex justify-start flex-wrap">
+      @for (card of plans; track $index) {
+        <app-plan-card [card]="card" (onSelectPlan)="onPlanUpgrade($event)" buttonText="Select" class="p-4 h-full flex flex-col w-full lg:w-1/3" />
+      }
+    </div>
+  </p-dialog>
+}
+
+@if (confirmPlanDialog) {
+  <p-dialog
+    [(visible)]="confirmPlanDialog"
+    header="Confirm"
+    [draggable]="false"
+    [modal]="true"
+    [style]="{ width: '450px' }"
+    [style]="{
+      minWidth: '300px',
+      maxWidth: '450px',
+      width: 'auto',
+      minHeight: 'auto',
+      maxHeight: 'auto',
+      height: 'auto'
+    }"
+  >
+    <div class="flex align-items-center pt-4">
+      <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+      <span>Are you sure you want change Base Plan?</span>
+    </div>
+    <ng-template pTemplate="footer">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="onClosePlan()" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="onPlanConfirm()" />
+    </ng-template>
+  </p-dialog>
+}
+
+<p-dialog
+  [positionTop]="50"
+  [position]="'topright'"
+  showEffect="fade"
+  [header]="'Filter'"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '450px', height: 'auto', top: '80px', right: '50px' }"
+  [closable]="true"
+  [(visible)]="filterDialog"
+>
+  <ng-template pTemplate="content">
+    <form [formGroup]="appConfig.filterForm">
+      <div class="p-fluid p-formgrid grid gap-4 text-left mt-4">
+        <div class="flex flex-col">
+          <app-input label="Organization Name" [controlName]="getFilterFormControls('name')" type="text" name="name" />
+        </div>
+        <div class="flex flex-col">
+          <app-input label="Email" [controlName]="getFilterFormControls('email')" type="text" name="email" />
+        </div>
+        <div class="flex gap-4">
+          <div class="flex flex-col w-1/2">
+            <app-input label="from Date" [controlName]="getFilterFormControls('fromDate')" type="date" name="fromDate" />
+          </div>
+          <div class="flex flex-col w-1/2">
+            <app-input label="To Date" [controlName]="getFilterFormControls('toDate')" type="date" name="toDate" />
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <app-input-select
+            [options]="options"
+            key="agentCode"
+            valueKey="id"
+            label="Agent Code"
+            [type]="'select'"
+            [controlName]="getFilterFormControls('agentCode')"
+            name="agentCode"
+          />
+        </div>
+      </div>
+    </form>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between w-full mt-4">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" class="w-1/3" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" class="w-1/3" />
+    </div>
+  </ng-template>
+</p-dialog>
+
+@if (showCompanyDialog) {
+  <p-dialog
+    [(visible)]="showCompanyDialog"
+    header="Organization's Companies"
+    [modal]="true"
+    [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+    [style]="{ width: '60vw' }"
+    [draggable]="false"
+    [resizable]="false"
+  >
+    <div class="absolute top-[10px] left-1/2 transform -translate-x-1/2 z-10 mt-2">
+      <div class="w-56">
+        <app-search (onSearch)="filterCompanies($event)" />
+      </div>
+    </div>
+
+    <div class="p-4">
+      <app-table [value]="filteredCompanies" [totalRecords]="organizationCompaniesTotal" [columns]="companyColumns" [lazy]="false"></app-table>
+    </div>
+  </p-dialog>
+}

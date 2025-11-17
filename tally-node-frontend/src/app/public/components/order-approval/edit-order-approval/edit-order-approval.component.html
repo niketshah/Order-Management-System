@@ -1,0 +1,23 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator flex gap-2 items-center">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Purchase/Expense - Transaction mode</span>
+        @if (isOrderEditable()) {
+          @if (permissions.canEdit) {
+            <app-button [buttonType]="buttonType.SAVE" label="Save Changes" (click)="onSaveClick()" />
+          }
+        }
+        @if (isOrderEditable() && this.permissions.canApprove) {
+          <app-button [buttonType]="buttonType.APPROVE" label="Approve" (click)="onApproveClick()" />
+        }
+      </div>
+    </ng-template>
+  </p-toolbar>
+  <div>
+    <app-order-approval-header />
+    <div class="w-full h-[calc(100vh-17rem)] overflow-auto">
+      <app-order-approval-form-wrapper />
+    </div>
+  </div>
+</section>

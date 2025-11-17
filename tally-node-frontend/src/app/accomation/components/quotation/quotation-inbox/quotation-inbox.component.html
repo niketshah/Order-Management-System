@@ -1,0 +1,302 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Quotation Inbox</span>
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.ADD" tooltipText="Add Manually" (click)="addQuotationManually()" />
+          }
+          @if (appConfig.permissionDownload) {
+            <app-button [buttonType]="buttonType.DOWNLOAD" tooltipText="Download" (click)="multipleDownload()" />
+          }
+          @if (appConfig.permissionEnable) {
+            <app-button [buttonType]="buttonType.CONVERT" tooltipText="Convert to invoice" (onClick)="multipleConvertQuotationToInvoice()" />
+          }
+          @if (appConfig.permissionDelete) {
+            <app-button [buttonType]="buttonType.DELETE" (click)="multipleDelete()" />
+          }
+          <app-button [buttonType]="buttonType.CONFIG" tooltipText="Quotation Setup" [hideAutoLoading]="true" (click)="isQuotationSetupDialog = true" />
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <p-iconfield>
+              <p-inputicon styleClass="pi pi-search" />
+              <app-search (onSearch)="filterGlobal($event)" />
+            </p-iconfield>
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="right">
+        <div class="p-toolbar-separator flex">
+          <app-button [buttonType]="buttonType.CONFIG" (click)="configure()" />
+          <app-button [buttonType]="buttonType.FILTER" (click)="filter()" />
+        </div>
+      </ng-template>
+    </p-toolbar>
+
+    <p-table
+      #dt
+      [value]="filteredData"
+      [(selection)]="selectedRows"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="filteredData.length > 0"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+      [first]="first"
+      [scrollable]="true"
+      scrollHeight="calc(100vh - 12rem)"
+      showGridlines
+      stripedRows
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="selectAll" style="width: 3rem">
+            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+          </th>
+          <th id="no">Sr No.</th>
+          <th id="quotationNo" pSortableColumn="quotationNo">Quotation Number<p-sortIcon field="quotationNo" /></th>
+          <th id="quotationDate" pSortableColumn="quotationDate">Quotation Date<p-sortIcon field="quotationDate" /></th>
+          <th id="pname" pSortableColumn="partyName">Party Name<p-sortIcon field="partyName" /></th>
+          <!-- <th id="version" pSortableColumn="version">Version No.<p-sortIcon field="version" /></th> -->
+          <th id="baseTotal" pSortableColumn="baseTotal">Base Total<p-sortIcon field="baseTotal" /></th>
+          @if (fieldContainsValue('subTotal')) {
+            <th id="subTotal" pSortableColumn="subTotal">Sub Total<p-sortIcon field="subTotal" /></th>
+          }
+          @if (fieldContainsValue('gstSubTotal')) {
+            <th id="gstSubTotal" pSortableColumn="gstSubTotal">GST<p-sortIcon field="gstSubTotal" /></th>
+          }
+          <th id="grandTotal" pSortableColumn="grandTotal">Total<p-sortIcon field="grandTotal" /></th>
+          <th id="status" pSortableColumn="processStatus">Status<p-sortIcon field="processStatus" /></th>
+          <th id="action">Action</th>
+          <th id="chat">Chat</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-inbox let-rowIndex="rowIndex">
+        <tr>
+          <td>
+            <p-tableCheckbox [value]="inbox" />
+          </td>
+          <td class="!text-center">{{ rowIndex + 1 }}</td>
+          <td>
+            @if (appConfig.permissionEnable) {
+              <a class="cursor-pointer text-primary" (click)="onDocumentData(inbox)">{{ inbox.quotationNo || 'NA' }}</a>
+            } @else {
+              <span>{{ inbox.quotationNo || 'NA' }}</span>
+            }
+          </td>
+          @if (inbox.quotationDate && inbox.quotationDate !== '0000-00-00') {
+            <td>
+              {{ inbox.quotationDate | date: 'dd-MM-yyyy' }}
+            </td>
+          }
+          @if (inbox.quotationDate === '0000-00-00' || !inbox.quotationDate) {
+            <td>-</td>
+          }
+          <td>{{ inbox.partyName || 'NA' }}</td>
+          <!-- <td>{{ inbox.version || '' }}</td> -->
+          <td class="!text-right">
+            {{ inbox.baseTotal ?? 0 | formatDecimal }}
+          </td>
+          @if (fieldContainsValue('subTotal')) {
+            <td class="!text-right">
+              {{ inbox.subTotal ?? 0 | formatDecimal }}
+            </td>
+          }
+          @if (fieldContainsValue('gstSubTotal')) {
+            <td class="!text-right">
+              {{ inbox.gstSubTotal ?? 0 | formatDecimal }}
+            </td>
+          }
+          <td class="!text-right">
+            {{ inbox.grandTotal ?? 0 | formatDecimal }}
+          </td>
+          <td>
+            <app-status [value]="inbox.processStatus" />
+          </td>
+          <td>
+            <div class="flex items-center justify-between">
+              <app-button [buttonType]="buttonType.INFO" (onClick)="showPopover($event, inbox, 'info')" />
+              @if (appConfig.permissionAddOrUpload) {
+                <app-button [buttonType]="buttonType.CLONE" (click)="cloneQuotation(inbox)" />
+              }
+              @if (inbox.invoiceId) {
+                <app-button [buttonType]="buttonType.REDIRECT" tooltipText="Go to invoice" (onClick)="goToInvoice(inbox)" />
+              } @else {
+                <app-button [buttonType]="buttonType.CONVERT" tooltipText="Convert to invoice" (onClick)="convertQuotationToInvoice(inbox)" />
+              }
+              <app-button [buttonType]="buttonType.VIEW" tooltipText="Preview quotation" (click)="previewQuotation(inbox)" />
+            </div>
+          </td>
+          <td>
+            <app-button [buttonType]="buttonType.CHAT" (click)="chat(inbox)" />
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="16">No Inbox Data found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+  <!-- Filter Dialog -->
+  <p-dialog
+    class="p-fluid"
+    [positionTop]="50"
+    [position]="'topright'"
+    showEffect="fade"
+    [header]="'Filter'"
+    [showHeader]="true"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '450px', height: 'auto', top: '80px', right: '50px' }"
+    [closable]="true"
+    [(visible)]="filterDialog"
+  >
+    <ng-template pTemplate="content">
+      <hr />
+      <form [formGroup]="appConfig.filterForm">
+        <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+          <app-input bodyClass="py-3" label="Quotation Number" [controlName]="getFormControls('searchQuotationNumber')" type="text" name="searchQuotationNumber" />
+          <div class="flex gap-x-1 justify-between">
+            <app-input
+              bodyClass="py-3"
+              label="Quotation Date (From)"
+              styleClass="max-w-56"
+              [controlName]="getFormControls('searchQuotationFromDate')"
+              type="date"
+              [maxDate]="getFormControls('searchQuotationToDate').value"
+              name="searchQuotationFromDate"
+            />
+            <app-input
+              bodyClass="py-3"
+              label="Quotation Date (To)"
+              styleClass="max-w-56"
+              [minDate]="getFormControls('searchQuotationFromDate').value"
+              [controlName]="getFormControls('searchQuotationToDate')"
+              type="date"
+              name="searchQuotationToDate"
+            />
+          </div>
+          <app-input bodyClass="py-3" label="Party Name" [controlName]="getFormControls('searchPartyName')" type="text" name="searchPartyName" />
+          <div class="flex gap-x-1 justify-between">
+            <app-input
+              bodyClass="py-3"
+              label="Base Total (From)"
+              styleClass="max-w-56"
+              [max]="getFormControls('searchToBaseTotal').value ?? undefined"
+              [min]="0"
+              [controlName]="getFormControls('searchFromBaseTotal')"
+              type="number"
+              name="searchFromBaseTotal"
+            />
+            <app-input
+              bodyClass="py-3"
+              label="Base Total (To)"
+              styleClass="max-w-56"
+              [min]="getFormControls('searchFromBaseTotal').value ?? 0"
+              [controlName]="getFormControls('searchToBaseTotal')"
+              type="number"
+              name="searchToBaseTotal"
+            />
+          </div>
+
+          <div class="flex gap-x-1 justify-between">
+            <app-input
+              bodyClass="py-3"
+              label="Sub Total (From)"
+              styleClass="max-w-56"
+              [max]="getFormControls('searchToSubTotal').value ?? undefined"
+              [min]="0"
+              [controlName]="getFormControls('searchFromSubTotal')"
+              type="number"
+              name="searchFromSubTotal"
+            />
+            <app-input
+              bodyClass="py-3"
+              label="Sub Total (To)"
+              styleClass="max-w-56"
+              [min]="getFormControls('searchFromSubTotal').value ?? 0"
+              [controlName]="getFormControls('searchToSubTotal')"
+              type="number"
+              name="searchToSubTotal"
+            />
+          </div>
+
+          <div>
+            <app-input-select
+              styleClass="w-full"
+              [controlName]="getFormControls('processStatus')"
+              valueKey="actualValue"
+              key="displayName"
+              [options]="processStatusData"
+              label="Status"
+              name="processStatus"
+            />
+          </div>
+        </div>
+      </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+      <div class="flex justify-between w-full">
+        <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+        <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  @if (configureDialog) {
+    <app-configure-dialog
+      [selectedData]="appConfig.filterPage.fields"
+      [configureList]="configureList"
+      [tableName]="tableName"
+      (onApplySelection)="applySelections($event)"
+      (onPopupHide)="configureDialog = false"
+    />
+  }
+
+  @if (chatConfig.display) {
+    <app-chat-dialog (dialogClosed)="onDialogClosed($event)" [chatConfig]="chatConfig" />
+  }
+}
+<p-popover #op appendTo="body">
+  @if (popUpInfo) {
+    <div class="flex flex-col justify-start">
+      @if (popUpInfo.popupType === 'info') {
+        <div>
+          <span
+            >Uploaded By: <strong>{{ popUpInfo.selectedQuotation?.createdByUser?.displayName }}</strong>
+          </span>
+        </div>
+        <div>
+          <span
+            >Date: <strong>{{ popUpInfo.selectedQuotation?.createdAt | date: 'dd-MM-yyyy' }}</strong></span
+          >
+        </div>
+      } @else {
+        <div>
+          <span>Error: <strong></strong> </span>
+        </div>
+      }
+    </div>
+  }
+</p-popover>
+
+@if (isQuotationSetupDialog) {
+  <app-quotation-setup-popup (onClose)="isQuotationSetupDialog = false"></app-quotation-setup-popup>
+}

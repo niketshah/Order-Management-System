@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Performa Invoice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --accent: #5b33c8;
+            /* purple */
+            --muted: #6b6b6b;
+            --border: #d6d6d6;
+            --table-head: #3d1ea8;
+            --bg-white: #fff;
+            --font-sans: "Helvetica Neue", Arial, sans-serif;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 20px;
+            font-family: var(--font-sans);
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+
+        .page {
+            max-width: 700px;
+            margin: 32px auto;
+            background: var(--bg-white);
+            padding: 28px;
+            box-shadow: 0 6px 20px rgba(24, 24, 24, 0.06);
+            border-radius: 6px;
+            border-top: 6px solid var(--accent);
+            position: relative;
+            height: calc(100vh - 42px);
+
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo img {
+            height: 56px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .company-info {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.35;
+        }
+
+        .invoice-meta {
+            text-align: right;
+        }
+
+        .invoice-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0f0f0f;
+            margin-bottom: 4px;
+        }
+
+        .inv-number {
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .inv-date {
+            margin-top: 8px;
+            font-weight: 700;
+            color: #222;
+        }
+
+        hr.sep {
+            border: 0;
+            height: 1px;
+            background: var(--border);
+            margin: 16px 0 20px;
+        }
+
+        /* Bill to and from */
+        .party-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .party {
+            flex: 1;
+            font-size: 13px;
+        }
+
+        .party h4 {
+            margin: 0 0 6px 0;
+            font-size: 14px;
+            color: #111;
+        }
+
+        .party p {
+            margin: 4px 0;
+            color: var(--muted);
+            line-height: 1.35;
+        }
+
+        /* Items table */
+        .items {
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead th {
+            background: linear-gradient(180deg, var(--table-head), #5a2db5);
+            color: #fff;
+            font-weight: 700;
+            padding: 10px 12px;
+            text-align: left;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        thead th:last-child {
+            border-right: 0;
+            text-align: right;
+        }
+
+        tbody td {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tbody tr:nth-child(even) td {
+            background: #fff;
+        }
+
+        .qty,
+        .rate,
+        .amount,
+        .hsn {
+            text-align: right;
+            font-feature-settings: "tnum";
+        }
+
+        .particulars {
+            font-weight: 600;
+            color: #222;
+        }
+
+        /* Discount / totals box inside table */
+        .totals {
+            width: 340px;
+            margin-left: auto;
+            margin-top: 8px;
+            border-top: 1px dashed var(--border);
+            padding-top: 8px;
+            font-size: 13px;
+        }
+
+        .totals .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: none;
+        }
+
+        .totals .row.total {
+            font-weight: 800;
+            font-size: 16px;
+            margin-top: 6px;
+        }
+
+        /* Tax summary table */
+        .tax-summary {
+            margin-top: 18px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .tax-summary table thead th {
+            background: #fafafa;
+            color: var(--muted);
+            padding: 8px 10px;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        .tax-summary td {
+            padding: 10px;
+            border-top: 1px solid var(--border);
+            text-align: left;
+            font-size: 13px;
+        }
+
+        /* Bank details */
+        .bank {
+            margin-top: 22px;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .bank .left {
+            flex: 1;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .bank h5 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            color: #111;
+        }
+
+        /* Amount in words */
+        .words {
+            margin-top: 12px;
+            font-weight: 700;
+            color: #222;
+            font-size: 13px;
+        }
+
+        /* watermark / decorative (optional) */
+        .watermark {
+            opacity: 0.2;
+            transform: rotate(0deg);
+            color: var(--accent);
+            pointer-events: none;
+            z-index: 9999;
+            position: absolute;
+            bottom: -40px;
+            right: -30px;
+        }
+
+        .watermark img {
+            width: 100%;
+            margin: 0px !important;
+        }
+
+        .text-center {
+            text-align: center !important;
+        }
+
+        /* responsive */
+        @media (max-width: 720px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .invoice-meta {
+                text-align: left;
+                width: 100%;
+            }
+
+            .party-row {
+                flex-direction: column;
+            }
+
+            .totals {
+                width: 100%;
+            }
+
+            .watermark {
+                display: none;
+            }
+
+            thead th,
+            tbody td {
+                font-size: 12px;
+                padding: 8px;
+            }
+        }
+
+        .img-container {
+            max-height: 80px;
+            object-fit: contain;
+            overflow: hidden;
+        }
+
+
+        /* Print setup for A4 */
+        @page {
+            size: A4;
+            margin: 0mm;
+            padding: 0mm;
+        }
+
+        @media print {
+            body {
+                background: #fff !important;
+                margin: 0;
+                padding: 0;
+            }
+
+            .page {
+                width: 210mm;
+                min-height: 280mm;
+                margin: 0 auto;
+                padding: 0;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                height: auto;
+                page-break-after: always;
+                padding-bottom: 0px !important;
+
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <div class="header">
+            <div class="logo">
+                <!-- Replace src with your actual logo -->
+                <div class="company-info">
+                    <div style="font-weight: 700; color: #111">
+                        {{company.businessName}}
+                    </div>
+                    <div style="max-width: 200px; overflow:scroll">
+                        {{companyAdd}}
+                    </div>
+                    <div style="margin-top: 6px; font-weight: 700; color: var(--muted)">
+                        GSTIN/UIN: {{companyGSTIN}}
+                    </div>
+                    {{!-- <div style="color: var(--muted)">State Name: Gujarat, Code: 24</div> --}}
+                </div>
+            </div>
+
+            <div class="img-container">
+                {{#if companyLogo}}
+                <img src="{{companyLogo}}" alt="" width="300" />
+                {{/if}}
+            </div>
+
+            <div class="invoice-meta">
+                <div class="invoice-title">Performa Invoice</div>
+                {{!-- <div class="inv-number">#INV2025-2026_997</div> --}}
+                <div class="inv-date">Date: <strong>{{quotationDate}}</strong></div>
+            </div>
+        </div>
+
+        <hr class="sep" />
+
+        <div class="party-row">
+            <div class="party">
+                <h4>Bill To:</h4>
+                <p style="font-weight: 700; margin-bottom: 6px">{{partyName}}</p>
+                <p>
+
+                </p>
+                <p style="font-weight: 700; margin-top: 6px">
+                    GSTIN: {{partyGSTIN}}
+                </p>
+                {{!-- <p style="color: var(--muted)">State Name: Maharastra Code: 27</p> --}}
+            </div>
+
+            <div class="party" style="max-width: 320px">
+                <h4 style="visibility: hidden; height: 0; margin: 0">spacer</h4>
+                <div style=" 
+                background: #fafafa;
+                padding: 12px;
+                border-radius: 6px;
+                border: 1px solid var(--border);
+                ">
+                    <div style="font-weight: 700; color: #111; margin-bottom: 6px">
+                        Invoice Details
+                    </div>
+                    <div style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 4px;
+                ">
+                        <span>Invoice No.</span><strong>#{{quotationNo}}</strong>
+                    </div>
+                    <div style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 4px;
+                ">
+                        <span>Quotation Date</span><span>{{quotationDate}}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between">
+                        {{!-- <span>Due</span><span>On Receipt</span> --}}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="items">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 42px">Sr. No.</th>
+                        <th>Particulars</th>
+                        <th style="width: 90px">HSN/SAC</th>
+                        <th style="width: 70px" class="qty">Qty</th>
+                        <th style="width: 70px" class="qty">Dis(%)</th>
+                        <th style="width: 110px" class="rate">Rate</th>
+                        <th style="width: 120px" class="amount">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each quotationItemDetails}}
+                    <tr>
+                        <td style="font-weight: 700">{{index}}</td>
+                        <td class="particulars">
+                            {{itemName}}
+                        </td>
+                        <td class="hsn">{{hsnSacCode}}</td>
+                        <td class="qty">{{formatDecimal quantity 2}}</td>
+                        <td class="qty">{{discount}}</td>
+                        <td class="rate">₹ {{formatDecimal rate 2}}</td>
+                        <td class="amount">₹ {{formatDecimal amount 2}}</td>
+                    </tr>
+                    {{/each}}
+
+                    <!-- Taxable value & IGST -->
+                    <tr>
+                        <td></td>
+                        <td style="font-weight: 700">Taxable value</td>
+
+                        <td colspan="5" class="amount" style="text-align: right;">₹ {{formatDecimal totalTaxableAmt 2}}
+                        </td>
+                    </tr>
+
+                    <!-- Grand total -->
+                    <tr>
+                        <td></td>
+                        <td style="font-weight: 700">Total Amount</td>
+
+                        <td colspan="5" class="amount" style="text-align: right;">₹ {{formatDecimal totalAmounts 2}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="words">
+            Amount in Words: {{grandTotalInWord}}
+        </div>
+
+        <!-- Tax summary table -->
+        <div class="tax-summary" style="margin-top: 12px">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 120px">Taxable Value</th>
+                        <th style="width: 120px">CGST</th>
+                        <th style="width: 120px">SGST</th>
+                        <th style="width: 120px">IGST</th>
+                        <th style="width: 150px">Total Tax Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each gstRateSummaries}}
+                    <tr>
+                        <td class="text-center">₹ {{totalTaxableAmt}}</td>
+                        <td>Rate {{totalCGST}}%<br />Amount ₹ {{#if totalCGSTAmt}} {{totalCGSTAmt}} {{else}} 0 {{/if}}
+                        </td>
+                        <td>Rate {{totalSGST}}%<br />Amount ₹ {{#if totalSGSTAmt}} {{totalSGSTAmt}} {{else}} 0 {{/if}}
+                        </td>
+                        <td>Rate {{totalIGST}}%<br />Amount ₹ {{#if totalIGSTAmt}} {{totalIGSTAmt}} {{else}} 0 {{/if}}
+                        </td>
+                        <td class="text-center" style="font-weight: 700">₹ {{totalAmount}}</td>
+                    </tr>
+                    {{/each}}
+
+                </tbody>
+            </table>
+        </div>
+
+
+        <div class="bank">
+            <div class="left">
+                {{#if (op acHolderName '||' bankName '||' accountNo '||' branchName '||' branchIfsc )}}
+                <h5>Company's Bank Details</h5>
+                {{/if}}
+                {{#if acHolderName}}
+                <div>
+                    <strong>A/C Holder's Name:</strong>{{acHolderName}}
+                </div>
+                {{/if}}
+
+                {{#if bankName}}
+                <div style="margin-top: 6px">
+                    <strong>Bank Name:</strong> {{bankName}}
+                </div>
+                {{/if}}
+
+                {{#if accountNo}}
+                <div style="margin-top: 6px">
+                    <strong>A/C No.:</strong> {{accountNo}}
+                </div>
+                {{/if}}
+
+                {{#if (op branchName '||' branchIfsc )}}
+                <div style="margin-top: 6px">
+                    <strong>Branch and IFS Code:</strong> {{branchName}} - {{branchIfsc}}
+                </div>
+                {{/if}}
+            </div>
+
+            <div class="watermark">
+                <img src="https://accomation-assets.s3.ap-south-1.amazonaws.com/acco_invoice_logo.png" alt="" />
+            </div>
+        </div>
+</body>
+
+</html>

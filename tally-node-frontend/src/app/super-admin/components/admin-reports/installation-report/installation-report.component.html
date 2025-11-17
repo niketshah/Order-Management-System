@@ -1,0 +1,71 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Installation Reports</span>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="center">
+      <div class="p-toolbar-separator flex items-center">
+        <span class="block mt-2 md:mt-0 p-input-icon-left">
+          <app-search (onSearch)="filterGlobal($event)" />
+        </span>
+        <div class="ml-3 flex items-center">
+          <label for="switch1" class="m-3">Paid plans only</label>
+          <p-toggleswitch [(ngModel)]="isPremium" inputId="switch1" (onChange)="fetchReports()" />
+        </div>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="right">
+      @if (installationReportData.length > 0) {
+        <app-button [buttonType]="buttonType.EXPORT_CSV" (onClick)="exportData('csv')" />
+        <app-button [buttonType]="buttonType.EXPORT_EXCEL" (onClick)="exportData('xlsx')" />
+      }
+      <app-button [buttonType]="buttonType.FILTER" (onClick)="filter()" />
+      <app-button [buttonType]="buttonType.CONFIG" (click)="configure()" />
+    </ng-template>
+  </p-toolbar>
+  <app-table
+    [value]="installationReportData"
+    [totalRecords]="totalRecords"
+    [columns]="columns"
+    [rows]="rows"
+    [rowsPerPageOptions]="rowsPerPageOptions"
+    [lazy]="lazy"
+    (onPage)="onPageChange($event)"
+    (onSort)="onSort($event)"
+  ></app-table>
+</section>
+
+@if (configureDialog) {
+  <app-configure-dialog
+    [selectedData]="appConfig.filterPage.fields"
+    [configureList]="configureList"
+    [tableName]="tableName"
+    (onApplySelection)="applySelections($event)"
+    (onPopupHide)="configureDialog = false"
+  />
+}
+<p-dialog [position]="'topright'" showEffect="fade" header="Filter" [modal]="true" [draggable]="false" [style]="{ width: '30rem' }" [closable]="true" [(visible)]="filterDialog">
+  <ng-template pTemplate="content">
+    <form [formGroup]="appConfig.filterForm" class="space-y-4 p-4">
+      <app-input label="Organization Name" [controlName]="getFormControls('organizationName')" type="text" name="organizationName" />
+
+      <div class="flex gap-4">
+        <app-input label="Actual Name" [controlName]="getFormControls('actualName')" type="text" name="actualName" bodyClass=" w-full" />
+        <app-input label="Actual Email" [controlName]="getFormControls('actualEmail')" type="text" name="actualEmail" bodyClass=" w-full" />
+      </div>
+
+      <div class="flex gap-4">
+        <app-input label="From Date" [controlName]="getFormControls('fromDate')" type="date" name="froDate" bodyClass=" w-full" [maxDate]="getFormControls('toDate').value" />
+        <app-input label="To Date" [controlName]="getFormControls('toDate')" type="date" name="toDate" bodyClass=" w-full" [minDate]="getFormControls('fromDate').value" />
+      </div>
+    </form>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between w-full gap-4">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+    </div>
+  </ng-template>
+</p-dialog>

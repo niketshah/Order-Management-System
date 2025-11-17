@@ -1,0 +1,90 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Manage XMl</span>
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.ADD" (click)="uploadXml()" tooltipText="Upload XML" />
+          }
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center"> </ng-template>
+      <ng-template pTemplate="right"> </ng-template>
+    </p-toolbar>
+
+    <app-table
+      [value]="listXmlUploadHistoryData"
+      [totalRecords]="totalRecords"
+      [columns]="columns"
+      [rows]="rows"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [lazy]="lazy"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+    ></app-table>
+  </section>
+}
+
+@if (uploadXmlDialog) {
+  <p-dialog class="p-fluid" header="Upload XML" [showHeader]="true" [modal]="true" [draggable]="false" [style]="{ width: '50vw' }" [closable]="true" [(visible)]="uploadXmlDialog">
+    <div class="text-left ml-2"></div>
+
+    <div class="md:pt-3 sm:pt-1 md:px-5 sm:px-1 my-2">
+      <form [formGroup]="uploadXmlForm" (ngSubmit)="onSubmit()">
+        <div class="grid grid-cols-1 gap-4">
+          <div>
+            <app-input-select
+              [controlName]="uploadXmlFormControl('xmlType')"
+              valueKey="value"
+              key="value"
+              [options]="xmlFileType"
+              label="XML Type"
+              name="fileType"
+            ></app-input-select>
+          </div>
+          <div>
+            <p-fileupload name="myfile[]" [multiple]="false" accept=".xml" (onSelect)="onSelectedFiles($event)">
+              <ng-template #header let-files let-chooseCallback="chooseCallback" let-clearCallback="clearCallback" let-uploadCallback="uploadCallback">
+                <div class="flex w-full flex-col items-center gap-4">
+                  <div
+                    class="flex items-center justify-center flex-col hover:text-gray-950 hover:cursor-pointer hover:scale-105"
+                    (keypress)="choose($event, chooseCallback)"
+                    (click)="choose($event, chooseCallback)"
+                  >
+                    <i class="pi pi-cloud-upload !border-2 !rounded-full !p-8 !text-4xl"></i>
+                    <p class="mt-2 mb-0">Click here to Choose Files</p>
+                  </div>
+                </div>
+              </ng-template>
+
+              <ng-template #file></ng-template>
+              <ng-template #empty>
+                <div class="flex items-center justify-center flex-col h-24">
+                  <p>Drag and drop files here</p>
+                </div>
+              </ng-template>
+              <ng-template #content let-uploadedFiles="uploadedFiles" let-removeFileCallback="removeFileCallback" let-removeUploadedFileCallback="removeUploadedFileCallback">
+                @if (this.uploadXmlForm.controls.file.value) {
+                  <div class="file-list mt-4 space-y-4">
+                    <div class="file-card bg-white shadow rounded-md p-4 border border-gray-200 flex items-center justify-between">
+                      <div class="flex items-center space-x-4" tooltipPosition="bottom" pTooltip="Preview">
+                        <div class="file-details text-start">
+                          <div class="text-gray-700 font-medium">{{ truncateFileName(fileName) }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </ng-template>
+            </p-fileupload>
+          </div>
+
+          <div class="flex justify-center">
+            <app-button [buttonType]="buttonType.SUBMIT" label="Upload" tooltipText="Upload" (click)="onSubmit()" />
+          </div>
+        </div>
+      </form>
+    </div>
+  </p-dialog>
+}

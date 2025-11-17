@@ -1,0 +1,109 @@
+<section class="px-4 py-1">
+  <p-panel header="GST Details" [toggleable]="true" [collapsed]="false">
+    <ng-template pTemplate="header">
+      @if (!_formService.salesGstDetailsForm.length) {
+        <span class="ml-5">No Entries Are Available</span>
+      }
+    </ng-template>
+    <p-table [value]="gstItems.controls" scrollHeight="250px">
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="type" class="!w-60">GST Type</th>
+          <th id="ledger">Ledger Name</th>
+          <th id="rate">Rate</th>
+          <th id="amount">Amount</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-i="rowIndex">
+        <tr>
+          <td class="!w-60">CGST</td>
+
+          <td>
+            <app-ledger-select
+              [ledgerNameControl]="item.get('CGSTLedger')"
+              [ledgerGUIDControl]="item.get('CGSTLedgerGUID')"
+              valueKey="guid"
+              key="ledger"
+              [options]="ledgerData"
+              label="Ledger"
+              name="ledger"
+              styleClass="!w-60"
+            />
+          </td>
+
+          <td>
+            <app-table-input type="percentage" label="Rate" [controlName]="item.get('CGSTRate')" styleClass="!w-20" />
+          </td>
+          <td>
+            <app-table-input type="currency" label="Amount" [controlName]="item.get('CGSTAmount')" styleClass="!w-36" />
+          </td>
+        </tr>
+        <tr>
+          <td class="!w-60">SGST</td>
+
+          <td>
+            <app-ledger-select
+              [ledgerNameControl]="item.get('SGSTLedger')"
+              [ledgerGUIDControl]="item.get('SGSTLedgerGUID')"
+              valueKey="guid"
+              key="ledger"
+              [options]="ledgerData"
+              label="Ledger"
+              name="ledger"
+              styleClass="!w-60"
+            />
+          </td>
+
+          <td>
+            <app-table-input type="percentage" label="Rate" [controlName]="item.get('SGSTRate')" styleClass="!w-20" />
+          </td>
+          <td>
+            <app-table-input type="currency" label="Amount" [controlName]="item.get('SGSTAmount')" styleClass="!w-36" />
+          </td>
+        </tr>
+        <tr>
+          <td class="!w-60">IGST</td>
+
+          <td>
+            <app-ledger-select
+              [ledgerNameControl]="item.get('IGSTLedger')"
+              [ledgerGUIDControl]="item.get('IGSTLedgerGUID')"
+              valueKey="guid"
+              key="ledger"
+              [options]="ledgerData"
+              label="Ledger"
+              name="ledger"
+              styleClass="!w-60"
+            />
+          </td>
+
+          <td>
+            <app-table-input type="percentage" label="Rate" [controlName]="item.get('IGSTRate')" styleClass="!w-20" />
+          </td>
+          <td>
+            <app-table-input type="currency" label="Amount" [controlName]="item.get('IGSTAmount')" styleClass="!w-36" />
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-panel>
+  @if (gstItems.controls.length) {
+    <section id="gst-item-totals">
+      @if (_formService.totals$ | async; as total) {
+        <p-toolbar>
+          <div class="flex justify-between items-center w-full">
+            <span> <span class="font-bold text-lg">Number Of Entries </span>: <p-tag [value]="gstItems.controls.length.toString()" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">CGST</span>: <p-tag [value]="total.CGST | formatDecimal" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">SGST</span>: <p-tag [value]="total.SGST | formatDecimal" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">IGST</span>: <p-tag [value]="total.IGST | formatDecimal" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">Sub Total</span>: <p-tag [value]="total.gstSubTotal | formatDecimal" /> </span>
+          </div>
+        </p-toolbar>
+      }
+    </section>
+  }
+</section>

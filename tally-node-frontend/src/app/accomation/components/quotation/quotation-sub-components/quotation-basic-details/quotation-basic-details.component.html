@@ -1,0 +1,70 @@
+<section class="px-4 py-1">
+  <p-panel header="Basic Details" [toggleable]="true" [collapsed]="false">
+    <ng-template pTemplate="header" />
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 lg:grid-cols-4 grid-flow-row" [class.large]="isFullScreen">
+      @if (quotationSetupSeries.length) {
+        <div>
+          <app-input-select
+            [controlName]="getBasicDetailForm('seriesName')"
+            valueKey="seriesName"
+            key="seriesName"
+            [options]="quotationSetupSeries"
+            label="Series"
+            name="series"
+            (onValueChange)="onQuotationSeriesChange($event.value)"
+          />
+        </div>
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBasicDetailForm('gstRegistration')"
+            [ledgerGUIDControl]="getBasicDetailForm('gstRegistrationGUID')"
+            valueKey="guid"
+            key="name"
+            [options]="gstRegistrationData"
+            label="GST Registration"
+            name="GSTRegistration"
+            [floatLabel]="true"
+          />
+        </div>
+        <div>
+          <app-input label="Quotation Prefix" [controlName]="getBasicDetailForm('prefix')" type="text" name="prefix" />
+        </div>
+        <div>
+          <app-input label="Quotation Suffix" [controlName]="getBasicDetailForm('suffix')" type="text" name="prefix" />
+        </div>
+      }
+      <div>
+        <app-input label="Quotation Number" [controlName]="getBasicDetailForm('quotationNo')" type="text" name="quotationNo" />
+      </div>
+      <div>
+        <app-input label="Quotation Date" [controlName]="getBasicDetailForm('quotationDate')" type="date" name="quotationDate" />
+      </div>
+      <div>
+        <app-input-search
+          [isShow]="'basicDetails'"
+          [controlName]="getBasicDetailForm('partyName')"
+          [placeholder]="'Party Name'"
+          [isShowClear]="true"
+          (onOptionSelect)="onPartyLedgerChange($event)"
+          [optionData]="partyLedgerData"
+          labelName="Party Name"
+        />
+      </div>
+      <div>
+        <app-input label="Party GSTIN" [controlName]="getBasicDetailForm('partyGSTIN')" type="text" name="partyGSTIN" />
+      </div>
+      <div>
+        <app-input label="Address" [controlName]="getBasicDetailForm('partyAddress')" type="text" name="partyAddress" />
+      </div>
+      <div>
+        <app-input label="Phone No" [controlName]="getBasicDetailForm('partyPhone')" [minLength]="10" [maxLength]="10" type="tel" name="partyPhone" />
+      </div>
+      <div>
+        <app-input label="Email Id" [controlName]="getBasicDetailForm('partyEmail')" type="text" name="partyEmail" />
+      </div>
+      <div>
+        <app-input label="Valid Upto" [minDate]="getBasicDetailForm('quotationDate').value" [controlName]="getBasicDetailForm('validUpto')" type="date" name="validUpto" />
+      </div>
+    </div>
+  </p-panel>
+</section>

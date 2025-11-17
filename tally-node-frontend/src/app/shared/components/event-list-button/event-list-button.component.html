@@ -1,0 +1,76 @@
+<!-- <app-button [buttonType]="buttonType.HISTORY" tooltipText="Event History" [hideAutoLoading]="true" (click)="onOpenEventHistory()"></app-button>
+<p-drawer header="Event History" [(visible)]="isVisibleEventDrawer" (onHide)="onHideDrawer()" position="right" styleClass="!w-full md:!w-80 lg:!w-[30rem]">
+  @if (isVisibleEventDrawer) {
+    <div class="p-4 relative max-h-[90vh]" (scroll)="onScroll($event)">
+      @if (events.length === 0 && !loading) {
+        <div class="text-center text-gray-400 py-8">No events found.</div>
+      }
+
+      @for (event of events; track event.id) {
+        <div class="relative flex items-start space-x-3 mb-5 card bg-gray-100">
+          <div class="w-8 h-8 flex items-center justify-center rounded-full bg-purple-500 text-white font-semibold text-sm z-10">
+            {{ getInitials(event.userName) }}
+          </div>
+
+          <div class="text-sm text-gray-800">
+            @for (part of event.message | eventMessage; track part.id) {
+              <span>
+                @if (part.text) {
+                  {{ part.text }}
+                }
+                @if (part.name) {
+                  @if (part.onClick) {
+                    <span class="font-bold text-blue-600 hover:underline cursor-pointer" (click)="part.onClick()">{{ part.name }}</span>
+                  } @else {
+                    <span class="font-bold">{{ part.name }}</span>
+                  }
+                }
+              </span>
+            }
+            <div class="text-xs text-gray-400 mt-1">
+              {{ event.createdAt | date: 'EEE dd MMM, yyyy' }}
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</p-drawer> -->
+
+<app-button [buttonType]="buttonType.HISTORY" tooltipText="Event History" [hideAutoLoading]="true" (click)="onOpenEventHistory()"></app-button>
+<p-drawer header="Event History" [(visible)]="isVisibleEventDrawer" (onHide)="onHideDrawer()" position="right" styleClass="!w-full md:!w-80 lg:!w-[30rem]">
+  @if (isVisibleEventDrawer) {
+    <div class="relative max-h-[90vh]" (scroll)="onScroll($event)">
+      @if (events.length === 0 && !loading) {
+        <div class="text-center text-gray-400 py-8">No events found.</div>
+      }
+
+      <div class="card !p-0">
+        <p-timeline [value]="events" [align]="'center'">
+          <ng-template #opposite let-event>
+            <small class="text-surface-500 dark:text-surface-400"
+              >{{ event.createdAt | date: 'EEE dd MMM, yyyy' }} <br />
+              <app-status [value]="event.type"
+            /></small>
+          </ng-template>
+          <ng-template #content let-event>
+            @for (part of event.message | eventMessage; track part.id) {
+              <span>
+                @if (part.text) {
+                  {{ part.text }}
+                }
+                @if (part.name) {
+                  @if (part.onClick) {
+                    <span class="font-bold text-blue-600 hover:underline cursor-pointer" (click)="part.onClick()">{{ part.name }}</span>
+                  } @else {
+                    <span class="font-bold">{{ part.name }}</span>
+                  }
+                }
+              </span>
+            }
+          </ng-template>
+        </p-timeline>
+      </div>
+    </div>
+  }
+</p-drawer>

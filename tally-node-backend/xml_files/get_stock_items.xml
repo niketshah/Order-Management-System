@@ -1,0 +1,127 @@
+<ENVELOPE>
+	<HEADER>
+		<VERSION>
+			1
+		</VERSION>
+		<TALLYREQUEST>
+			Export
+		</TALLYREQUEST>
+		<TYPE>
+			Data
+		</TYPE>
+		<ID>
+			MyReportStockTable
+		</ID>
+	</HEADER>
+	<BODY>
+		<DESC>
+			<STATICVARIABLES>
+				<SVEXPORTFORMAT>
+					XML (Data Interchange)
+				</SVEXPORTFORMAT>
+			</STATICVARIABLES>
+			<TDL>
+				<TDLMESSAGE>
+					<REPORT NAME="MyReportStockTable">
+						<FORMS>
+							MyForm
+						</FORMS>
+					</REPORT>
+					<FORM NAME="MyForm">
+						<PARTS>
+							MyPart01
+						</PARTS>
+					</FORM>
+					<PART NAME="MyPart01">
+						<LINES>
+							MyLine01
+						</LINES>
+						<REPEAT>
+							MyLine01 : MyCollection
+						</REPEAT>
+						<SCROLLED>
+							Vertical
+						</SCROLLED>
+					</PART>
+					<LINE NAME="MyLine01">
+						<XMLTAG>
+							STOCKITEM
+						</XMLTAG>
+						<FIELDS>
+							Fld01,FldGUID,FldAltId,FldUnit,FldOpeningBalance,FldQty,FldRate,FldAmount
+						</FIELDS>
+					</LINE>
+					<FIELD NAME="Fld01">
+						<SET>
+							$Name
+						</SET>
+						<XMLTAG>
+							StockItem
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldGUID">
+						<SET>
+							$GUID
+						</SET>
+						<XMLTAG>
+							GUID
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldAltId">
+						<SET>
+							$AlterID
+						</SET>
+						<XMLTAG>
+							ALTERID
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldUnit">
+						<SET>
+							$BaseUnits
+						</SET>
+						<XMLTAG>
+							StockUnit
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldOpeningBalance">
+						<SET>
+							$OpeningBalance
+						</SET>
+						<XMLTAG>
+							OpeningBalance
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldQty">
+						<SET>
+							$ClosingBalance
+						</SET>
+						<XMLTAG>
+							ClosingBalance
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldRate">
+						<SET>
+							$ClosingRate
+						</SET>
+						<XMLTAG>
+							ClosingRate
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldAmount">
+						<SET>
+							$ClosingValue
+						</SET>
+						<XMLTAG>
+							ClosingValue
+						</XMLTAG>
+					</FIELD>
+					<COLLECTION NAME="MyCollection">
+						<TYPE>
+							StockItem
+						</TYPE>
+					</COLLECTION>
+				</TDLMESSAGE>
+			</TDL>
+		</DESC>
+	</BODY>
+</ENVELOPE>

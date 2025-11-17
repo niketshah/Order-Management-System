@@ -1,0 +1,15 @@
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="agentCodeForm" (ngSubmit)="onSubmit()">
+      <div class="grid grid-cols-2 gap-4">
+        <app-input label="Name" [controlName]="getControlName('name')" name="name" type="text" />
+        <app-input label="Description" [controlName]="getControlName('description')" name="description" type="text" />
+        <app-input [maxDate]="getControlName('validTo').value" label="Valid From" [controlName]="getControlName('validFrom')" name="validFrom" type="date" />
+        <app-input [minDate]="getControlName('validFrom').value" label="Valid To" [controlName]="getControlName('validTo')" name="validTo" type="date" />
+      </div>
+      <div class="flex justify-start my-4">
+        <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" [label]="modalData.mode === 'add' ? 'Generate' : 'save'" />
+      </div>
+    </form>
+  </div>
+</div>

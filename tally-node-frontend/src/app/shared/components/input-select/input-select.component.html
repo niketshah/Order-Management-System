@@ -1,0 +1,75 @@
+@if (type === 'select') {
+  <p-floatlabel variant="on">
+    <p-select
+      [inputId]="name"
+      [formControl]="controlName"
+      [options]="options"
+      [appendTo]="'body'"
+      [showClear]="showClear"
+      [optionLabel]="key"
+      [dataKey]="key"
+      [virtualScroll]="virtualScroll"
+      [virtualScrollItemSize]="virtualScrollItemSize"
+      [filter]="showFilter"
+      [filterBy]="key"
+      [class]="'w-full  ' + styleClass"
+      [optionValue]="valueKey"
+      (onChange)="onDropDownChange($event)"
+    />
+    <label [for]="name">{{ label }}</label>
+  </p-floatlabel>
+} @else if (type === 'status') {
+  <p-floatlabel variant="on">
+    <p-multiselect
+      [inputId]="name"
+      [formControl]="controlName"
+      [maxSelectedLabels]="1"
+      [options]="options"
+      [showClear]="showClear"
+      [appendTo]="'body'"
+      [dataKey]="key"
+      [optionLabel]="key"
+      [optionValue]="valueKey"
+      [class]="'w-full h-11' + styleClass"
+      (onChange)="onDropDownChange($event)"
+    >
+      <ng-template let-option #item>
+        <app-status [value]="option" />
+      </ng-template>
+    </p-multiselect>
+  </p-floatlabel>
+} @else {
+  <p-floatlabel variant="on">
+    <p-multiselect
+      [inputId]="name"
+      [formControl]="controlName"
+      [options]="options"
+      [showClear]="showClear"
+      [appendTo]="'body'"
+      [optionLabel]="key"
+      [dataKey]="key"
+      [placeholder]="placeHolder"
+      [virtualScroll]="virtualScroll"
+      [virtualScrollItemSize]="virtualScrollItemSize"
+      [filter]="showFilter"
+      [filterBy]="key"
+      [class]="'w-full h-11' + styleClass"
+      [optionValue]="valueKey"
+      [showToggleAll]="selectAll"
+      [selectAll]="selectAll"
+      [selectionLimit]="selectionLimit"
+      (onChange)="onDropDownChange($event)"
+      (onClear)="onClear()"
+    />
+
+    <label [for]="name">{{ label }}</label>
+  </p-floatlabel>
+}
+
+@if ((controlName.invalid && controlName.dirty) || controlName.touched) {
+  <div class="error">
+    @if (controlName.errors?.['required']) {
+      <span>{{ label }} is required.</span>
+    }
+  </div>
+}

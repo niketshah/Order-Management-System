@@ -1,0 +1,34 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Dashboard</span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator"></div>
+      </ng-template>
+      <ng-template pTemplate="right">
+        <app-input type="range" label="Date Range" [controlName]="getFormControl('range')" name="dateRange" (onValueChange)="onDateFilter()" (onValueClear)="loadDashboardData()" />
+      </ng-template>
+    </p-toolbar>
+
+    <div class="mt-6 mr-6">
+      <div class="card m-0">
+        <h3 class="text-primary font-semibold mb-3 text-center">Categories</h3>
+        <div class="chart-container">
+          <p-chart type="bar" [data]="chartData" [options]="options" [responsive]="true"></p-chart>
+        </div>
+      </div>
+      <div class="grid grid-cols-3">
+        <div class="card w-full my-4 p-5">
+          <h3 class="text-primary font-semibold mb-3 text-center">Categories Status</h3>
+          <div class="chart-container">
+            <p-chart type="doughnut" [data]="categoryActiveInactive" [options]="optionCategoryActiveInActive" class="w-full md:w-[30rem]" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

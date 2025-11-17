@@ -1,0 +1,95 @@
+<section>
+  <div class="text-center mb-4">
+    <img src="assets/accomation/images/next-step.svg" alt="Product Image" style="width: -webkit-fill-available !important" />
+  </div>
+  <hr class="mx-5" />
+  <div class="md:pt-5 sm:pt-1 md:px-5 sm:px-1">
+    <form [formGroup]="addRuleForm">
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <div>
+            <app-input-select
+              [controlName]="getAddRuleForm('accountNumber')"
+              valueKey="accountNumber"
+              key="accountNumber"
+              [options]="accountNumberList"
+              label="Account Number"
+              [type]="'multi-select'"
+              [selectAll]="false"
+              name="accountNumber"
+            ></app-input-select>
+          </div>
+        </div>
+
+        <div>
+          <app-input label="Voucher Date" [controlName]="getAddRuleForm('dateRange')" type="range" name="dateRange" />
+        </div>
+
+        <div>
+          <app-input label="Description" [controlName]="getAddRuleForm('description')" type="text" name="description" />
+        </div>
+
+        <div>
+          <app-input-select
+            [controlName]="getAddRuleForm('paymentMode')"
+            valueKey="actualValue"
+            key="displayName"
+            [options]="paymentModeData"
+            label="Payment Mode"
+            [type]="'multi-select'"
+            name="paymentMode"
+            [selectAll]="false"
+          ></app-input-select>
+        </div>
+
+        <div>
+          <app-input-select
+            [controlName]="getAddRuleForm('type')"
+            valueKey="actualValue"
+            key="displayName"
+            [options]="typeData"
+            label="Type"
+            [type]="'multi-select'"
+            name="type"
+            [selectAll]="false"
+          ></app-input-select>
+        </div>
+
+        <div>
+          <app-input
+            label="Amount(Min)"
+            [controlName]="getAddRuleForm('fromAmount')"
+            type="number"
+            inputStyleClass="text-right"
+            name=" fromAmount"
+            (onValueChange)="onFromAmtChange($event)"
+          />
+        </div>
+
+        <div>
+          <app-input label="Amount(Max)" [controlName]="getAddRuleForm('toAmount')" type="number" inputStyleClass="text-right" name=" toAmount" />
+        </div>
+
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getAddRuleForm('partyLedger')"
+            [ledgerGUIDControl]="getAddRuleForm('partyLedgerGUID')"
+            valueKey="guid"
+            key="ledger"
+            [options]="partyLedgerData"
+            label="Party Ledger"
+            name="partyLedger"
+            [floatLabel]="true"
+          ></app-ledger-select>
+        </div>
+      </div>
+
+      <div class="flex justify-between mt-4">
+        <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit(null)" label="submit" />
+        @if (bankFileId) {
+          <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit(bankFileId)" label="submit & apply" />
+        }
+      </div>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+<label *ngIf="!isTableField" [for]="customId" class="label">{{ name }}<span *ngIf="isRequired">*</span></label>
+<button *ngIf="!isTableField && isShowAddBtn" [ngStyle]="{ color: 'var(--p3)' }" [pTooltip]="'Add' + name" pButton
+    pRipple type="button" icon="pi pi-plus-circle" label=""
+    class="p-button-rounded p-button-header add-icon-bg-remove add-new-btn md:mr-3" (click)="addBtnClick()"></button>
+<ng-container *ngIf="!controlName">
+    <p-dropdown [id]="customId" [style]="style" [name]="name" [optionLabel]="optionLabel"
+        [dataKey]="dataKey || optionLabel" [placeholder]="placeholder" [disabled]="isDisabled" [required]="isRequired"
+        [readonly]="isDisabled" [options]="optionData" [appendTo]="'body'" [filterBy]="filterBy"
+        [virtualScroll]="virtualScroll" [virtualScrollItemSize]="virtualScrollItemSize" [(ngModel)]="selectedValue"
+        [pTooltip]="optionLabel" [resetFilterOnHide]="true" [showClear]="!isDisabled && !isDisabled && showClear"
+        (ngModelChange)="onModelChange()" (onChange)="onDropDownChange($event)">
+        <ng-content></ng-content>
+    </p-dropdown>
+</ng-container>
+<ng-container *ngIf="controlName">
+    <p-dropdown [ngClass]="{ 'ng-dirty ng-invalid': controlName.invalid && controlName.touched }" [id]="customId"
+        [style]="style" [name]="name" [optionLabel]="optionLabel" [dataKey]="dataKey || optionLabel"
+        [placeholder]="placeholder" [required]="isRequired" [readonly]="isDisabled" [options]="optionData"
+        [formControl]="controlName" [appendTo]="'body'" [filter]="!!filterBy.length" [filterBy]="filterBy"
+        [virtualScroll]="virtualScroll" [virtualScrollItemSize]="virtualScrollItemSize"
+        [pTooltip]="controlName.value?.[optionLabel]" [resetFilterOnHide]="true"
+        [showClear]="!isDisabled && !isDisabled && showClear" (onChange)="onDropDownChange($event)">
+        <ng-content></ng-content>
+    </p-dropdown>
+    <div *ngIf="controlName.invalid && controlName.touched" class="error">
+        <span *ngIf="controlName.errors?.['required']"> {{ name }} is required. </span>
+    </div>
+</ng-container>

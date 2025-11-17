@@ -1,0 +1,123 @@
+<p-steps [(activeIndex)]="activeIndex" [model]="steps" [readonly]="false" class="hidden"></p-steps>
+
+@if (activeIndex === 0) {
+  <p-dialog
+    class="p-fluid"
+    [header]="steps[activeIndex].label"
+    [showHeader]="true"
+    [modal]="true"
+    [closable]="false"
+    [draggable]="false"
+    (onHide)="onDialogHide()"
+    [(visible)]="dialogVisible"
+    [style]="{ width: '720px', height: 'auto' }"
+  >
+    <app-add-company [activeIndex]="activeIndex" (submit)="onSubmit($event)"></app-add-company>
+  </p-dialog>
+}
+
+@if (activeIndex === 1) {
+  <p-dialog
+    class="p-fluid"
+    [style]="{ width: '720px', height: 'auto' }"
+    [showHeader]="true"
+    [modal]="true"
+    [closable]="false"
+    [draggable]="false"
+    (onHide)="onDialogHide()"
+    [(visible)]="dialogVisible"
+  >
+    <app-next-step-modal
+      [message]="skipMessage || 'Company Added Successfully !'"
+      [successMessage]="'You can add more companies by clicking on Manage Company under Manage in menu bar.'"
+      [activeIndex]="activeIndex"
+      (submit)="onSubmit($event)"
+    ></app-next-step-modal>
+  </p-dialog>
+}
+
+@if (activeIndex === 2) {
+  <p-dialog
+    class="p-fluid"
+    [style]="{ width: '720px', height: 'auto' }"
+    [header]="steps[activeIndex].label"
+    [showHeader]="true"
+    [modal]="true"
+    [closable]="false"
+    [contentStyle]="{ overflow: 'visible' }"
+    [draggable]="false"
+    (onHide)="onDialogHide()"
+    [(visible)]="dialogVisible"
+  >
+    <app-add-accountant [activeIndex]="activeIndex" (submit)="onSubmit($event)" (skipMessage)="onSkipMessage($event)"></app-add-accountant>
+  </p-dialog>
+}
+
+@if (activeIndex === 3) {
+  <p-dialog
+    class="p-fluid"
+    [showHeader]="true"
+    [modal]="true"
+    [closable]="false"
+    [style]="{ width: '720px', height: 'auto' }"
+    [draggable]="false"
+    (onHide)="onDialogHide()"
+    [(visible)]="dialogVisible"
+  >
+    <app-next-step-modal
+      [message]="skipMessage || 'Accountant Added Successfully !'"
+      [successMessage]="'You can add more Accountant by clicking on Allocate Accountant under Manage in menu bar.'"
+      [activeIndex]="activeIndex"
+      (submit)="onSubmit($event)"
+    ></app-next-step-modal>
+  </p-dialog>
+}
+
+@if (activeIndex === 4) {
+  <p-dialog
+    class="p-fluid"
+    [header]="steps[activeIndex].label"
+    [style]="{ width: '720px', height: 'auto' }"
+    [showHeader]="true"
+    [modal]="true"
+    [closable]="false"
+    [contentStyle]="{ overflow: 'visible' }"
+    [draggable]="false"
+    (onHide)="onDialogHide()"
+    [(visible)]="dialogVisible"
+  >
+    <app-add-business [activeIndex]="activeIndex" (submit)="onSubmit($event)" (skipMessage)="onSkipMessage($event)"></app-add-business>
+  </p-dialog>
+}
+
+@if (activeIndex === 5) {
+  <p-dialog
+    class="p-fluid"
+    [showHeader]="true"
+    [style]="{ width: '720px', height: 'auto' }"
+    [modal]="true"
+    [closable]="false"
+    [draggable]="false"
+    (onHide)="onDialogHide()"
+    [(visible)]="dialogVisible"
+  >
+    <div class="text-center my-4">
+      <img src="assets/accomation/images/next-step.svg" alt="Product" style="width: -webkit-fill-available !important" />
+    </div>
+    <hr class="mx-5" />
+    <div class="grid grid-cols-1 gap-4">
+      <div class="p-2">
+        <p class="text-xl font-bold text-center text-blue-700">
+          {{ skipMessage || 'Business Owner Granted Access Successfully !' }}
+        </p>
+      </div>
+
+      <div class="p-2">
+        <p class="text-lg font-semibold text-centertext-zinc-600">You can add more business by clicking on Manage Business under Manage in menu bar.</p>
+      </div>
+      <div class="flex justify-center">
+        <app-button [buttonType]="buttonType.SUBMIT" label="Finish" (click)="finish()" />
+      </div>
+    </div>
+  </p-dialog>
+}

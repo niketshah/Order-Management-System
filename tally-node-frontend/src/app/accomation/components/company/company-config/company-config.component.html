@@ -1,0 +1,53 @@
+<p-dialog header="Company Config" [modal]="true" [(visible)]="companyConfigDialog" draggable="false" [style]="{ width: '60rem' }" (onHide)="onPopupHide()">
+  <ng-template pTemplate="content">
+    <div class="md:pt-3 sm:pt-1 md:px-5 sm:px-1">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <form [formGroup]="companyConfigForm">
+            <div class="grid grid-cols-1 gap-4">
+              @for (eInvoice of eInvoiceFormatData; track $index) {
+                <div>
+                  <p-radioButton [inputId]="eInvoice.key" [value]="eInvoice.key" formControlName="eInvoiceFileFormat"> </p-radioButton>
+                  <label [for]="eInvoice.key" class="ml-2 mr-3">{{ eInvoice.name }} </label>
+                  <span (click)="viewFormat(eInvoice.key)" style="cursor: pointer; font-weight: bold; color: var(--p1)">(View Format 1)</span>
+                </div>
+              }
+              @if (companyConfigForm.get('eInvoiceFileFormat')?.hasError('required') && companyConfigForm.get('eInvoiceFileFormat')?.touched) {
+                <div class="error">Please select Invoice Format.</div>
+              }
+
+              <div class="flex items-center">
+                <label for="letterHead">Letter Head Configuration</label>
+                <p-selectButton class="ml-4" [options]="letterHeadOptions" formControlName="letterHead" optionLabel="label" optionValue="value" />
+              </div>
+            </div>
+          </form>
+        </div>
+        <div>
+          <div class="grid grid-cols-2 gap-4 mt-2">
+            <div>
+              <app-input [controlName]="getFormControls('acHolderName')" label="A/c Holder Name" name="acHolderName" type="text"></app-input>
+            </div>
+            <div>
+              <app-input [controlName]="getFormControls('bankName')" label="Bank Name" name="bankNames" type="text"></app-input>
+            </div>
+            <div>
+              <app-input [controlName]="getFormControls('accountNo')" label="Account No." name="accountNos" type="text"></app-input>
+            </div>
+            <div>
+              <app-input [controlName]="getFormControls('branchName')" label="Branch Name" name="branchNames" type="text"></app-input>
+            </div>
+            <div>
+              <app-input [controlName]="getFormControls('branchIfsc')" label="Branch Ifsc" name="branchIfscs" type="text"></app-input>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centering the button using flexbox -->
+      <div class="flex justify-center mt-4 mb-1">
+        <app-button [buttonType]="buttonType.SUBMIT" label="Save" (click)="onSubmit()" />
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>

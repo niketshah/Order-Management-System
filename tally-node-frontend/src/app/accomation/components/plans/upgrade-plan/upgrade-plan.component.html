@@ -1,0 +1,41 @@
+<section>
+  <div class="p-fluid p-formgrid grid">
+    @if (!basePlan.length && !addOnPlan.length) {
+      <section class="m-auto mt-4">
+        <h2 class="mt-4">No Plans Found!</h2>
+      </section>
+    }
+  </div>
+
+  @if (basePlan.length || addOnPlan.length) {
+    <div class="flex justify-content-between">
+      <!-- divide into 2 part -->
+      @if (basePlan.length) {
+        <div class="lg:w-1/2">
+          <h4 class="mt-4">Base Plans</h4>
+          <div class="flex justify-start flex-wrap">
+            @for (card of basePlan; track $index) {
+              <app-plan-card [card]="card" class="p-4 h-full flex flex-col w-full lg:w-1/2" (onSelectPlan)="onPlanUpgrade($event)" />
+            }
+          </div>
+        </div>
+      }
+
+      <!-- divide into 2 part -->
+      @if (basePlan.length && addOnPlan.length) {
+        <p-divider layout="vertical" />
+      }
+
+      @if (addOnPlan.length) {
+        <div class="lg:w-1/2">
+          <h2 class="mt-4">Add On Plans</h2>
+          <div class="flex justify-start flex-wrap">
+            @for (card of addOnPlan; track $index) {
+              <app-plan-card [card]="card" class="p-4 h-full flex flex-col w-full lg:w-1/2" (onSelectPlan)="onPlanUpgrade($event)" />
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,19 @@
+<section class="px-4 py-1">
+  <p-panel header="Basic Details" [toggleable]="true" [collapsed]="false">
+    <ng-template pTemplate="header" />
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 lg:grid-cols-4 grid-flow-row">
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getBasicDetailForm('partyLedger')"
+          [ledgerGUIDControl]="getBasicDetailForm('partyLedgerGUID')"
+          valueKey="guid"
+          key="ledger"
+          [options]="partyLedgerData"
+          label="Party Ledger"
+          name="partyLedger"
+          [floatLabel]="true"
+        />
+      </div>
+    </div>
+  </p-panel>
+</section>

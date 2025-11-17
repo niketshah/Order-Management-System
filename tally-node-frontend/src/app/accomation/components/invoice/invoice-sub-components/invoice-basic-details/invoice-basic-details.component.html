@@ -1,0 +1,299 @@
+<section class="px-4 py-1">
+  <p-panel header="Basic Details" [toggleable]="true" [collapsed]="false">
+    <ng-template pTemplate="header" />
+    <section class="px-4 py-1">
+      <ng-template pTemplate="header" />
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 grid-flow-row">
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBasicDetailForm('voucherType')"
+            [ledgerGUIDControl]="getBasicDetailForm('voucherTypeGUID')"
+            valueKey="guid"
+            key="purchaseVoucherType"
+            [options]="voucherTypeData"
+            label="Voucher Type"
+            name="voucherType"
+            [floatLabel]="true"
+            (onValueChange)="onVoucherTypeChange($event, true)"
+          />
+        </div>
+        <div>
+          <app-input-select
+            [controlName]="getBasicDetailForm('voucherNumberSerial')"
+            valueKey="name"
+            key="name"
+            [options]="voucherNumberSerialData"
+            label="Voucher Number Series"
+            name="voucherNumberSerial"
+            (onValueChange)="onVoucherNumberSerialChange($event.value)"
+          ></app-input-select>
+        </div>
+        <div>
+          <app-input label="Bill No" [controlName]="getBasicDetailForm('billNo')" type="number" name="billNo"></app-input>
+        </div>
+
+        <div>
+          <app-input label="Invoice No" [controlName]="getBasicDetailForm('invoiceNo')" type="text" name="invoiceNo"></app-input>
+        </div>
+
+        <div>
+          <app-input label="Bill Date" [controlName]="getBasicDetailForm('date')" type="date" name="date"></app-input>
+        </div>
+      </div>
+    </section>
+    <section class="px-4 py-1">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="w-full shadow-md">
+          <h3 class="text-lg font-semibold">Bill From</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 card my-4 px-4">
+            <div>
+              <app-ledger-select
+                [ledgerNameControl]="getBasicDetailForm('companyGstRegistration')"
+                [ledgerGUIDControl]="getBasicDetailForm('companyGstRegistrationGUID')"
+                valueKey="guid"
+                key="name"
+                [options]="gstRegistrationData"
+                label="GST Registration"
+                name="GSTRegistration"
+                [floatLabel]="true"
+                (onValueChange)="onGstRegistrationChange($event)"
+              />
+            </div>
+            <div class="flex flex-col">
+              <app-input label="Company Name" [styleClass]="'max-w-56'" [controlName]="getBasicDetailForm('companyName')" type="text" name="companyName" />
+            </div>
+            <div class="flex flex-col">
+              <app-input
+                label="Company GSTIN"
+                [styleClass]="'max-w-56'"
+                [controlName]="getBasicDetailForm('companyGSTIN')"
+                type="text_with_length"
+                [maxLength]="15"
+                [minLength]="15"
+                name="companyGSTIN"
+                (onValueChange)="onCompanyGstChange($event.target.value)"
+              />
+            </div>
+            <div class="flex flex-col">
+              <app-input
+                label="Company Contact"
+                [styleClass]="'max-w-56'"
+                [maxLength]="10"
+                [controlName]="getBasicDetailForm('companyContactNo')"
+                type="tel"
+                name="companyContactNo"
+              />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Company Email" [styleClass]="'max-w-56'" [controlName]="getBasicDetailForm('companyEmail')" type="text" name="comEmail" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input
+                label="Company PAN"
+                [styleClass]="'max-w-56'"
+                [controlName]="getBasicDetailForm('companyPAN')"
+                type="text_with_length"
+                name="comPan"
+                [minLength]="10"
+                [maxLength]="10"
+              />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input-select
+                [controlName]="getBasicDetailForm('companyStateId')"
+                [options]="stateData"
+                valueKey="id"
+                key="name"
+                [styleClass]="'max-w-56'"
+                [selectAll]="false"
+                label="State"
+                name="companyState"
+              ></app-input-select>
+            </div>
+
+            <div class="flex flex-col">
+              <app-input bodyClass="py-1" label="Company Address 1" [styleClass]="'max-w-56'" [controlName]="getBasicDetailForm('companyAdd1')" type="text" name="comAdd1" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input bodyClass="py-1" label="Company Address 2" [styleClass]="'max-w-56'" [controlName]="getBasicDetailForm('companyAdd2')" type="text" name="comAdd2" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input bodyClass="py-1" label="Company City" [styleClass]="'max-w-56'" [controlName]="getBasicDetailForm('companyCity')" type="text" name="comCity" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input bodyClass="py-1" label="Pincode" [styleClass]="'max-w-56'" [controlName]="getBasicDetailForm('companyPin')" type="number" name="pinCode" [maxLength]="6" />
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full shadow-md">
+          <h3 class="text-lg font-semibold">Bill To</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 card my-4 px-4">
+            <div>
+              <app-input-search
+                [isShow]="'basicDetails'"
+                [controlName]="getBasicDetailForm('partyName')"
+                [placeholder]="'Bill To Name'"
+                [isShowClear]="true"
+                (onOptionSelect)="onSearchOptionSelected($event, 'billTo')"
+                [optionData]="partyLedgerData"
+                labelName="Bill To Name"
+              >
+              </app-input-search>
+            </div>
+
+            <div class="flex flex-col">
+              <app-input
+                label="Party GSTIN"
+                [controlName]="getBasicDetailForm('partyGSTIN')"
+                type="text_with_length"
+                name="partyGSTIN"
+                styleClass="mr-1 max-w-56"
+                [maxLength]="15"
+                [minLength]="15"
+                (onValueChange)="onPartyGstChange($event.target.value)"
+              />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Party Contact" styleClass=" max-w-56" [maxLength]="10" [controlName]="getBasicDetailForm('partyContactNo')" type="tel" name="partyContact" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Party Email" [styleClass]="'max-w-56'" [controlName]="getBasicDetailForm('partyEmail')" type="text" name="partyEmail" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input
+                label="Party PAN"
+                [styleClass]="'max-w-56'"
+                [controlName]="getBasicDetailForm('partyPAN')"
+                type="text_with_length"
+                name="partyPan"
+                [minLength]="10"
+                [maxLength]="10"
+              />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input-select
+                label="State"
+                [styleClass]="'max-w-56'"
+                [controlName]="getBasicDetailForm('partyStateId')"
+                [options]="stateData"
+                valueKey="id"
+                key="name"
+                [selectAll]="false"
+                name=""
+              >
+              </app-input-select>
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Party Address 1" [styleClass]="'max-w-56'" [controlName]="getBasicDetailForm('partyAdd1')" type="text" name="partyAdd1" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Party Address 2" [styleClass]="'max-w-56'" [controlName]="getBasicDetailForm('partyAdd2')" type="text" name="partyAdd2" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Party City" [styleClass]="'max-w-56'" [controlName]="getBasicDetailForm('partyCity')" type="text" name="partyCity" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Pin Code" [styleClass]="'max-w-56'" [controlName]="getBasicDetailForm('partyPin')" type="number" name="pinCode" [maxLength]="6" />
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full shadow-md">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold">Ship To</h3>
+            <app-input
+              bodyClass="py-3"
+              label="Same as Bill To"
+              [controlName]="getBasicDetailForm('isShipToSameAsBillTo')"
+              type="checkbox"
+              name="isShipToSameAsBillTo"
+              (onValueChange)="onShipToSameAsBillTo($event)"
+            />
+            <p-toggleswitch formControlName="isShipToEnabled" (onChange)="onShipToEnabled($event)"></p-toggleswitch>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 card my-4 px-4">
+            <div>
+              <app-input-search
+                [isShow]="'basicDetails'"
+                [controlName]="getBasicDetailForm('shipToName')"
+                [placeholder]="'Ship To Name'"
+                labelName="Ship To Name"
+                [optionData]="partyLedgerData"
+                (onOptionSelect)="onSearchOptionSelected($event, 'shipTo')"
+              >
+              </app-input-search>
+            </div>
+
+            <div class="flex flex-col">
+              <app-input
+                label="Ship To GSTIN"
+                [controlName]="getBasicDetailForm('shipToGSTIN')"
+                type="text_with_length"
+                name="shipToGSTIN"
+                [minLength]="15"
+                [maxLength]="15"
+                (onValueChange)="onShipToGstChange($event.target.value)"
+              />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Ship To Contact" [controlName]="getBasicDetailForm('shipToContactNo')" [maxLength]="10" type="tel" name="shipToContact" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Ship To Email" [controlName]="getBasicDetailForm('shipToEmail')" type="text" name="shipToEmail" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Ship To PAN" [controlName]="getBasicDetailForm('shipToPAN')" type="text_with_length" name="shipToPan" [maxLength]="10" [minLength]="10" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input-select
+                label="State"
+                [controlName]="getBasicDetailForm('shipToStateId')"
+                [options]="stateData"
+                valueKey="id"
+                key="name"
+                [selectAll]="false"
+                name="shipToState"
+              ></app-input-select>
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Ship To Address 1" [controlName]="getBasicDetailForm('shipToAdd1')" type="text" name="shipToAdd1" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Ship To Address 2" [controlName]="getBasicDetailForm('shipToAdd2')" type="text" name="shipToAdd2" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Ship To City" [controlName]="getBasicDetailForm('shipToCity')" type="text" name="shipToCity" />
+            </div>
+
+            <div class="flex flex-col">
+              <app-input label="Pin Code" [controlName]="getBasicDetailForm('shipToPin')" type="number" [maxLength]="6" name="pinCode" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </p-panel>
+</section>

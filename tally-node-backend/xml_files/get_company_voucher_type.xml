@@ -1,0 +1,23 @@
+<ENVELOPE>
+    <HEADER>
+        <VERSION>1</VERSION>
+        <TALLYREQUEST>Export</TALLYREQUEST>
+        <TYPE>Collection</TYPE>
+        <ID>Voucher Type Details</ID>
+    </HEADER>
+    <BODY>
+        <DESC>
+            <STATICVARIABLES>
+                <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+            </STATICVARIABLES>
+            <TDL>
+                <TDLMESSAGE>
+                    <COLLECTION NAME="Voucher Type Details" ISMODIFY="No" ISFIXED="No" ISINITIALIZE="Yes" ISOPTION="No" ISINTERNAL="No">
+                        <TYPE>Voucher Type</TYPE>
+                        <FETCH>Name,guid,parent, VoucherNumberSeries, NumberingMethod, NumberingSubMethod, DuplicateControl, PreventDuplicates, PrefillZero, IsDefault, UseDeletedVchNum, BeginningNumber, WidthOfNumber, PrevMasterId, PrefixList, RestartFromList</FETCH>
+                    </COLLECTION>
+                </TDLMESSAGE>
+            </TDL>
+        </DESC>
+    </BODY>
+</ENVELOPE>

@@ -1,0 +1,40 @@
+<div class="w-full">
+  <form [formGroup]="_formService.expenseForm">
+    <app-button-tabs [options]="options" [control]="_formService.getControls('expenseType')" class="sticky top-0 z-10 bg-white" />
+    <div class="my-2">
+      <app-expense-basic-details [isFullScreen]="isFullScreen" />
+    </div>
+    <div class="my-2">
+      <app-expense-item-details />
+    </div>
+
+    <div class="my-2">
+      <app-expense-additional-details />
+    </div>
+
+    <div class="my-2">
+      <app-expense-gst-details />
+    </div>
+    @if (isFullScreen) {
+      <div class="flex my-2 gap-2">
+        <div class="w-1/2">
+          <app-expense-tcs-tds-details formLabel="tds" header="TDS Details" />
+        </div>
+        <div class="w-1/2">
+          <app-expense-tcs-tds-details formLabel="tcs" header="TCS Details" />
+        </div>
+      </div>
+    } @else {
+      <div class="my-2">
+        <app-expense-tcs-tds-details formLabel="tds" header="TDS Details" />
+      </div>
+      <div class="my-2">
+        <app-expense-tcs-tds-details formLabel="tcs" header="TCS Details" />
+      </div>
+    }
+
+    <div class="my-2">
+      <app-expense-narration />
+    </div>
+  </form>
+</div>

@@ -1,0 +1,26 @@
+<div class="flex justify-center">
+  <div class="w-full">
+    <p-fileupload name="myfile[]" [multiple]="false" accept=".xlsx" (onSelect)="onSelectedFiles($event)">
+      <ng-template #header let-files let-chooseCallback="chooseCallback" let-clearCallback="clearCallback" let-uploadCallback="uploadCallback">
+        <div class="flex w-full flex-col items-center gap-4">
+          <div
+            class="flex items-center justify-center flex-col hover:text-gray-950 hover:cursor-pointer hover:scale-105"
+            (keypress)="choose($event, chooseCallback)"
+            (click)="choose($event, chooseCallback)"
+          >
+            <i class="pi pi-cloud-upload !border-2 !rounded-full !p-8 !text-4xl"></i>
+            <p class="mt-2 mb-0">Click here to Choose Files</p>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template #empty>
+        <div class="flex items-center justify-center flex-col h-24">
+          <p>Drag and drop files here</p>
+        </div>
+      </ng-template>
+    </p-fileupload>
+  </div>
+</div>
+<div class="flex justify-center">
+  <app-button [buttonType]="buttonType.SUBMIT" class="mt-2" label="Upload" tooltipText="Upload" (click)="onExcelSubmit()" />
+</div>

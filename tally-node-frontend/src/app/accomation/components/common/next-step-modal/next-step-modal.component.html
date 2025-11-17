@@ -1,0 +1,21 @@
+<section>
+  <div class="text-center mb-4">
+    <img src="assets/accomation/images/next-step.svg" alt="Product Image" style="width: -webkit-fill-available !important" />
+  </div>
+  <hr class="mx-5" />
+  <div class="grid grid-cols-1 gap-4">
+    <div class="p-2">
+      <p class="text-xl font-bold text-center text-blue-700">{{ message }}</p>
+    </div>
+
+    <div class="p-2">
+      @if (successMessage) {
+        <p class="text-lg font-semibold text-centertext-zinc-600">{{ successMessage }}</p>
+      }
+    </div>
+
+    <div class="p-2 flex justify-center">
+      <app-button [buttonType]="buttonType.SUBMIT" label="Move To Next Step" (click)="nextClick()" />
+    </div>
+  </div>
+</section>

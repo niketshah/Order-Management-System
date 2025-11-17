@@ -1,0 +1,32 @@
+<p-dialog header="Processing" [modal]="true" [draggable]="false" [(visible)]="isDialogVisible" (onHide)="onHide.emit()" [style]="{ width: '30rem' }">
+  <div class="flex justify-around w-full">
+    <p-table [value]="[1]" stripedRows [draggable]="false">
+      <ng-template #header>
+        <tr>
+          <th></th>
+          <th>Total</th>
+          <th>Success</th>
+          <th>Error</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-item>
+        <tr>
+          <td>
+            @if (successCount + errorCount === totalCount) {
+              @if (errorCount) {
+                <i class="pi pi-times font-bold text-2xl text-red-500 mr-5"></i>
+              } @else {
+                <i class="pi pi-check font-bold text-2xl text-green-500 mr-5"></i>
+              }
+            } @else {
+              <i class="pi pi-spin pi-spinner font-bold text-2xl text-green-500 mr-5"></i>
+            }
+          </td>
+          <td>{{ totalCount }}</td>
+          <td>{{ successCount }}</td>
+          <td>{{ errorCount }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</p-dialog>

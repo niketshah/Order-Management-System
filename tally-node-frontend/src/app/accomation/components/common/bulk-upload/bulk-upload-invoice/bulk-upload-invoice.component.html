@@ -1,0 +1,821 @@
+<p-dialog
+  class="p-fluid"
+  header="Bulk Upload Invoice"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '100rem', height: 'auto', overflow: 'auto' }"
+  [closable]="true"
+  (onHide)="onClose()"
+  [(visible)]="uploadInvoiceFlag"
+>
+  <div class="card flex justify-center">
+    <p-stepper [(value)]="activeStep" class="w-full">
+      <p-step-list>
+        <p-step [value]="1" class="flex flex-row flex-auto gap-2">
+          <ng-template #content let-activateCallback="activateCallback" let-value="value">
+            <div class="bg-transparent border-0 inline-flex flex-col gap-2">
+              <span
+                class="rounded-full border-2 w-12 h-12 inline-flex items-center justify-center"
+                [class]="value <= activeStep ? 'bg-primary text-primary-contrast border-primary' : 'border-surface'"
+              >
+                <i class="pi pi-cloud-upload"></i>
+              </span>
+            </div>
+          </ng-template>
+        </p-step>
+
+        <p-step [value]="2" class="flex flex-row flex-auto gap-2">
+          <ng-template #content let-activateCallback="activateCallback" let-value="value">
+            <div class="bg-transparent border-0 inline-flex flex-col gap-2">
+              <span
+                class="rounded-full border-2 w-12 h-12 inline-flex items-center justify-center"
+                [class]="value <= activeStep ? 'bg-primary text-primary-contrast border-primary' : 'border-surface'"
+              >
+                <i class="pi pi-wrench"></i>
+              </span>
+            </div>
+          </ng-template>
+        </p-step>
+        <p-step [value]="3" class="flex flex-row flex-auto gap-2">
+          <ng-template #content let-activateCallback="activateCallback" let-value="value">
+            <div class="bg-transparent border-0 inline-flex flex-col gap-2">
+              <span
+                class="rounded-full border-2 w-12 h-12 inline-flex items-center justify-center"
+                [class]="value <= activeStep ? 'bg-primary text-primary-contrast border-primary' : 'border-surface'"
+              >
+                <i class="pi pi-check"></i>
+              </span>
+            </div>
+          </ng-template>
+        </p-step>
+      </p-step-list>
+
+      <p-step-panels>
+        <p-step-panel [value]="1">
+          <ng-template #content let-activateCallback="activateCallback">
+            <div class="flex flex-col gap-2 mx-auto" style="min-height: 20rem">
+              <div class="text-center text-xl font-semibold">Upload File</div>
+              <p-fileupload name="file" [multiple]="false" accept=".xls,.xlsx,.csv" (onSelect)="onSelectedFiles($event)" [maxFileSize]="5242880">
+                <ng-template #header let-files let-chooseCallback="chooseCallback" let-clearCallback="clearCallback" let-uploadCallback="uploadCallback">
+                  <div class="flex w-full flex-col items-center gap-4">
+                    <div class="flex flex-col justify-center items-center w-full">
+                      <p class="p-text-secondary m-0" style="color: red">Header in file must be Present*</p>
+                    </div>
+                    <div
+                      class="flex items-center justify-center flex-col hover:text-gray-950 hover:cursor-pointer hover:scale-105"
+                      (keypress)="choose(chooseCallback)"
+                      (click)="choose(chooseCallback)"
+                    >
+                      <i class="pi pi-cloud-upload !border-2 !rounded-full !p-8 !text-4xl"></i>
+                      <p class="mt-2 mb-0">Click here to Choose Files</p>
+                    </div>
+                  </div>
+                </ng-template>
+
+                <ng-template #file></ng-template>
+                <ng-template #empty>
+                  <div class="flex items-center justify-center flex-col h-24">
+                    <p>Drag and drop files here</p>
+                  </div>
+                </ng-template>
+                <ng-template #content let-uploadedFiles="uploadedFiles" let-removeFileCallback="removeFileCallback" let-removeUploadedFileCallback="removeUploadedFileCallback">
+                  @if (bulkUploadInvoiceForm.controls.file.value) {
+                    <div class="file-list mt-4 space-y-4">
+                      <div class="file-card bg-white shadow rounded-md p-4 border border-gray-200 flex items-center justify-between">
+                        <div class="flex items-center space-x-4" tooltipPosition="bottom" pTooltip="Preview">
+                          <div class="file-details text-start">
+                            <div class="text-gray-700 font-medium">{{ truncateFileName(bulkUploadInvoiceForm.controls.file.value.name) }}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </ng-template>
+              </p-fileupload>
+            </div>
+            <div class="flex justify-end my-2">
+              <app-button [buttonType]="buttonType.SUBMIT" label="Next" tooltipText="Next" (click)="onStepOneSubmit()" />
+            </div>
+          </ng-template>
+        </p-step-panel>
+
+        <p-step-panel [value]="2">
+          <ng-template #content let-activateCallback="activateCallback">
+            <div class="flex flex-col gap-2 mx-auto mb-4" style="min-height: 20rem">
+              <div class="text-center text-xl font-semibold">Excel Column Configuration</div>
+              <div class="flex flex-wrap justify-center gap-4">
+                <app-input-select
+                  [controlName]="bulkUploadInvoiceForm.controls.invoiceType"
+                  [options]="invoiceModuleOptions"
+                  key="name"
+                  class="w-full"
+                  valueKey="id"
+                  [label]="'Invoice Type'"
+                  [name]="'invoiceType'"
+                ></app-input-select>
+              </div>
+
+              <div class="flex flex-col md:flex-row gap-4 md:gap-8 items-start">
+                <!-- Required Fields Column -->
+                <div class="flex-1 border rounded p-4 overflow-y-auto h-[48vh]">
+                  <h3 class="font-bold mb-4">Required Fields</h3>
+                  <div class="space-y-4">
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="font-semibold text-gray-700">Source Fields</div>
+                      <div></div>
+                      <div class="font-semibold text-gray-700">Excel Column</div>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Sr No</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.srNo"
+                        [options]="getFilteredOptions('srNo')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Sr No'"
+                        [name]="'srNo'"
+                      ></app-input-select>
+                    </div>
+
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Invoice Date</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.invoiceDate"
+                        [options]="getFilteredOptions('invoiceDate')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Invoice Date'"
+                        [name]="'InvoiceDate'"
+                      ></app-input-select>
+                    </div>
+
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Party Name</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.partyName"
+                        [options]="getFilteredOptions('partyName')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Party Name'"
+                        [name]="'partyName'"
+                      ></app-input-select>
+                    </div>
+
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Party GSTIN</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.GSTIN"
+                        [options]="getFilteredOptions('GSTIN')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Party GSTIN'"
+                        [name]="'GSTIN'"
+                      ></app-input-select>
+                    </div>
+
+                    <!-- buyer Contact -->
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Party Contact No.</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.contact"
+                        [options]="getFilteredOptions('contact')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Party Contact'"
+                        [name]="'contact'"
+                      ></app-input-select>
+                    </div>
+
+                    <!-- buyer Email -->
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Party Email</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.email"
+                        [options]="getFilteredOptions('email')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Party Email'"
+                        [name]="'email'"
+                      ></app-input-select>
+                    </div>
+
+                    <!-- buyer PAN -->
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Party PAN</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.pan"
+                        [options]="getFilteredOptions('pan')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Party PAN'"
+                        [name]="'pan'"
+                      ></app-input-select>
+                    </div>
+
+                    <!-- buyer Address 1 -->
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Party Address 1</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.address1"
+                        [options]="getFilteredOptions('address1')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Party Address 1'"
+                        [name]="'address1'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Party Address 2</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.address2"
+                        [options]="getFilteredOptions('address2')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Party Address 2'"
+                        [name]="'address2'"
+                      ></app-input-select>
+                    </div>
+
+                    <!-- buyer City -->
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Party City</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.city"
+                        [options]="getFilteredOptions('city')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Party City'"
+                        [name]="'city'"
+                      ></app-input-select>
+                    </div>
+
+                    <!-- buyer State -->
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Party State</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.state"
+                        [options]="getFilteredOptions('state')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Party State'"
+                        [name]="'state'"
+                      ></app-input-select>
+                    </div>
+
+                    <!-- buyer Pincode -->
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Party Pin Code</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.pinCode"
+                        [options]="getFilteredOptions('pinCode')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Party Pin Code'"
+                        [name]="'pinCode'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Product Name</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.itemName"
+                        [options]="getFilteredOptions('itemName')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Items'"
+                        [name]="'itemName'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Amount</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.amount"
+                        [options]="getFilteredOptions('amount')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Amount'"
+                        [name]="'amount'"
+                      ></app-input-select>
+                    </div>
+                    @if (this.bulkUploadInvoiceForm.controls.invoiceType.value === invoiceTypes.WITH_ITEM) {
+                      <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                        <div class="p-3 rounded-lg border">Quantity</div>
+                        <div class="flex items-center justify-center text-gray-500">
+                          <i class="pi pi-arrow-right"></i>
+                        </div>
+                        <app-input-select
+                          [controlName]="columnMapperForm.controls.quantity"
+                          [options]="getFilteredOptions('quantity')"
+                          key="columnName"
+                          class="w-full"
+                          valueKey="columnName"
+                          [label]="'Quantity'"
+                          [name]="'quantity'"
+                        ></app-input-select>
+                      </div>
+                      <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                        <div class="p-3 rounded-lg border">Rate</div>
+                        <div class="flex items-center justify-center text-gray-500">
+                          <i class="pi pi-arrow-right"></i>
+                        </div>
+                        <app-input-select
+                          [controlName]="columnMapperForm.controls.rate"
+                          [options]="getFilteredOptions('rate')"
+                          key="columnName"
+                          class="w-full"
+                          valueKey="columnName"
+                          [label]="'Rate'"
+                          [name]="'rate'"
+                        ></app-input-select>
+                      </div>
+                    }
+
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Unit</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.unit"
+                        [options]="getFilteredOptions('unit')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Unit'"
+                        [name]="'unit'"
+                      ></app-input-select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Optional Fields Column -->
+                <div class="flex-1 border rounded p-4 overflow-y-auto h-[48vh]">
+                  <h3 class="font-bold mb-4">Optional Fields</h3>
+                  <div class="space-y-4">
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="font-semibold text-gray-700">Source Fields</div>
+                      <div></div>
+                      <div class="font-semibold text-gray-700">Excel Column</div>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Consignee name</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.consigneeName"
+                        [options]="getFilteredOptions('consigneeName')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Consignee Name'"
+                        [name]="'consigneeName'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Consignee GSTIN</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.consigneeGSTIN"
+                        [options]="getFilteredOptions('consigneeGSTIN')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Consignee GSTIN'"
+                        [name]="'consigneeGSTIN'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Consignee Contact</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.consigneeContact"
+                        [options]="getFilteredOptions('consigneeContact')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Consignee Contact'"
+                        [name]="'consigneeContact'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Consignee Email</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.consigneeEmail"
+                        [options]="getFilteredOptions('consigneeEmail')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Consignee Email'"
+                        [name]="'consigneeEmail'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Consignee PAN</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.consigneePan"
+                        [options]="getFilteredOptions('consigneePan')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Consignee PAN'"
+                        [name]="'consigneePan'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Consignee Address 1</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.consigneeAddress1"
+                        [options]="getFilteredOptions('consigneeAddress1')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Consignee Address 1'"
+                        [name]="'consigneeAddress1'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Consignee Address 2</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.consigneeAddress2"
+                        [options]="getFilteredOptions('consigneeAddress2')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Consignee Address 2'"
+                        [name]="'consigneeAddress2'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Consignee City</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.consigneeCity"
+                        [options]="getFilteredOptions('consigneeCity')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Consignee City'"
+                        [name]="'consigneeCity'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Consignee State</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.consigneeState"
+                        [options]="getFilteredOptions('consigneeState')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Consignee State'"
+                        [name]="'consigneeState'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Consignee PinCode</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.consigneePinCode"
+                        [options]="getFilteredOptions('consigneePinCode')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Consignee PinCode'"
+                        [name]="'consigneePinCode'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Description</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.itemDescription"
+                        [options]="getFilteredOptions('itemDescription')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Item Description'"
+                        [name]="'itemDescription'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">HSN/SAC</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.hsnCode"
+                        [options]="getFilteredOptions('hsnCode')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'HSN/SAC'"
+                        [name]="'hsnSacCode'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Discount %</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.discount"
+                        [options]="getFilteredOptions('discount')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Discount %'"
+                        [name]="'discount'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">CGST RATE %</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.CGSTRate"
+                        [options]="getFilteredOptions('CGSTRate')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'CGST Rate'"
+                        [name]="'CGSTRate'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">CGST Amount</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.CGSTAmount"
+                        [options]="getFilteredOptions('CGSTAmount')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'CGST Amount'"
+                        [name]="'CGSTAmount'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">SGST RATE %</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.SGSTRate"
+                        [options]="getFilteredOptions('SGSTRate')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'SGST Rate'"
+                        [name]="'SGSTRate'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">SGST Amount</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.SGSTAmount"
+                        [options]="getFilteredOptions('SGSTAmount')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'SGST Amount'"
+                        [name]="'SGSTAmount'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">IGST RATE %</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.IGSTRate"
+                        [options]="getFilteredOptions('IGSTRate')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'IGST Rate'"
+                        [name]="'IGSTRate'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">IGST Amount</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.IGSTAmount"
+                        [options]="getFilteredOptions('IGSTAmount')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'IGST Amount'"
+                        [name]="'IGSTAmount'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Item Value</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.total"
+                        [options]="getFilteredOptions('total')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Invoice Value'"
+                        [name]="'subTotal'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">TCS Rate</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.TCSRate"
+                        [options]="getFilteredOptions('TCSRate')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'TCS Rate'"
+                        [name]="'rate'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">TCS Amount</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.TCSAmount"
+                        [options]="getFilteredOptions('TCSAmount')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'TCS Amount'"
+                        [name]="'amount'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Remarks</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.remarks"
+                        [options]="getFilteredOptions('remarks')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Remarks'"
+                        [name]="'remarks'"
+                      ></app-input-select>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] gap-2">
+                      <div class="p-3 rounded-lg border">Total</div>
+                      <div class="flex items-center justify-center text-gray-500">
+                        <i class="pi pi-arrow-right"></i>
+                      </div>
+                      <app-input-select
+                        [controlName]="columnMapperForm.controls.grandTotal"
+                        [options]="getFilteredOptions('grandTotal')"
+                        key="columnName"
+                        class="w-full"
+                        valueKey="columnName"
+                        [label]="'Total'"
+                        [name]="'grandTotal'"
+                      ></app-input-select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-between">
+              <app-button [buttonType]="buttonType.BACK" label="Back" [rounded]="false" (onClick)="activateCallback(1)" />
+              <app-button [buttonType]="buttonType.SUBMIT" label="Next" tooltipText="Next" (click)="onStepTwoSubmit()" />
+            </div>
+          </ng-template>
+        </p-step-panel>
+        <p-step-panel [value]="3">
+          <ng-template #content let-activateCallback="activateCallback">
+            <div class="flex flex-col gap-2 mx-auto mb-4" style="min-height: 20rem">
+              <div class="text-center text-xl font-semibold">Preview</div>
+              <p-table [value]="preview" [tableStyle]="{ 'min-width': '50rem' }" showGridlines>
+                <ng-template #header>
+                  <tr>
+                    @for (key of columnKeys; let i = $index; track i) {
+                      <th>{{ key }}</th>
+                    }
+                  </tr>
+                </ng-template>
+                <ng-template #body let-row>
+                  <tr>
+                    @for (key of columnKeys; let i = $index; track i) {
+                      <td>
+                        @if (key == 'discount' || key == 'CGSTRate' || key == 'SGSTRate' || key == 'IGSTRate' || key == 'TCSRate') {
+                          {{ row[key] * 100 }}%
+                        } @else {
+                          {{ row[key] }}
+                        }
+                      </td>
+                    }
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+            <div class="flex justify-between">
+              <app-button [buttonType]="buttonType.BACK" label="Back" [rounded]="false" (onClick)="activateCallback(2)" />
+              <app-button [buttonType]="buttonType.SUBMIT" label="Save" tooltipText="Save" (click)="onSave()" />
+            </div>
+          </ng-template>
+        </p-step-panel>
+      </p-step-panels>
+    </p-stepper>
+  </div>
+</p-dialog>

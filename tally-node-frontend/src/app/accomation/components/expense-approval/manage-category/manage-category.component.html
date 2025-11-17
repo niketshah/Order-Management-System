@@ -1,0 +1,30 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Manage Category</span>
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.ADD" tooltipText="Add Category" (click)="onAdd()" />
+          }
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <app-search (onSearch)="filterGlobal($event)" />
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="right"> </ng-template>
+    </p-toolbar>
+
+    <app-table [value]="filteredData" [totalRecords]="totalRecords" [columns]="columns"></app-table>
+  </section>
+}
+
+<p-dialog class="p-fluid" [(visible)]="modalData.showModal" [header]="modalData.modalHeader" [modal]="true" [draggable]="false" [style]="{ width: '60rem' }">
+  @if (modalData.showModal) {
+    <app-add-edit-category [modalData]="modalData" (onClose)="onclose()" />
+  }
+</p-dialog>

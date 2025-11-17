@@ -1,0 +1,128 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Admin Roles</span>
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.ADD" (click)="onAdd()" tooltipText="Add Role" />
+          }
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <app-search (onSearch)="filterGlobal($event)" />
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="right"> </ng-template>
+    </p-toolbar>
+
+    <p-table
+      #dt
+      [value]="filteredData"
+      [(selection)]="selectedRows"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="filteredData.length > 0"
+      [rowsPerPageOptions]="[10, 50, 100, 200]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+      [scrollable]="true"
+      scrollHeight="calc(100vh - 13rem)"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Sr No.</th>
+          <th pSortableColumn="name">Name <p-sortIcon field="name"></p-sortIcon></th>
+          <th>Permissions</th>
+          <th pSortableColumn="createdAt">Created At<p-sortIcon field="createdAt"></p-sortIcon></th>
+          <th>Created By</th>
+          <th>Action</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-role let-rowIndex="rowIndex">
+        <tr>
+          <td>{{ rowIndex + 1 }}</td>
+          <td>{{ role.name }}</td>
+          <td>
+            <div class="flex flex-col">
+              @for (perm of role.permissions; let i = $index; track i) {
+                <span class="w-full">
+                  <span class="font-bold">{{ perm.module | titlecase }} </span>: {{ perm.operations.join(', ') | titlecase }}
+                </span>
+              }
+            </div>
+          </td>
+          <td>{{ role.createdAt | date: 'dd-MM-yyyy h:mm a' }}</td>
+          <td>{{ role.createdByUser?.displayName || '' }}</td>
+          <td>
+            <div class="flex">
+              <app-button [buttonType]="buttonType.VIEW" (click)="onView(role)" tooltipText="View Role" />
+              @if (appConfig.permissionEdit) {
+                <app-button [buttonType]="buttonType.EDIT" (click)="onEdit(role)" tooltipText="Edit Role" />
+              }
+              @if (appConfig.permissionDelete) {
+                <app-button [buttonType]="buttonType.DELETE" (click)="onDelete(role)" tooltipText="Delete Role" />
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="9">No Modules Found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+}
+
+<p-dialog class="p-fluid" [(visible)]="modalData.showModal" [header]="modalData.modalHeader" [modal]="true" [draggable]="false" [style]="{ width: '75rem' }">
+  @if (modalData.showModal) {
+    <app-add-edit-admin-roles [modalData]="modalData" (onClose)="onclose()" />
+  }
+</p-dialog>
+
+@if (deleteDialog) {
+  <p-dialog
+    [(visible)]="deleteDialog"
+    header="Confirm"
+    [draggable]="false"
+    [modal]="true"
+    [style]="{ width: '450px' }"
+    [style]="{
+      minWidth: '300px',
+      maxWidth: '450px',
+      width: 'auto',
+      minHeight: 'auto',
+      maxHeight: 'auto',
+      height: 'auto'
+    }"
+  >
+    <div class="flex align-items-center pt-4">
+      <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+      @if (recordToDelete?.id) {
+        <span
+          >Are you sure you want to delete <b>{{ recordToDelete?.name }}</b
+          >?</span
+        >
+      }
+    </div>
+    <ng-template pTemplate="footer">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="deleteDialog = false" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="onConfirmDelete()" />
+    </ng-template>
+  </p-dialog>
+}

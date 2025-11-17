@@ -1,0 +1,176 @@
+<section class="px-4 py-1">
+  <p-panel header="Product Details" [toggleable]="true" [collapsed]="false" class="px-1">
+    <ng-template pTemplate="header">
+      @if (!_formService.quotationItemDetailsForm.length) {
+        <span class="ml-5">No Entries Are Available</span>
+      }
+      @if (_formService.isQuotationItemDetailsInvalid) {
+        <p-message severity="error" variant="simple">* Some fields are missing or have incorrect values.</p-message>
+      }
+    </ng-template>
+    <ng-template #icons>
+      <app-button [buttonType]="buttonType.CONFIG" (click)="configure()" [raised]="false" severity="contrast" />
+    </ng-template>
+    <p-table [value]="quotationItems.controls" dataKey="value.id" rowExpandMode="single" [scrollable]="true" scrollHeight="350px">
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="moveToAdditionalItem" class="!w-2"></th>
+          @if (_formService.isWithItemQuotationType) {
+            <th id="quotationLedger" class="!w-32">
+              <div class="flex justify-between items-center">
+                <span class="">Product Name</span>
+              </div>
+            </th>
+          } @else {
+            <th id="quotationLedger" class="!w-32">
+              <div class="flex justify-between items-center">
+                <span class=""> Product/Service Name</span>
+              </div>
+            </th>
+          }
+          <th id="description" class="!w-60">Description</th>
+          <th id="hsnSacCode" class="!w-60">HSN/SAC Code</th>
+          <th id="quantity" class="!w-28">Quantity</th>
+          <th id="stockItemUnit" class="!w-28">Unit</th>
+          <th id="rate" class="!w-28">Rate</th>
+          <th id="discount" class="!w-28">Discount</th>
+          <th id="amount" class="!w-28">Amount</th>
+          @if (fieldContainsValue('GST')) {
+            <th id="SGST" class="!w-20">
+              <div class="flex justify-between items-center">
+                <span>GST</span>
+              </div>
+            </th>
+          }
+          @if (fieldContainsValue('total')) {
+            <th id="totalAmount" class="!w-28">Total Amount</th>
+          }
+          @if (!_formService.isReadonly) {
+            <th id="action" class="!w-14">
+              <app-button [buttonType]="buttonType.ADD" (click)="addNewItem()" tooltipText="Add New Item" />
+            </th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-i="rowIndex" let-expanded="expanded">
+        <tr [formGroup]="item" class="align-top">
+          <td class="!w-2 !p-0">
+            @if (!_formService.isReadonly) {
+              <app-button [buttonType]="buttonType.MOVE" (click)="moveToAdditionalItem(i)" tooltipText="Move to Additional Items" />
+            }
+          </td>
+
+          @if (_formService.isWithItemQuotationType) {
+            <td class="!w-72">
+              <app-input-search
+                [isShow]="'itemDetails'"
+                [controlName]="item.get('itemName')"
+                [placeholder]="''"
+                [styleClass]="'!w-72'"
+                [isShowClear]="true"
+                (onOptionSelect)="onItemNameSelected(i, $event)"
+                [optionData]="stockItemLedgerData"
+                [isTableField]="true"
+                labelName="Product Name"
+              />
+            </td>
+          } @else {
+            <td class="!w-72">
+              <app-input-search
+                [isShow]="'ledgerDetails'"
+                [controlName]="item.get('itemName')"
+                [placeholder]="''"
+                [styleClass]="'!w-72'"
+                [isShowClear]="true"
+                (onOptionSelect)="onServiceLedgerSelected(i, $event)"
+                [optionData]="quotationLedger"
+                [isTableField]="true"
+                labelName="Product/Service Name"
+              />
+            </td>
+          }
+
+          <td>
+            <app-table-input type="text" label="Description" [controlName]="item.get('description')" styleClass="!w-60" />
+          </td>
+          <td>
+            <app-table-input type="hsnCode" label="HSN/SAC Code" [controlName]="item.get('hsnSacCode')" styleClass="!w-32" />
+          </td>
+          <td>
+            <app-table-input type="quantity" label="Quantity" [controlName]="item.get('quantity')" styleClass="!w-32" />
+          </td>
+          <td>
+            <app-table-input type="text" label="Unit" [controlName]="item.get('stockItemUnit')" styleClass="!w-32" />
+          </td>
+          <td>
+            <app-table-input type="currency" label="Rate" [controlName]="item.get('rate')" styleClass="!w-36" />
+          </td>
+          <td>
+            <app-table-input type="percentage" label="Discount" [controlName]="item.get('discount')" styleClass="!w-20" />
+          </td>
+          <td>
+            <app-table-input type="currency" label="Amount" [controlName]="item.get('amount')" styleClass="!w-36" />
+          </td>
+
+          @if (fieldContainsValue('GST')) {
+            <td>
+              <div class="!w-36">
+                <app-table-input type="currency" label="GST Amount" [controlName]="item.get('GSTAmount')" styleClass="!w-36 mb-1" />
+                <div class="flex justify-between items-center">
+                  <!-- <span>
+                    @if ((item.get('GSTRate').value || item.get('GSTRate').value) && !_formService.isReadonly) {
+                      <app-button [buttonType]="buttonType.CANCEL" [raised]="false" (click)="_formService.clearGstField(item)" tooltipText="Clear GST Rate" />
+                    }
+                  </span> -->
+                  <app-table-input type="percentage" label="GST Rate" [controlName]="item.get('GSTRate')" styleClass="!w-20" />
+                </div>
+              </div>
+            </td>
+          }
+          @if (fieldContainsValue('total')) {
+            <td>
+              <app-table-input type="currency" label="Amount" [controlName]="item.get('subTotal')" styleClass="!w-36" />
+            </td>
+          }
+
+          @if (!_formService.isReadonly) {
+            <td class="!w-14">
+              <app-button [buttonType]="buttonType.REMOVE" (click)="removeItem(i)" tooltipText="Remove Item" />
+            </td>
+          }
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-panel>
+  @if (quotationItems.controls.length) {
+    <section id="item-totals">
+      @if (_formService.totals$ | async; as total) {
+        <p-toolbar>
+          <div class="flex justify-between items-center w-full">
+            <span> <span class="font-bold text-lg">Number Of Entries </span>: <p-tag [value]="quotationItems.controls.length.toString()" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">BaseTotal </span>: <p-tag [value]="total.itemBaseTotal ?? 0 | formatDecimal" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">CGST</span>: <p-tag [value]="total.itemCGST ?? 0 | formatDecimal" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">SGST</span>: <p-tag [value]="total.itemSGST ?? 0 | formatDecimal" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">IGST</span>: <p-tag [value]="total.itemIGST ?? 0 | formatDecimal" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">Sub Total</span>: <p-tag [value]="total.itemSubTotal ?? 0 | formatDecimal" /> </span>
+          </div>
+        </p-toolbar>
+      }
+    </section>
+  }
+
+  @if (configureDialog) {
+    <app-configure-transaction-table
+      [selectedData]="appConfig.filterPage.fields"
+      [configureList]="configureList"
+      [tableName]="tableName"
+      (onApplySelection)="applySelections($event)"
+      (onPopupHide)="closeConfigure()"
+    />
+  }
+</section>

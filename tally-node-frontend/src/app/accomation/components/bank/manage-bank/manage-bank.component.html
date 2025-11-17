@@ -1,0 +1,225 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Bank Main</span>
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.ADD" tooltipText="Add Bank" (click)="linkBank()" />
+          }
+          <!-- <app-button [buttonType]="buttonType.UNLINK" [disabled]="true" /> -->
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.UPLOAD" tooltipText="Upload Statement" (click)="uploadStatement(null)" />
+            <app-button [buttonType]="buttonType.DOWNLOAD" tooltipText="Download Sample File" (click)="downloadSample()" />
+          }
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <p-iconfield>
+              <p-inputicon styleClass="pi pi-search" />
+              <input pInputText type="text" (input)="filterGlobal($event)" placeholder="Search..." class="w-full sm:w-auto top-search-bar common-toolbar-searchbox-size" />
+            </p-iconfield>
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="right">
+        <div class="p-toolbar-separator">
+          <app-button [buttonType]="buttonType.LEDGER" (click)="showAddLedgerDialog = true" />
+
+          <!-- @if (filteredData.length > 0) {
+            <app-button [buttonType]="buttonType.EXPORT_CSV" (onClick)="exportData('csv')" />
+            <app-button [buttonType]="buttonType.EXPORT_EXCEL" (onClick)="exportData('xlsx')" />
+          } -->
+          <app-button [buttonType]="buttonType.FILTER" (onClick)="filter()" />
+        </div>
+      </ng-template>
+    </p-toolbar>
+
+    <p-table
+      #dt
+      [value]="filteredData"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="filteredData.length > 0"
+      [rowsPerPageOptions]="[10, 50, 100, 200]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+      [scrollable]="true"
+      scrollHeight="calc(100vh - 16rem)"
+      showGridlines
+      stripedRows
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 3rem">
+            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+          </th>
+          <th class="!w-20">Sr No.</th>
+
+          <th>Bank Name</th>
+
+          <th pSortableColumn="accountName">Account Name <p-sortIcon field="accountName"></p-sortIcon></th>
+
+          <th pSortableColumn="accountNumber">
+            Account Number
+            <p-sortIcon field="accountNumber"></p-sortIcon>
+          </th>
+
+          <th>Bank Ledger</th>
+
+          <th>Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+        <tr>
+          <td>
+            <p-tableCheckbox [value]="item"></p-tableCheckbox>
+          </td>
+          <td class="!text-center">
+            {{ (this.appConfig.filterPage.page - 1) * this.appConfig.filterPage.limit + rowIndex + 1 }}
+          </td>
+
+          <td>
+            {{ item?.bank?.displayName }}
+          </td>
+
+          <td>
+            {{ item.accountName }}
+          </td>
+
+          <td>
+            {{ item.accountNumber }}
+          </td>
+
+          <td>
+            <span>{{ item.bankLedger }}</span>
+          </td>
+
+          <td>
+            <div class="flex">
+              @if (appConfig.permissionAddOrUpload) {
+                <app-button [buttonType]="buttonType.UPLOAD" tooltipText="Upload Statement" (click)="uploadStatement(item?.id)" />
+              }
+              @if (appConfig.permissionEdit) {
+                <app-button [buttonType]="buttonType.EDIT" (onClick)="editBank(item)" />
+              }
+
+              @if (appConfig.permissionAddOrUpload) {
+                <app-button [buttonType]="buttonType.HISTORY" (onClick)="onUploadHistory(item.id)" />
+              }
+
+              @if (appConfig.permissionDelete) {
+                <app-button [buttonType]="buttonType.DELETE" (onClick)="onDeleteBank(item)" />
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="9">No Rules found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    @if (deleteBankDialog) {
+      <p-dialog [(visible)]="deleteBankDialog" header="Confirmation" [draggable]="false" [modal]="true" [style]="{ width: '450px' }">
+        <div class="flex align-items-center pt-4">
+          <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+          @if (deleteBank) {
+            <span class="ml-3">
+              <span *ngIf="deleteBank?.inboxCount || deleteBank?.reviewCount"
+                >There are <b>{{ deleteBank.inboxCount }}</b> records in Inbox and <b>{{ deleteBank.reviewCount }} </b>records in Review <br /> </span
+              >Are you sure you want to delete <b>{{ deleteBank.bank.displayName }}</b
+              >?</span
+            >
+          }
+        </div>
+        <ng-template pTemplate="footer">
+          <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="deleteBankDialog = false" />
+          <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="confirmDelete()" />
+        </ng-template>
+      </p-dialog>
+    }
+
+    @if (addDialog) {
+      <app-link-bank [editData]="editData" (submit)="onAddBankDialogClosed($event)"></app-link-bank>
+    }
+
+    @if (filterDialog) {
+      <p-dialog
+        class="p-fluid"
+        [positionTop]="50"
+        [position]="'topright'"
+        showEffect="fade"
+        [header]="'Filter'"
+        [showHeader]="true"
+        [modal]="true"
+        [draggable]="false"
+        [style]="{ width: '354px', height: 'auto', top: '80px', right: '50px' }"
+        [closable]="true"
+        [(visible)]="filterDialog"
+      >
+        <ng-template pTemplate="content">
+          <hr />
+          <form [formGroup]="appConfig.filterForm">
+            <div class="grid grid-rows-1 gap-4 mt-3">
+              <div>
+                <p-floatlabel variant="on">
+                  <input pInputText id="searchBank" formControlName="searchBank" autocomplete="off" class="w-full field p-2" />
+                  <label for="searchBank">Bank Name</label>
+                </p-floatlabel>
+              </div>
+              <div>
+                <app-input-select
+                  class="w-full field"
+                  [controlName]="getFilterBankForm('searchBankLedgerGUID')"
+                  valueKey="guid"
+                  key="ledger"
+                  [options]="bankLedgerData"
+                  label="Bank Ledger"
+                  name="filterType"
+                >
+                </app-input-select>
+              </div>
+            </div>
+          </form>
+        </ng-template>
+        <ng-template pTemplate="footer">
+          <div class="flex justify-between w-full">
+            <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+            <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+          </div>
+        </ng-template>
+      </p-dialog>
+    }
+
+    @if (uploadStatementDialog) {
+      <app-upload-statement
+        [uploadStatementDialog]="uploadStatementDialog"
+        [uploadStatementBankId]="uploadStatementBankId"
+        (submit)="uploadStatementDialog = false"
+      ></app-upload-statement>
+    }
+
+    @if (uploadHistory) {
+      <app-bank-upload-history (submit)="onUploadHistoryDialogSubmit($event)" [uploadHistory]="uploadHistory" [BankId]="bankId"></app-bank-upload-history>
+    }
+
+    @if (showAddLedgerDialog) {
+      <app-add-ledger [header]="'Add Bank Ledger'" [displayLedgerDialog]="showAddLedgerDialog" (submit)="onCloseLedgerDialog()" />
+    }
+  </section>
+}

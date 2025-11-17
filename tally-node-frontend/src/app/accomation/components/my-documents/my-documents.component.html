@@ -1,0 +1,57 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">My Documents</span>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="center">
+      <div class="flex items-center gap-4">
+        @for (option of groupOptions; track $index) {
+          <div class="flex items-center">
+            <p-radioButton [inputId]="option.value" name="viewMode" [value]="option.value" [formControl]="myDocumentForm.controls.groupBy" variant="filled" class="mr-2" />
+            <label [for]="option.value" class="text-gray-700">{{ option.label }}</label>
+          </div>
+        }
+      </div>
+    </ng-template>
+  </p-toolbar>
+  <div class="card mt-2">
+    <form [formGroup]="myDocumentForm">
+      <app-button-tabs [options]="tabOptions" [control]="myDocumentForm.controls.type" />
+    </form>
+    <section class="mt-6 h-[calc(76vh-10rem)]">
+      <div class="mb-6">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+          @if (!this.isListView) {
+            @if (groupList.length === 0) {
+              <div class="col-span-full flex justify-center items-center pt-12 text-lg text-gray-600">No Data found.</div>
+            }
+            @for (group of groupList; track $index) {
+              <div
+                class="relative flex flex-col items-center justify-center p-4 bg-white rounded-md shadow-md cursor-pointer hover:shadow-lg transition duration-200"
+                (click)="onDocumentGroupClick(group)"
+              >
+                <div class="absolute top-2 right-2">
+                  <p-badge [value]="group.count" size="xlarge" severity="secondary"></p-badge>
+                </div>
+
+                <img src="assets/accomation/icons/folderIcon.png" alt="Party Folder" class="w-12 h-12" />
+                <span class="text-sm font-medium text-lg mt-2">{{ group.groupKey }}</span>
+              </div>
+            }
+          }
+        </div>
+      </div>
+      @if (this.isListView && selectedGroup) {
+        <app-my-documents-list
+          [selectedGroup]="selectedGroup"
+          [type]="myDocumentForm.controls.type.value"
+          [groupBy]="myDocumentForm.controls.groupBy.value"
+          (onBackGroupView)="onBackGroupView()"
+        ></app-my-documents-list>
+      }
+    </section>
+  </div>
+</section>

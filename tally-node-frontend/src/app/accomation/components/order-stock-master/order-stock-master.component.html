@@ -1,0 +1,39 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Order Stock Master</span>
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.ADD" (click)="onAdd()" tooltipText="Add Order Stock Master" />
+          }
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <app-search (onSearch)="filterGlobal($event)" />
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="right"> </ng-template>
+    </p-toolbar>
+
+    <app-table
+      [value]="orderStockMasterData"
+      [totalRecords]="totalRecords"
+      [columns]="columns"
+      [rows]="rows"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [lazy]="true"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+    ></app-table>
+  </section>
+}
+
+<p-dialog class="p-fluid" [(visible)]="modalData.showModal" [header]="modalData.modalHeader" [modal]="true" [draggable]="false" [style]="{ width: '50rem' }">
+  @if (modalData.showModal) {
+    <app-add-edit-order-stock-master [modalData]="modalData" (onClose)="onclose()" />
+  }
+</p-dialog>

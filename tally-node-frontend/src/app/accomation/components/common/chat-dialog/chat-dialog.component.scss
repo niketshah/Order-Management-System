@@ -1,0 +1,75 @@
+:host ::ng-deep .p-dialog-content {
+    overflow-y: auto !important;
+    flex-grow: 1;
+}
+
+:host ::ng-deep .field {
+    margin-bottom: 0px !important;
+}
+
+:host ::ng-deep hr {
+    border-top: solid var(--surface-border);
+    border-width: 1px 0 0 0;
+    margin: 0.1rem 0 0.8rem 0;
+}
+
+.scrollable-container {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.message-item {
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background-color: #c7c7c71a;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease-in-out;
+    max-width: 100%;
+}
+
+//   flex flex-col p-3 mb-3 rounded-lg
+
+
+
+.message-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+    max-width: 100%;
+    position: relative;
+}
+
+/* Username styling */
+.message-body {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--s3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: justify;
+    position: relative;
+}
+
+/* Message body styling */
+.username {
+    font-size: 13px;
+    color: var(--p3);
+    /* Darker shade of green */
+    font-weight: 600;
+    line-height: 1.4;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+.timestamp {
+    text-align: end;
+    position: relative;
+    bottom: 0;
+    right: 0;
+    font-size: 10px;
+    color: #888;
+    /* Adjust color as needed */
+}

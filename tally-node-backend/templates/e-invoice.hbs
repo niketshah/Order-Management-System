@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Invoice</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f5f5f5;
+            font-size: 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #ffffff;
+            border: 1px solid #fff;
+            padding: 20px;
+            max-height: 100vh;
+            height: calc(100vh - 42px);
+
+        }
+
+        .table-spacing {
+            height: 10px;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .p0 {
+            padding: 0;
+        }
+
+        .p5 {
+            padding: 5px;
+        }
+
+        .border-top {
+            border-top: 1px solid #000;
+        }
+
+        .border-bottom {
+            border-bottom: 1px solid #000;
+        }
+
+        .border-left {
+            border-left: 1px solid #000;
+        }
+
+        .border-right {
+            border-right: 1px solid #000;
+        }
+
+        .minus-margin {
+            margin-top: -40px;
+            margin-bottom: -40px;
+        }
+
+        .col-3 {
+            width: 33.333%;
+        }
+
+        .border-none-bottom {
+            border-bottom: none;
+        }
+
+        .w33 {
+            width: 33.333%;
+        }
+
+        .w50 {
+            width: 50%;
+        }
+
+        .w30 {
+            width: 30px;
+        }
+
+        .w40 {
+            width: 40%;
+        }
+
+        .w70 {
+            width: 70px;
+        }
+
+        .spacing-barcode {
+            height: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid #000;
+        }
+
+        .border-none-bottom {
+            border-bottom: none !important;
+        }
+
+        .center-image {
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0px 10px;
+        }
+
+        .heading-text {
+            padding: 5px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .details-text {
+            font-size: 10px !important;
+            padding: 5px 5px !important;
+        }
+
+        .details-text-2 {
+            font-size: 10px !important;
+            padding: 8px 5px !important;
+        }
+
+        .details-text-2 {
+            font-size: 10px !important;
+            padding: 0px 5px !important;
+            margin-block-start: 0px !important;
+            margin-block-end: 0px !important;
+        }
+
+        .border-none {
+            border: none;
+        }
+
+        .space-bar {
+            height: 5px;
+            border-left: 1px solid #000;
+            border-right: 1px solid #000;
+        }
+
+        .center-barcode {
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            height: 70px;
+            width: 180px;
+            padding: 10px;
+        }
+
+        .page-break {
+            page-break-after: always;
+        }
+
+        .narrow-container {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .v-hidden {
+            visibility: hidden;
+        }
+
+        .new-details-text {
+            border-top: none !important;
+            border-right: 1px solid black !important;
+            border-bottom: none !important;
+            border-left: 1px solid black !important;
+            padding: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    {{#each data}}
+    <div class="container {{#unless @first}}narrow-container{{/unless}}">
+
+        <table>
+            <tr class="border-none-bottom">
+                <td class="w70">
+                    <h1 style="padding-left: 8px;">{{SellerDtls.Gstin}}</h1>
+                    <br>
+                    <h1 style="padding-left: 8px;">{{SellerDtls.LglNm}}</h1>
+                </td>
+                <td class="w30 ">
+                    <img src="{{qrCode}}" alt="Bar Code" class="center-image" height="200" width="200" />
+                </td>
+            </tr>
+
+            <!-- invoice details -->
+        </table>
+
+        <table>
+            <tr>
+                <td colspan="3" class="heading-text"> 1. e-Invoice Details </td>
+            </tr>
+            <tr style="padding: 20px;">
+                <td class="w40 details-text">IRN :&nbsp; {{Irn}}</td>
+                <td class="w30 details-text">Ack. No. :&nbsp; {{AckNo}}</td>
+                <td class="w33 details-text">Ack Dt :&nbsp; {{AckDt}}</td>
+            </tr>
+        </table>
+        <div class="space-bar"></div>
+
+        <table>
+            <tr>
+                <td colspan="2" class="heading-text"> 2. Transaction Details </td>
+            </tr>
+            <tr>
+                <td class="w50 details-text">Category :&nbsp; {{TranDtls.SupTyp}}</td>
+                <td class="w50 details-text">Document No. : &nbsp; {{DocDtls.No}}</td>
+            </tr>
+            <tr>
+                <td class="w50 details-text">Document Type: &nbsp; {{docTypeName}}</td>
+                <td class="w50 details-text">Document Date: &nbsp; {{DocDtls.Dt}}</td>
+            </tr>
+        </table>
+
+        <table>
+            <tr>
+                <td colspan="2" class="heading-text"> 3. Party Details </td>
+            </tr>
+            <tr>
+                <td class="w50">
+                    <span>
+                        <h3 class="details-text-2">Seller</h3>
+                    </span>
+                    <p class="details-text-2">GSTIN :&nbsp;{{SellerDtls.Gstin}}</p>
+                    <br>
+                    <p class="details-text-2">Party name :&nbsp;{{SellerDtls.LglNm}}</p>
+                    <br>
+                    <p class="details-text-2">Party add1 :&nbsp;{{SellerDtls.Addr1}}</p>
+                    <br>
+                    <p class="details-text-2">Party add2 :&nbsp;{{SellerDtls.Addr2}}</p>
+                    <br>
+                    <p class="details-text-2">Party add3 :&nbsp;{{SellerDtls.Loc}}</p>
+                    <br>
+                    <p class="details-text-2">Pin :&nbsp;{{SellerDtls.Pin}} </p>
+                    <br>
+
+                </td>
+                <td class="w50">
+                    <span>
+                        <h3 class="details-text-2">Purchaser</h3>
+                    </span>
+                    <p class="details-text-2">GSTIN :&nbsp;{{BuyerDtls.Gstin}}</p>
+                    <br>
+                    <p class="details-text-2">Party name :&nbsp;{{BuyerDtls.LglNm}}</p>
+                    <br>
+                    <p class="details-text-2">Party add1 :&nbsp;{{BuyerDtls.Addr1}}</p>
+                    <br>
+                    <p class="details-text-2">Party add2 :&nbsp;{{BuyerDtls.Addr2}}</p>
+                    <br>
+                    <p class="details-text-2">Party add3 :&nbsp;{{BuyerDtls.Loc}}</p>
+                    <br>
+                    <p class="details-text-2">Pin :&nbsp;{{BuyerDtls.Pin}} </p>
+                    <br>
+                </td>
+            </tr>
+            <tr>
+                {{#if ( op DispDtls.Gstin '&&' DispDtls.LglNm)}}
+                <td class="w50"> <span>
+                        <h3 class="details-text-2">Dispatcher</h3>
+                    </span>
+                    <p class="details-text-2">GSTIN :&nbsp;{{DispDtls.Gstin}}</p>
+                    <br>
+                    <p class="details-text-2">Party name :&nbsp;{{DispDtls.LglNm}}</p>
+                    <br>
+                    <p class="details-text-2">Party add1 :&nbsp;{{DispDtls.Addr1}}</p>
+                    <br>
+                    <p class="details-text-2">Party add2 :&nbsp;{{DispDtls.Addr2}}</p>
+                    <br>
+                    <p class="details-text-2">Party add3 :&nbsp;{{DispDtls.Loc}}</p>
+                    <br>
+                    <p class="details-text-2">Pin :&nbsp;{{DispDtls.Pin}} </p>
+                    <br>
+                </td>
+                {{/if}}
+
+                {{#if ( op ShipDtls.Gstin '&&' ShipDtls.LglNm)}}
+                <td class="w50"> <span>
+                        <h3 class="details-text-2">Ship To</h3>
+                    </span>
+                    <p class="details-text-2">GSTIN :&nbsp;{{ShipDtls.Gstin}}</p>
+                    <br>
+                    <p class="details-text-2">Party name :&nbsp;{{ShipDtls.LglNm}}</p>
+                    <br>
+                    <p class="details-text-2">Party add1 :&nbsp;{{ShipDtls.Addr1}}</p>
+                    <br>
+                    <p class="details-text-2">Party add2 :&nbsp;{{ShipDtls.Addr2}}</p>
+                    <br>
+                    <p class="details-text-2">Party add3 :&nbsp;{{ShipDtls.Loc}}</p>
+                    <br>
+                    <p class="details-text-2">Pin :&nbsp;{{ShipDtls.Pin}} </p>
+                    <br>
+                </td>
+                {{/if}}
+
+            </tr>
+        </table>
+
+        <table>
+            <tr>
+                <td colspan="11" class="heading-text"> 3. Goods Details </td>
+            </tr>
+            <tr>
+                <td class="details-text" style="width:10px;">Sr No</td>
+                <td class="details-text" style="width: 100px;">Product Description</td>
+                <td class="details-text" style="width: 40px;">HSN Code</td>
+                <td class="details-text" style="width: 50px;">Quantity</td>
+                <td class="details-text" style="width: 40px;">Unit</td>
+                <td class="details-text" style="width: 60px;">Unit Price (Rs)</td>
+                <td class="details-text" style="width: 60px;">Discount (Rs)</td>
+                <td class="details-text" style="width: 60px;">Taxable Amount (Rs)</td>
+                <td class="details-text" style="width:120px">Tax Rate (GST+Cess | State Cess+Cess Non.Advol)</td>
+                <td class="details-text" style="width: 80px;">Total</td>
+            </tr>
+
+            {{#each ItemList}}
+            <tr>
+                <td class="new-details-text" style="width:10px;"> {{SlNo}}</td>
+                <td class="new-details-text" style="width: 100px;"> {{slice PrdDesc 0 15}}</td>
+                <td class="new-details-text" style="width: 40px;"> {{HsnCd}}</td>
+                <td class="text-right new-details-text">
+                    {{#if Qty}}
+                    {{formatDecimal Qty 3}}
+                    {{else}}
+                    <span class="v-hidden">0</span>
+                    {{/if}}
+                </td>
+                <td class="new-details-text">{{Unit}}</td>
+                <td class="text-right new-details-text">
+                    {{#if UnitPrice}}
+                    {{formatDecimal UnitPrice 3}}
+                    {{else}}
+                    <span class="v-hidden">0</span>
+                    {{/if}}
+                </td>
+                <td class="text-right new-details-text">
+                    {{#if Discount}}
+                    {{formatDecimal Discount 3}}
+                    {{else}}
+                    <span class="v-hidden">0</span>
+                    {{/if}}
+                </td>
+                <td class="text-right new-details-text">
+                    {{#if AssAmt}}
+                    {{ formatDecimal AssAmt 2}}
+                    {{else}}
+                    <span class="v-hidden">0</span>
+                    {{/if}}
+                </td>
+
+                <td class="text-right new-details-text">
+                    {{#if GstRt }}
+                    {{formatDecimal GstRt 2}}
+                    {{/if}}
+                    {{#if CesRt }} +
+                    {{formatDecimal CesRt 2}}
+                    {{/if}}
+                    {{#if CesAmt }} +
+                    {{formatDecimal CesAmt 2}}
+                    {{/if}}
+                    {{#if CesNonAdvlAmt }} +
+                    {{formatDecimal CesNonAdvlAmt 2}}
+                    {{/if}}</td>
+                <td class="text-right new-details-text">
+                    {{#if TotItemVal}}
+                    {{ formatDecimal TotItemVal 2}}
+                    {{else}}
+                    <span class="v-hidden">0</span>
+                    {{/if}}
+                </td>
+            </tr>
+            {{/each}}
+        </table>
+
+
+        <table>
+            <div class="space-bar"></div>
+            <tr>
+                <td class="details-text">Tax'ble Amt</td>
+                <td class="details-text">CGST Amt</td>
+                <td class="details-text">SGST Amt</td>
+                <td class="details-text">IGST Amt</td>
+                <td class="details-text">Cess Amt</td>
+                <td class="details-text">State Cess Amt</td>
+                <td class="details-text">Discount</td>
+                <td class="details-text">Other Charges </td>
+                <td class="details-text">Round Off Amt</td>
+                <td class="details-text">Total Inv. Amt</td>
+            </tr>
+
+            <tr>
+                <td class="text-right details-text"> {{formatDecimal ValDtls.AssVal 2}}</td>
+                <td class="text-right details-text"> {{formatDecimal ValDtls.CgstVal 2}}</td>
+                <td class="text-right details-text"> {{formatDecimal ValDtls.SgstVal 2}}</td>
+                <td class="text-right details-text"> {{formatDecimal ValDtls.IgstVal 2}}</td>
+                <td class="text-right details-text"> {{formatDecimal ValDtls.CesVal 2}}</td>
+                <td class="text-right details-text"> {{formatDecimal ValDtls.StCesVal 2}}</td>
+                <td class="text-right details-text"> {{formatDecimal totalDiscount 2}}</td>
+                <td class="text-right details-text"> {{formatDecimal ValDtls.OthChrg 2}}</td>
+                <td class="text-right details-text"> {{formatDecimal ValDtls.RndOffAmt 2}}</td>
+                <td class="text-right details-text"> {{formatDecimal ValDtls.TotInvVal 2}}</td>
+            </tr>
+        </table>
+
+        <table>
+            <div class="space-bar"></div>
+
+            <tr>
+                <td colspan="3" class="heading-text"> 5. E-Way Bill Details </td>
+            </tr>
+            <tr>
+                <td class="w33 details-text">Eway Bill No. :&nbsp;{{EwbNo}} </td>
+                <td class="w33 details-text">Eway Bil Date :&nbsp;{{EwbDt}}</td>
+                <td class="w33 details-text">Valid Till Date:&nbsp;{{EwbValidTill}} </td>
+            </tr>
+            <tr>
+                <td class="w33">
+                    <p class="details-text-2">Generated By :&nbsp; {{SellerDtls.Gstin}}</p>
+                    <br>
+                    <p class="details-text-2">Print Date :&nbsp; {{printDate}}</p>
+                </td>
+                <td class="w33"><img src="{{barCode}}" alt="Bar Code" class="center-barcode" /></td>
+                <td class="w33">E-Sign </td>
+            </tr>
+        </table>
+
+        <div class="page-break">
+        </div>
+    </div>
+    {{/each}}
+</body>
+
+</html>

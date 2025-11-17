@@ -1,0 +1,52 @@
+<p-dialog
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [closable]="true"
+  [(visible)]="_chatConfig.display"
+  (onHide)="closeDialog()"
+  class="p-fluid"
+  [positionTop]="50"
+  [position]="'topright'"
+  header="Chat"
+  [draggable]="false"
+  [style]="{ width: '414px', height: 'auto', top: '80px', right: '50px' }"
+>
+  <ng-template pTemplate="content">
+    <hr />
+    <form [formGroup]="messageForm">
+      <div class="flex flex-row mt-2">
+        <div class="basis-10/12">
+          <app-input label="Message" [controlName]="getChatForm('message')" type="text" name="message" />
+        </div>
+
+        <div class="basis-2/12">
+          <app-button [buttonType]="buttonType.SUBMIT" icon="pi pi-send" (click)="onSubmit()" />
+        </div>
+      </div>
+    </form>
+    <div class="scrollable-container" (scroll)="onScroll($event)">
+      @for (item of messages; track $index) {
+        <div class="message-item">
+          <div class="username">{{ item.createdBy.displayName }}</div>
+          <div class="message-header">
+            <div class="message-body">{{ item.comment }}</div>
+          </div>
+          <div class="timestamp">{{ item.createdAt | date: 'dd-MM-yyyy h:mm a' }}</div>
+        </div>
+      }
+    </div>
+
+    <div class="scrollable-container" (scroll)="onScroll($event)">
+      @if (messages.length === 0) {
+        <div class="message-item">
+          <div class="username"></div>
+
+          <div class="message-header">
+            <div class="message-body">No Comments Found...</div>
+          </div>
+        </div>
+      }
+    </div>
+  </ng-template>
+</p-dialog>

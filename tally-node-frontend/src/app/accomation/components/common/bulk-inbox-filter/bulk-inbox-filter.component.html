@@ -1,0 +1,191 @@
+<p-dialog
+  class="p-fluid"
+  [positionTop]="50"
+  [position]="'topright'"
+  showEffect="fade"
+  [header]="'Filter'"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '450px', height: 'auto', top: '80px', right: '50px' }"
+  [closable]="true"
+  [(visible)]="filterDialog"
+  (onHide)="closeDialog()"
+>
+  <ng-template pTemplate="content">
+    <hr />
+    <form [formGroup]="filterForm">
+      <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+        <app-input
+          bodyClass="py-2"
+          label="invoice Date "
+          [controlName]="getFormControls('invoiceDate')"
+          (onValueChange)="patchDate()"
+          (onValueClear)="patchDate()"
+          type="range"
+          name="invoice Date"
+        />
+        <app-input bodyClass="py-2" label="Invoice Number" [controlName]="getFormControls('searchInvoiceNumber')" type="text" name="searchInvoiceNumber" />
+        <div class="flex gap-x-1 justify-between">
+          <div class="w-1/2">
+            <app-input bodyClass="py-2" label="Party Name" styleClass="!w-full" [controlName]="getFormControls('searchPartyName')" type="text" name="searchPartyName" />
+          </div>
+          <div class="w-1/2">
+            <app-ledger-select
+              [ledgerNameControl]="getFormControls('searchPartyLedger')"
+              [ledgerGUIDControl]="getFormControls('searchPartyLedgerGUID')"
+              valueKey="guid"
+              key="ledger"
+              styleClass="my-2 !w-full"
+              [options]="partyLedgers"
+              label="Party Ledger"
+              name="partyLedger"
+              [floatLabel]="true"
+            />
+          </div>
+        </div>
+        <app-input bodyClass="py-2" styleClass="w-full" label="Party GSTIN " [controlName]="getFormControls('searchPartyGSTIN')" type="text" name="partyGSTIN" />
+        @if (module === bulkModule.SALES) {
+          <div class="flex gap-x-1 justify-between">
+            <div class="w-1/2">
+              <app-input bodyClass="py-2" label="Sale Name" styleClass="!w-full" [controlName]="getFormControls('searchSaleName')" type="text" name="searchPartyName" />
+            </div>
+            <div class="w-1/2">
+              <app-ledger-select
+                [ledgerNameControl]="getFormControls('searchSaleLedger')"
+                [ledgerGUIDControl]="getFormControls('searchSaleLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                styleClass="my-2 !w-full"
+                [options]="itemLedgers"
+                label="Sales Ledger"
+                name="salesLedger"
+                [floatLabel]="true"
+              />
+            </div>
+          </div>
+        }
+        @if (module === bulkModule.EXPENSE) {
+          <div class="flex gap-x-1 justify-between py-2">
+            <div class="w-1/2">
+              <app-input
+                bodyClass="py-2"
+                label="Expense Name"
+                styleClass="!w-full"
+                [controlName]="getFormControls('searchPurchaseExpenseName')"
+                type="text"
+                name="searchPartyName"
+              />
+            </div>
+            <div class="w-1/2">
+              <app-ledger-select
+                [ledgerNameControl]="getFormControls('searchPurchaseExpenseLedger')"
+                [ledgerGUIDControl]="getFormControls('searchPurchaseExpenseLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                styleClass="my-2 !w-full"
+                [options]="itemLedgers"
+                label="Expense Ledger"
+                name="expenseLedger"
+                [floatLabel]="true"
+              />
+            </div>
+          </div>
+        }
+        @if (isWithItemInvoices) {
+          <div class="flex gap-x-1 justify-between py-2">
+            <div class="w-1/2">
+              <app-ledger-select
+                [ledgerNameControl]="getFormControls('searchStockLedger')"
+                [ledgerGUIDControl]="getFormControls('searchStockLedgerGUID')"
+                valueKey="guid"
+                key="stockItem"
+                [floatLabel]="true"
+                [options]="stockLedgers"
+                label="Stock Ledger"
+                name="ledger"
+                styleClass="!w-full"
+              />
+            </div>
+            <div class="w-1/2">
+              <app-ledger-select
+                [ledgerNameControl]="getFormControls('searchAdditionalLedger')"
+                [ledgerGUIDControl]="getFormControls('searchAdditionalLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                [floatLabel]="true"
+                [options]="additionalItemLedgers"
+                label="Additional Ledger"
+                name="ledger"
+                styleClass="!w-full"
+              />
+            </div>
+          </div>
+        }
+        <div class="flex gap-x-1 justify-between">
+          <div class="!w-1/2">
+            <app-input
+              bodyClass="py-2"
+              styleClass="!w-60"
+              label="Base Amount From"
+              [controlName]="getFormControls('searchBaseAmountFrom')"
+              type="number"
+              name="searchFromBaseAmount"
+            />
+          </div>
+          <div class="!w-1/2">
+            <app-input bodyClass="py-2" styleClass="!w-60" label="Base Amount To" [controlName]="getFormControls('searchBaseAmountTo')" type="number" name="searchToBaseAmount" />
+          </div>
+        </div>
+        <div class="flex gap-x-1 justify-between">
+          <div class="!w-1/2">
+            <app-input
+              bodyClass="py-2"
+              styleClass="!w-60"
+              label="Total Amount From"
+              [controlName]="getFormControls('searchTotalAmountFrom')"
+              type="number"
+              name="searchFromTotalAmount"
+            />
+          </div>
+          <div class="!w-1/2">
+            <app-input
+              bodyClass="py-2"
+              styleClass="!w-60"
+              label="Total Amount To"
+              [controlName]="getFormControls('searchTotalAmountTo')"
+              type="number"
+              name="searchToTotalAmount"
+            />
+          </div>
+        </div>
+        <div class="flex gap-x-1 justify-between">
+          <div class="!w-1/2">
+            <app-input bodyClass="py-2" styleClass="!w-60" label="TDS Rate" [controlName]="getFormControls('searchTDSRate')" type="number" name="searchTDSRate" />
+          </div>
+          <div class="!w-1/2">
+            <app-input bodyClass="py-2" styleClass="!w-60" label="TCS Rate" [controlName]="getFormControls('searchTCSRate')" type="number" name="searchTCSRate" />
+          </div>
+        </div>
+        <div class="flex gap-x-1 justify-between">
+          <div class="!w-1/3">
+            <app-input bodyClass="py-2" styleClass="!w-40" label="CGST Rate" [controlName]="getFormControls('searchCGSTRate')" type="percentage" name="searchCGST" />
+          </div>
+          <div class="!w-1/3">
+            <app-input bodyClass="py-2" styleClass="!w-40" label="SGST Rate" [controlName]="getFormControls('searchSGSTRate')" type="percentage" name="searchSGST" />
+          </div>
+          <div class="!w-1/3">
+            <app-input bodyClass="py-2" styleClass="!w-40" label="IGST Rate" [controlName]="getFormControls('searchIGSTRate')" type="percentage" name="searchIGST" />
+          </div>
+        </div>
+        <app-input bodyClass="py-2" styleClass="w-full" label="Narration " [controlName]="getFormControls('searchNarration')" type="text" name="searchNarration" />
+      </div>
+    </form>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between w-full">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" tooltipText="Clear" (click)="clearForm()" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Apply" tooltipText="Apply" (click)="onFilterFormSubmit()" />
+    </div>
+  </ng-template>
+</p-dialog>

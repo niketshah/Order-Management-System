@@ -1,0 +1,24 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator flex gap-2 items-center">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Quotation - Transaction mode</span>
+        @if (isInvoiceEditable() && permissions.canEdit) {
+          <app-button [buttonType]="buttonType.SAVE" label="Save Changes" (click)="onSaveClick()" />
+        }
+      </div>
+    </ng-template>
+    <ng-template pTemplate="right">
+      @if (!_formService.isReadonly) {
+        <app-button [buttonType]="buttonType.CHAT" (onClick)="chat()" />
+      }
+    </ng-template>
+  </p-toolbar>
+  <div>
+    <app-quotation-header />
+    <app-quotation-form-wrapper />
+  </div>
+</section>
+@if (chatConfig.display) {
+  <app-chat-dialog (dialogClosed)="onDialogClosed($event)" [chatConfig]="chatConfig" />
+}

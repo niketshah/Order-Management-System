@@ -1,0 +1,146 @@
+<section>
+  <div class="text-center mb-4">
+    <img src="assets/accomation/images/next-step.svg" alt="Product Image" style="width: -webkit-fill-available !important" />
+  </div>
+  <hr class="mx-5" />
+  <div class="md:pt-3 sm:pt-1 md:px-5 sm:px-1">
+    <form [formGroup]="addCompanyForm">
+      <div class="mb-2">
+        <span class="text-sm cursor-pointer font-normal ml-50 text-primary" (click)="getGSTDetails()">Fetch GST data</span>
+      </div>
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <p-floatlabel variant="on">
+            <input
+              pInputText
+              id="gstNumber"
+              formControlName="gstNumber"
+              autocomplete="off"
+              maxlength="15"
+              class="w-full field p-2"
+              (blur)="onChangeGst($event)"
+              (keyup)="capitalizeGst()"
+            />
+            <label for="gstNumber">GST No</label>
+          </p-floatlabel>
+          @if (addCompanyForm.get('gstNumber')?.hasError('required') && addCompanyForm.get('gstNumber')?.touched) {
+            <span class="error"> GST No. is required. </span>
+          }
+          @if (addCompanyForm.get('gstNumber')?.hasError('pattern') && addCompanyForm.get('gstNumber')?.touched) {
+            <span class="error"> Enter Valid GST No. </span>
+          }
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <input pInputText id="panNumber" formControlName="panNumber" autocomplete="off" maxlength="10" class="w-full field p-2" />
+            <label for="panNumber">PAN No.</label>
+          </p-floatlabel>
+          @if (addCompanyForm.get('panNumber')?.hasError('required') && addCompanyForm.get('panNumber')?.touched) {
+            <span class="error"> PAN No. is required. </span>
+          }
+          @if (addCompanyForm.get('panNumber')?.hasError('pattern') && addCompanyForm.get('panNumber')?.touched) {
+            <span class="error">Enter Valid PAN No.</span>
+          }
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <input pInputText id="businessName" formControlName="businessName" autocomplete="off" class="w-full field p-2" />
+            <label for="businessName">Business Name</label>
+          </p-floatlabel>
+          @if (addCompanyForm.get('businessName')?.hasError('required') && addCompanyForm.get('businessName')?.touched) {
+            <span class="error"> Business Name is required. </span>
+          }
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <input pInputText id="address" formControlName="address" autocomplete="off" class="w-full field p-2" />
+            <label for="address">Address</label>
+          </p-floatlabel>
+          @if (addCompanyForm.get('address')?.hasError('required') && addCompanyForm.get('address')?.touched) {
+            <span class="error"> Address is required. </span>
+          }
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <input pInputText id="locality" formControlName="locality" autocomplete="off" class="w-full field p-2" />
+            <label for="locality">Locality</label>
+          </p-floatlabel>
+          @if (addCompanyForm.get('locality')?.hasError('required') && addCompanyForm.get('locality')?.touched) {
+            <span class="error"> Locality is required. </span>
+          }
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <p-select
+              formControlName="state"
+              [options]="stateData"
+              [appendTo]="'body'"
+              optionLabel="name"
+              class="w-full"
+              placeholder="Select a State"
+              [virtualScroll]="virtualScroll"
+              [virtualScrollItemSize]="virtualScrollItemSize"
+              (onChange)="onStateChange($event.value.id)"
+            />
+
+            <label for="state">State</label>
+          </p-floatlabel>
+          @if (addCompanyForm.get('state')?.hasError('required') && addCompanyForm.get('state')?.touched) {
+            <span class="error"> State is required. </span>
+          }
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <p-select formControlName="city" [options]="cityData" [appendTo]="'body'" optionLabel="name" class="w-full" placeholder="Select a City" />
+
+            <label for="city">City</label>
+          </p-floatlabel>
+          @if (addCompanyForm.get('city')?.hasError('required') && addCompanyForm.get('city')?.touched) {
+            <span class="error"> City is required. </span>
+          }
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <p-select formControlName="country" [options]="countryData" [appendTo]="'body'" optionLabel="name" class="w-full" placeholder="Select a Country" />
+
+            <label for="country">Country</label>
+          </p-floatlabel>
+          @if (addCompanyForm.get('country')?.hasError('required') && addCompanyForm.get('country')?.touched) {
+            <span class="error"> Country is required. </span>
+          }
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <p-select
+              formControlName="industry"
+              [options]="industryData"
+              appendTo="body"
+              optionLabel="name"
+              class="w-full"
+              placeholder="Select a Industry"
+              [virtualScroll]="virtualScroll"
+              [virtualScrollItemSize]="virtualScrollItemSize"
+            />
+
+            <label for="industry">Industry</label>
+          </p-floatlabel>
+          @if (addCompanyForm.get('industry')?.hasError('required') && addCompanyForm.get('industry')?.touched) {
+            <span class="error"> Industry is required. </span>
+          }
+        </div>
+      </div>
+
+      <div class="flex justify-center mt-4">
+        <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" label="Save" />
+      </div>
+    </form>
+  </div>
+</section>

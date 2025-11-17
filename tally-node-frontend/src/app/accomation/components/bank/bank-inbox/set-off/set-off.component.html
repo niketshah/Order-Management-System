@@ -1,0 +1,148 @@
+<p-dialog
+  class="p-fluid"
+  [header]="setOffHeader"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{
+    minWidth: '30%',
+    maxWidth: '90%',
+    width: 'auto',
+    minHeight: '240px',
+    maxHeight: 'auto',
+    height: 'auto'
+  }"
+  [closable]="true"
+  [(visible)]="setOffDialog"
+  (onHide)="onCloseDialog()"
+>
+  <ng-template pTemplate="header">
+    <div class="flex justify-content-between align-items-start">
+      <p class="font-bold text-sm">{{ setOffHeader }}</p>
+    </div>
+
+    @if (!isReviewAchieve) {
+      <div class="flex justify-content-between align-items-end">
+        <app-button [buttonType]="buttonType.ADD" label="OA" [rounded]="true" tooltipText="On Account" (click)="onButtonClick(onAccount)" class="mx-2" />
+        <app-button [buttonType]="buttonType.ADD" label="NR" [rounded]="true" severity="help" tooltipText="New Reference" (click)="onButtonClick(newReference)" class="mx-2" />
+        <app-button [buttonType]="buttonType.ADD" label="AD" [rounded]="true" severity="primary" tooltipText="Advance" (click)="onButtonClick(advance)" class="mx-2" />
+      </div>
+    }
+  </ng-template>
+  <ng-template pTemplate="content">
+    <p-table
+      #dt
+      [value]="masterData.controls"
+      responsiveLayout="scroll"
+      [rowHover]="true"
+      [showFirstLastIcon]="false"
+      [totalRecords]="masterData.length"
+      [paginatorDropdownAppendTo]="'body'"
+      scrollable="true"
+      scrollHeight="500px"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <!-- <th style="width: 3rem">
+          </th> -->
+          <th>Sr No.</th>
+          <th>Type</th>
+          <th>Ref No.</th>
+          <th>Date</th>
+          @if (!isReviewAchieve) {
+            <th>Reference Amt</th>
+          }
+          <th>Adj.Amount</th>
+          @if (!isReviewAchieve) {
+            <th>Action</th>
+          }
+        </tr>
+      </ng-template>
+
+      <!-- Table body -->
+      <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
+        <tr [formGroup]="row">
+          <td>{{ rowIndex + 1 }}</td>
+          <td>
+            {{
+              row.get('type')?.value === onAccount
+                ? 'On Account'
+                : row.get('type')?.value === newReference
+                  ? 'New Ref'
+                  : row.get('type')?.value === advance
+                    ? 'Advance'
+                    : 'Agst Ref'
+            }}
+          </td>
+
+          @if (row.get('type')?.value === againstReference || row.get('type')?.value === onAccount) {
+            <td>{{ row.get('refNo')?.value ?? '' }}</td>
+          }
+
+          @if (row.get('type')?.value !== againstReference && row.get('type')?.value !== onAccount) {
+            <td>
+              <app-input type="text" [controlName]="row.get('refNo')" label="" name="refNo" />
+            </td>
+          }
+          <td>{{ row.get('date')?.value | date: 'dd-MM-yyyy' }}</td>
+          @if (!isReviewAchieve) {
+            <td>
+              <span class="float-right">{{ row.get('tallyAmt')?.value | formatDecimal }}</span>
+            </td>
+          }
+          <td>
+            <app-table-input type="currencywithminus" [controlName]="row.get('adjustedAmt')" label="" name="" (onValueChange)="onAmountChange(row)"></app-table-input>
+          </td>
+          @if (!isReviewAchieve) {
+            <td>
+              <app-button [buttonType]="buttonType.REMOVE" (click)="removeMasterData(rowIndex)" />
+            </td>
+          }
+        </tr>
+      </ng-template>
+      <!-- Fixed footer to show sums -->
+      <ng-template pTemplate="footer">
+        <tr>
+          <td colspan="2">Remaining Settle Amt: {{ totalAmountToBeSettle - totalAdjustAmount | formatDecimal }}</td>
+          <td colspan="2" style="text-align: right; font-weight: bold">Total:</td>
+          @if (!isReviewAchieve) {
+            <td>
+              <span class="float-right font-bold">{{ totalTallyAmount | formatDecimal }}</span>
+            </td>
+          }
+          <td>
+            <span class="float-right font-bold">{{ totalAdjustAmount | formatDecimal }}</span>
+          </td>
+          <td></td>
+        </tr>
+
+        @if (validatorAmount) {
+          <tr>
+            <td colspan="8">
+              <p class="text-center text-red-600">Adjust Amount can not greater than Total Amount</p>
+            </td>
+          </tr>
+        }
+
+        @if (!validatorBothAmount && isSubmitted) {
+          <tr>
+            <td colspan="8">
+              <p class="text-center text-red-600">Adjust all Set Off Amount</p>
+            </td>
+          </tr>
+        }
+      </ng-template>
+      <!-- Empty message -->
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="8">No Data found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+    @if (!isReviewAchieve) {
+      <div class="flex justify-center mt-4">
+        <app-button [buttonType]="buttonType.SUBMIT" label="Save" (click)="onSubmit()" />
+      </div>
+    }
+  </ng-template>
+</p-dialog>

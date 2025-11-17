@@ -1,0 +1,187 @@
+// /* You can add global styles to this file, and also import other style files */
+@use './assets/layout/layout.scss';
+@use 'primeicons/primeicons.css';
+@use './assets/accomation/demo.scss';
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-family: 'Poppins', sans-serif;
+}
+.p-datatable-striped.p-datatable-hoverable .p-datatable-tbody > tr:not(.p-datatable-row-selected):hover {
+  background-color: var(--p-primary-100) !important;
+}
+
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr:nth-child(odd) {
+  background: var(--p-primary-50) !important;
+}
+
+.p-custom-striped-even {
+  background-color: var(--p-primary-50) !important;
+}
+
+.p-inputtext:enabled:focus {
+  box-shadow: 0 0 0 0.2rem #c7d2fe !important;
+  border-color: var(--primary-color) !important;
+}
+
+.p-floatlabel-on:has(input:focus) label,
+.p-floatlabel-on:has(input.p-filled) label,
+.p-floatlabel-on:has(input:-webkit-autofill) label,
+.p-floatlabel-on:has(textarea:focus) label,
+.p-floatlabel-on:has(textarea.p-filled) label,
+.p-floatlabel-on:has(.p-inputwrapper-focus) label,
+.p-floatlabel-on:has(.p-inputwrapper-filled) label {
+  font-size: 12px !important;
+}
+
+body {
+  font-family: var(--font-family) !important;
+}
+
+.error {
+  text-align: left;
+  padding-left: 5px;
+  font-family: 'Poppins';
+  font-weight: 500 !important;
+  letter-spacing: 1.1px;
+  color: red;
+  font-size: 12px;
+}
+
+.common-toolbar-searchbox-size {
+  height: 30px;
+}
+
+.p-paginator .p-paginator-current {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end !important;
+  flex-wrap: wrap;
+}
+
+//  set table header and body font size
+
+.p-datatable .p-datatable-tbody > tr > td {
+  color: var(--p3);
+  font-weight: 300;
+  letter-spacing: 1px;
+  font-size: 12px;
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  color: var(--p3);
+  font-weight: 600;
+  letter-spacing: 1px;
+  font-size: 12px !important;
+}
+
+.p-inputnumber-input {
+  max-width: 100% !important;
+}
+
+.collapsed-logo {
+  transition: ease-in-out;
+  transition-delay: 2s;
+  display: none;
+}
+
+.p-fileupload-content {
+  border: 2px dashed rgb(14 165 233 / var(--tw-border-opacity, 1)) !important;
+  background-color: rgb(240 249 255 / var(--tw-bg-opacity, 1)) !important;
+  margin: 2rem !important;
+}
+
+.p-button.p-button-header,
+.p-buttonset.p-button-header > .p-button,
+.p-splitbutton.p-button-header > .p-button {
+  color: var(--p3);
+  background: inherit !important;
+  border: none;
+  padding: 5px 10px 5px 10px;
+  font-size: 12px;
+}
+
+.p-tabpanels {
+  padding: 0 !important;
+  padding-top: 1rem !important;
+}
+
+.p-tablist-tab-list {
+  justify-content: space-evenly;
+}
+
+p-panel {
+  padding: 0 !important;
+
+  .p-panel-header {
+    height: 3rem;
+  }
+}
+
+.ng-invalid.ng-touched {
+  border-color: var(--p-inputtext-invalid-border-color);
+}
+
+.p-floatlabel:has(.ng-invalid.ng-touched) label {
+  color: var(--p-floatlabel-invalid-color);
+}
+
+.ng-invalid.ng-touched > span > input {
+  border-color: var(--p-inputtext-invalid-border-color);
+}
+
+::ng-deep .p-fileupload-choose-button {
+  width: 100% !important;
+}
+
+.ngxImageZoomContainer {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.ngxImageZoomThumbnail {
+  width: 100% !important;
+  height: auto;
+}
+
+.ngxImageZoomFullContainer {
+  display: none;
+}
+
+.p-panel .p-panel-content {
+  padding: 0.5rem !important;
+}
+
+.toolbar-header {
+  color: var(--primary-color);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.p-dialog .p-dialog-header {
+  width: -webkit-fill-available;
+  border-bottom: 0 none;
+  background: white;
+  color: var(--primary-color);
+  padding: 1rem 2rem 0.7rem 2.5rem;
+  border-top-right-radius: 6px;
+  border-top-left-radius: 6px;
+}
+
+.total-column {
+  border-right: 1px solid #818080 !important;
+}
+
+.p-virtualscroller {
+  min-height: 60px !important;
+}
+
+.p-select-label {
+  font-size: 14px !important;
+}

@@ -1,0 +1,40 @@
+<div class="w-full">
+  <form [formGroup]="_formService.salesForm">
+    <app-button-tabs [options]="options" [control]="_formService.getControls('saleType')" class="sticky top-0 z-10 bg-white" />
+    <div class="my-2">
+      <app-sales-basic-details [isFullScreen]="isFullScreen" />
+    </div>
+    <div class="my-2">
+      <app-sales-item-details />
+    </div>
+
+    <div class="my-2">
+      <app-sales-additional-details />
+    </div>
+
+    <div class="my-2">
+      <app-sales-gst-details />
+    </div>
+    @if (isFullScreen) {
+      <div class="flex my-2 gap-2">
+        <div class="w-1/2">
+          <app-sales-tcs-tds-details formLabel="tds" header="TDS Details" />
+        </div>
+        <div class="w-1/2">
+          <app-sales-tcs-tds-details formLabel="tcs" header="TCS Details" />
+        </div>
+      </div>
+    } @else {
+      <div class="my-2">
+        <app-sales-tcs-tds-details formLabel="tds" header="TDS Details" />
+      </div>
+      <div class="my-2">
+        <app-sales-tcs-tds-details formLabel="tcs" header="TCS Details" />
+      </div>
+    }
+
+    <div class="my-2">
+      <app-sales-narration />
+    </div>
+  </form>
+</div>

@@ -1,0 +1,57 @@
+@if (floatLabel) {
+  <p-floatlabel class="w-full" variant="on">
+    <div class="flex items-center gap-2">
+      <p-select
+        [inputId]="name"
+        [showClear]="true"
+        [options]="options"
+        [formControl]="ledgerGUIDControl"
+        appendTo="body"
+        [optionValue]="valueKey"
+        [optionLabel]="key"
+        [dataKey]="valueKey"
+        [virtualScroll]="virtualScroll"
+        [virtualScrollItemSize]="virtualScrollItemSize"
+        [filter]="showFilter"
+        [filterBy]="key"
+        [class]="'w-full  ' + styleClass"
+        (onChange)="onDropDownChange($event)"
+      />
+      <label [for]="name">{{ label }}</label>
+
+      <app-button type="button" [buttonType]="buttonType.ADD" tooltipText="Add Stock Ledger" class="search-icon" (onClick)="onClickAddLedger()"> </app-button>
+    </div>
+  </p-floatlabel>
+} @else {
+  <div class="flex items-center gap-2">
+    <p-select
+      [inputId]="name"
+      [options]="options"
+      appendTo="body"
+      [showClear]="true"
+      [formControl]="ledgerGUIDControl"
+      [optionValue]="valueKey"
+      [optionLabel]="key"
+      [dataKey]="valueKey"
+      [virtualScroll]="virtualScroll"
+      [virtualScrollItemSize]="virtualScrollItemSize"
+      [filter]="showFilter"
+      [filterBy]="key"
+      [class]="'w-full  ' + styleClass"
+      (onChange)="onDropDownChange($event)"
+    />
+    <app-button type="button" [buttonType]="buttonType.ADD" tooltipText="Add Stock Ledger" class="search-icon" (onClick)="onClickAddLedger()"> </app-button>
+  </div>
+}
+
+@if ((ledgerGUIDControl.invalid && ledgerGUIDControl.dirty) || ledgerGUIDControl.touched) {
+  <div class="error">
+    @if (ledgerGUIDControl.errors?.['required']) {
+      <span>{{ label }} is required.</span>
+    }
+  </div>
+}
+
+@if (showStockLedger) {
+  <app-add-stock-ledger [header]="'Add Stock Ledger'" [itemData]="itemData" [displayLedgerDialog]="true" (submit)="onCloseStockLedgerDialog()"></app-add-stock-ledger>
+}

@@ -1,0 +1,71 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Modules</span>
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.ADD" (click)="onAdd()" tooltipText="Add Module" />
+          }
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <app-search (onSearch)="filterGlobal($event)" />
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="right"> </ng-template>
+    </p-toolbar>
+
+    <app-table
+      [value]="filteredData"
+      [totalRecords]="totalRecords"
+      [columns]="columns"
+      [rows]="rows"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [lazy]="lazy"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+    ></app-table>
+  </section>
+}
+
+<p-dialog class="p-fluid" [(visible)]="modalData.showModal" [header]="modalData.modalHeader" [modal]="true" [draggable]="false" [style]="{ width: '75rem' }">
+  @if (modalData.showModal) {
+    <app-add-edit-modules [modalData]="modalData" (onClose)="onclose()" />
+  }
+</p-dialog>
+
+@if (deleteDialog) {
+  <p-dialog
+    [(visible)]="deleteDialog"
+    header="Confirm"
+    [draggable]="false"
+    [modal]="true"
+    [style]="{ width: '450px' }"
+    [style]="{
+      minWidth: '300px',
+      maxWidth: '450px',
+      width: 'auto',
+      minHeight: 'auto',
+      maxHeight: 'auto',
+      height: 'auto'
+    }"
+  >
+    <div class="flex align-items-center pt-4">
+      <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+      @if (recordToDelete?.id) {
+        <span
+          >Are you sure you want to delete <b>{{ recordToDelete?.name }}</b
+          >?</span
+        >
+      }
+    </div>
+    <ng-template pTemplate="footer">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="deleteDialog = false" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="onConfirmDelete()" />
+    </ng-template>
+  </p-dialog>
+}

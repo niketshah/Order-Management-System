@@ -1,0 +1,37 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Roles</span>
+          <!-- <app-button [buttonType]="buttonType.ADD" tooltipText="Add Role" /> -->
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <app-search (onSearch)="filterGlobal($event)" />
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="right"> </ng-template>
+    </p-toolbar>
+
+    <app-table
+      [value]="filteredData"
+      [totalRecords]="totalRecords"
+      [columns]="columns"
+      [rows]="rows"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [lazy]="lazy"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+    ></app-table>
+  </section>
+}
+
+<p-dialog class="p-fluid" [(visible)]="modalData.showModal" [header]="modalData.modalHeader" [modal]="true" [draggable]="false">
+  @if (modalData.showModal) {
+    <app-add-edit-role [modalData]="modalData" (onClose)="onclose()" />
+  }
+</p-dialog>

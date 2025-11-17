@@ -1,0 +1,148 @@
+<p-dialog
+  class="p-fluid"
+  header="Quotation Setup"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{
+    minWidth: '30%',
+    maxWidth: '90%',
+    width: 'auto',
+    minHeight: '240px',
+    maxHeight: 'auto',
+    height: 'auto'
+  }"
+  [closable]="true"
+  [(visible)]="isDialogVisible"
+  (onHide)="onCloseDialog()"
+>
+  <ng-template pTemplate="content">
+    <section class="px-4 py-2">
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 lg:grid-cols-4 grid-flow-row">
+        <div>
+          <app-input-select [controlName]="getControlName('template')" valueKey="actualValue" key="displayName" [options]="templateData" label="Template" name="template" />
+        </div>
+      </div>
+    </section>
+    <section class="px-4 py-1">
+      <p-panel header="Series" class="px-1">
+        <ng-template pTemplate="header">
+          <div class="mb-2 text-sm text-gray-700">
+            <strong>Note:</strong> You can use <code>{{ '${MM}, ' }}</code
+            ><code>{{ '${YY}, ' }}</code
+            ><code>{{ '${NY} ' }}</code
+            ><code>{{ '${YYYY} ' }}</code
+            >and <code>{{ '${NYYY}' }}</code> as placeholders in the <strong>Prefix</strong> and <strong>Suffix</strong> fields if you have selected <strong>Reset Series</strong>.
+            These will be replaced with the current month and year.
+          </div>
+        </ng-template>
+        <ng-template #icons>
+          @if (!_formService.isReadonly) {
+            <th id="action" class="!w-14">
+              <app-button [buttonType]="buttonType.ADD" (click)="addNewItem()" tooltipText="Add New Item" />
+            </th>
+          }
+        </ng-template>
+        <p-table [value]="quotationSetupSeries.controls" dataKey="value.id" rowExpandMode="single" [scrollable]="true" scrollHeight="350px">
+          <ng-template pTemplate="header">
+            <tr>
+              <th id="seriesName" class="!w-32">Series</th>
+              <th id="gstRegistration" class="!w-48">Gst Registration</th>
+              <th id="prefix" class="!w-20">Prefix</th>
+              <th id="srNo" class="!w-20">SrNo</th>
+              <th id="suffix" class="!w-20">Suffix</th>
+              <th id="companyGSTIN" class="!w-36">Company GSTIN</th>
+              <th id="address" class="!w-42">Address 1</th>
+              <th id="address" class="!w-42">Address 2</th>
+              <th id="address" class="!w-42">Address 3</th>
+              <th id="address" class="!w-42">Address 4</th>
+              <th id="pinCode" class="!w-42">Pin Code</th>
+              <th id="phoneNo" class="!w-36">Phone No</th>
+              <th id="email" class="!w-28">Email Id</th>
+              <th id="resetSeries" class="!w-60">Reset Series</th>
+              <th id="termsAndCondition" class="!w-28">General Terms and Conditions</th>
+              @if (!_formService.isReadonly) {
+                <th id="action" class="!w-14"></th>
+              }
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item let-i="rowIndex" let-expanded="expanded">
+            <tr [formGroup]="item" class="align-top">
+              <td>
+                <app-table-input type="text" label="Series" [controlName]="item.get('seriesName')" styleClass="!w-32" />
+              </td>
+              <td>
+                <app-ledger-select
+                  [ledgerNameControl]="item.get('gstRegistration')"
+                  [ledgerGUIDControl]="item.get('gstRegistrationGUID')"
+                  valueKey="guid"
+                  key="name"
+                  [options]="gstRegistrationData"
+                  label="Gst Registration"
+                  name="gstRegistration"
+                  styleClass="!w-48"
+                  (onValueChange)="onGstRegistrationChange($event, i)"
+                />
+              </td>
+              <td>
+                <app-table-input type="text" label="Prefix" [controlName]="item.get('prefix')" styleClass="!w-20" />
+              </td>
+              <td>
+                <app-table-input type="number" label="SrNo" [controlName]="item.get('srNo')" styleClass="!w-20" />
+              </td>
+              <td>
+                <app-table-input type="text" label="Suffix" [controlName]="item.get('suffix')" styleClass="!w-20" />
+              </td>
+              <td>
+                <app-table-input label="Company GSTIN" [controlName]="item.get('companyGSTIN')" styleClass="!w-36" type="text_with_length" [maxLength]="15" [minLength]="15" />
+              </td>
+              <td>
+                <app-table-input type="text" label="Address 1" [controlName]="item.get('address1')" styleClass="!w-42" />
+              </td>
+              <td>
+                <app-table-input type="text" label="Address 2" [controlName]="item.get('address2')" styleClass="!w-42" />
+              </td>
+              <td>
+                <app-table-input type="text" label="Address 3" [controlName]="item.get('address3')" styleClass="!w-42" />
+              </td>
+              <td>
+                <app-table-input type="text" label="Address 4" [controlName]="item.get('address4')" styleClass="!w-42" />
+              </td>
+              <td>
+                <app-table-input type="number" label="Pin Code" [controlName]="item.get('pinCode')" styleClass="!w-28" [maxLength]="6" />
+              </td>
+              <td>
+                <app-table-input type="tel" label="Phone No" [minLength]="10" [maxLength]="10" [controlName]="item.get('phoneNo')" styleClass="!w-36" />
+              </td>
+              <td>
+                <app-table-input type="text" label="Email" [controlName]="item.get('email')" styleClass="!w-32" />
+              </td>
+              <td>
+                <app-table-input
+                  type="select"
+                  [options]="quotationSeriesResetData"
+                  valueKey="actualValue"
+                  key="displayName"
+                  label="resetSeries"
+                  [controlName]="item.get('resetSeries')"
+                  styleClass="!w-60"
+                />
+              </td>
+              <td>
+                <app-table-input type="textarea" label="General Terms and Conditions" [controlName]="item.get('termsAndCondition')" [autoResize]="false" styleClass="!w-58" />
+              </td>
+              @if (!_formService.isReadonly) {
+                <td class="!w-14">
+                  <app-button [buttonType]="buttonType.REMOVE" (click)="removeItem(i)" tooltipText="Remove Item" />
+                </td>
+              }
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-panel>
+    </section>
+    <div class="flex justify-center mt-4">
+      <app-button [buttonType]="buttonType.SUBMIT" label="Save" (click)="onSubmit()" />
+    </div>
+  </ng-template>
+</p-dialog>

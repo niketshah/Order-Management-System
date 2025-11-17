@@ -1,0 +1,167 @@
+<!-- @for (item of items; track $index) {} -->
+
+<p-toolbar>
+  <ng-template pTemplate="left">
+    <div class="p-toolbar-separator">
+      <span class="toolbar-header">Audit Log Screen</span>
+    </div>
+  </ng-template>
+  <ng-template pTemplate="center">
+    <div class="w-60">
+      <p-floatlabel variant="on">
+        <p-select [options]="companyData" id="company" formControlName="company" [appendTo]="'body'" optionLabel="name" class="w-full h-10" />
+
+        <label for="company">Company</label>
+      </p-floatlabel>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="right"> </ng-template>
+</p-toolbar>
+
+<!-- --------------------------  -->
+<section class="py-6">
+  <p-panel header="Audit Log" [toggleable]="true" [collapsed]="isCollapse">
+    <ng-template pTemplate="header">
+      <div class="flex gap-4 w-full mr-2" style="margin-left: 350px">
+        <div class="w-1/2">
+          <!-- Progress Bar -->
+          <p-progressbar [value]="value" styleClass="w-full" />
+        </div>
+        <div class="w-1/2">
+          <!-- Toggle Switch -->
+          <p-toggleswitch formControlName="checked" class="w-full" (onChange)="onChangeChecked($event)" />
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="body">
+      <div class="overflow-x-auto">
+        <p-table [value]="userForm.controls" responsiveLayout="scroll" class="w-full">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>#</th>
+              <th>Question</th>
+              <th>User Comment</th>
+              <th>File Upload</th>
+              <th>Option Selection</th>
+              <th>Action</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-question let-i="rowIndex">
+            <tr>
+              <td>{{ i + 1 }}</td>
+              <td>
+                <b class="">{{ question.get('question').value }}</b>
+              </td>
+              <td>
+                <input type="text" pInputText [formControlName]="question.get('userComment')" (blur)="onUserCommentChange(i, question)" class="w-full" />
+              </td>
+              <td>
+                <p-fileupload
+                  mode="basic"
+                  name="demo[]"
+                  chooseIcon="pi pi-upload"
+                  url="https://www.primefaces.org/cdn/api/upload.php"
+                  accept=".jpg,.jpeg,.png,.pdf"
+                  maxFileSize="1000000"
+                  (onUpload)="onBasicUploadAuto($event)"
+                  [auto]="true"
+                  chooseLabel="Browse"
+                />
+              </td>
+              <td>
+                <p-select
+                  [options]="optionData"
+                  [appendTo]="'body'"
+                  optionLabel="name"
+                  [formControlName]="question.get('userOption')"
+                  placeholder="Select a Option"
+                  class="w-full md:w-56"
+                />
+              </td>
+              <td>
+                <app-button [buttonType]="buttonType.EDIT" (click)="editInfo(i, question)" />
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </ng-template>
+  </p-panel>
+</section>
+
+<!-- Edit Info Dialog -->
+<p-dialog
+  class="p-fluid"
+  [header]="'Edit Info'"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{
+    minWidth: '300px',
+    maxWidth: '780px',
+    width: '25rem',
+    minHeight: '240px',
+    maxHeight: 'auto',
+    height: '25rem'
+  }"
+  [closable]="true"
+  [(visible)]="openEditInfoDialog"
+>
+  <div class="mt-4 px-4 py-3">
+    <form [formGroup]="editInfoForm">
+      <!-- Comment Input -->
+      <div class="mb-4">
+        <p-floatlabel variant="on">
+          <input
+            pInputText
+            id="comment"
+            formControlName="comment"
+            autocomplete="off"
+            class="p-inputtext p-component w-full border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 px-3 py-2"
+          />
+          <label for="comment">Comment</label>
+        </p-floatlabel>
+      </div>
+
+      <!-- File Upload -->
+      <div class="mb-4 w-full">
+        <p-fileupload
+          mode="basic"
+          name="demo[]"
+          chooseIcon="pi pi-upload"
+          url="https://www.primefaces.org/cdn/api/upload.php"
+          accept="image/*"
+          maxFileSize="1000000"
+          (onUpload)="onBasicUploadAuto($event)"
+          [auto]="true"
+          chooseLabel="Browse"
+          styleClass="w-full"
+          class="w-full"
+        />
+      </div>
+
+      <!-- Assign To Select -->
+      <div class="mb-4 w-full">
+        <p-floatlabel variant="on">
+          <p-select
+            [options]="assignToList"
+            id="assignTo"
+            [appendTo]="'body'"
+            optionLabel="name"
+            formControlName="assignTo"
+            class="w-full border-gray-300 rounded-md"
+            styleClass="w-full"
+          />
+          <label for="assignTo">Assign To</label>
+        </p-floatlabel>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="flex justify-center">
+        <app-button [buttonType]="buttonType.SUBMIT" label="Submit" (onClick)="onSubmit()" />
+      </div>
+    </form>
+  </div>
+</p-dialog>

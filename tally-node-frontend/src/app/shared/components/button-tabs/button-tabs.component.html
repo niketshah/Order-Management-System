@@ -1,0 +1,14 @@
+<div class="relative flex border-b border-gray-300 bg-inherit">
+  <div [class]="
+      'absolute bottom-0 h-1 bg-primary transition-transform duration-200 ease-in-out' + styleClass"
+    [style.width.%]="100 / options.length" [style.transform]="'translateX(' + getActiveIndex() * 100 + '%)'"></div>
+  @for (option of options; track $index) {
+  <button type="button" [class.text-primary.border-primary]="control.value === option.value"
+    [class.border-primary]="control.value === option.value" [class.text-gray-500]="control.value !== option.value"
+    [class.hover-class]="control.value !== option.value" [disabled]="isDisabled"
+    class="flex-1 py-4 text-center font-medium text-lg border-b-2 transition duration-200"
+    (click)="selectOption(option.value)">
+    {{ option.label }}
+  </button>
+  }
+</div>

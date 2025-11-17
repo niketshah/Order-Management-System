@@ -1,0 +1,26 @@
+.gradient {
+  background: #4125c2;
+}
+
+.linear-bg {
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.linear-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(-10deg, rgba(190, 200, 240, 0.2) 0px, rgba(190, 200, 240, 0.2) 1px, transparent 3px, transparent 12px);
+  opacity: 0.6;
+  z-index: 0;
+  transform: scale(1.2);
+}
+.linear-bg * {
+  position: relative;
+  z-index: 1;
+}

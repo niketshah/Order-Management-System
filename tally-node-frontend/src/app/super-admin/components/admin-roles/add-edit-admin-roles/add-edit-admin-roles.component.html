@@ -1,0 +1,35 @@
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="permissionForm" (ngSubmit)="onSubmit()">
+      <app-input label="Role Name" [controlName]="roleNameControl" name="roleName" type="text" />
+      <div formArrayName="modules" class="mt-4">
+        @for (moduleGroup of modules.controls; let i = $index; track i) {
+          <div class="mb-4">
+            <div class="field">
+              @if (i != 0) {
+                <div class="col-12">
+                  <hr class="p-3" />
+                </div>
+              }
+              <div [formGroupName]="i">
+                <label for="parent{{ i }}" class="ml-4">{{ permissionsMaster[i].module | titlecase }}</label>
+                <div formArrayName="operations">
+                  <div class="field-checkbox" class="flex items-center mt-5">
+                    @for (perm of permissionsMaster[i].operations; let j = $index; track j) {
+                      <div class="operations" class="flex flex-wrap gap-4 ml-8 mb-4">
+                        <app-input label="{{ perm | titlecase }}" [controlName]="getPermissions(i, j)" name="roleName_{{ i }}_{{ j }}" type="checkbox" />
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+      <div class="flex justify-start">
+        <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" label="Save" />
+      </div>
+    </form>
+  </div>
+</div>

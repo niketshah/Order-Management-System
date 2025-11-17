@@ -1,0 +1,115 @@
+@if (setUpGuide) {
+  <app-set-up-guide></app-set-up-guide>
+}
+
+<section>
+  <p-table
+    [rows]="appConfig.filterPage.limit"
+    [paginator]="companyTransactionData.length > 0"
+    [rowsPerPageOptions]="[10, 50, 100, 200]"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="{first} - {last} of {totalRecords}"
+    [rowHover]="true"
+    [showPageLinks]="false"
+    [showFirstLastIcon]="false"
+    [totalRecords]="appConfig.filterPage.totalRecords"
+    [value]="companyTransactionData"
+    scrollable="true"
+    class=""
+    [lazy]="true"
+    [style]="{ width: '100%' }"
+    (onPage)="onPageChange($event)"
+    [scrollable]="true"
+    scrollHeight="calc(100vh - 16rem)"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th pFrozenColumn></th>
+        <th pFrozenColumn></th>
+        <th pFrozenColumn></th>
+        <th pFrozenColumn></th>
+        @if (showSales) {
+          <th class="!text-center" colspan="5">Sale</th>
+        }
+        @if (showExpense) {
+          <th class="!text-center" colspan="5">Purchase/Expense</th>
+        }
+        @if (showBank) {
+          <th class="!text-center" colspan="5">Bank</th>
+        }
+      </tr>
+      <tr>
+        <th class="text-left" pFrozenColumn>Organization</th>
+        <th class="text-left" pFrozenColumn>Companies</th>
+        <th class="text-left" pFrozenColumn>
+          CreatedAt
+          <!-- <p-columnFilter type="date" field="createdAt" display="menu"></p-columnFilter> -->
+        </th>
+
+        <th class="text-left total-column" pFrozenColumn>Total Transaction</th>
+        @if (showSales) {
+          <th class="text-center">Inbox</th>
+          <th class="text-center">Review</th>
+          <th class="text-center">Archive</th>
+          <th class="text-center">Delete</th>
+          <th class="text-center total-column">Total</th>
+        }
+        @if (showExpense) {
+          <th class="text-center">Inbox</th>
+          <th class="text-center">Review</th>
+          <th class="text-center">Archive</th>
+          <th class="text-center">Delete</th>
+          <th class="text-center total-column">Total</th>
+        }
+        @if (showBank) {
+          <th class="text-center">Inbox</th>
+          <th class="text-center">Review</th>
+          <th class="text-center">Archive</th>
+          <th class="text-center">Delete</th>
+          <th class="text-center">Total</th>
+        }
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-companyStatus>
+      <tr>
+        <td class="text-left" pFrozenColumn>{{ companyStatus.organization?.name }}</td>
+        <td class="text-left" pFrozenColumn>{{ companyStatus.businessName }}</td>
+        <td class="text-left" pFrozenColumn>{{ companyStatus.createdAt }}</td>
+        <td class="text-left total-column" pFrozenColumn>
+          {{ companyStatus.expense.total + companyStatus.bank.total + companyStatus.sale.total }}
+        </td>
+        @if (showSales) {
+          <td class="text-center">{{ companyStatus.sale.inbox }}</td>
+          <td class="text-center">{{ companyStatus.sale.review }}</td>
+          <td class="text-center">{{ companyStatus.sale.archive }}</td>
+          <td class="text-center">{{ companyStatus.sale.deleted }}</td>
+          <td class="text-center total-column">
+            {{ companyStatus.sale.total }}
+          </td>
+        }
+        @if (showExpense) {
+          <td class="text-center">{{ companyStatus.expense.inbox }}</td>
+          <td class="text-center">{{ companyStatus.expense.review }}</td>
+          <td class="text-center">{{ companyStatus.expense.archive }}</td>
+          <td class="text-center">{{ companyStatus.expense.deleted }}</td>
+          <td class="text-center total-column">{{ companyStatus.expense.total }}</td>
+        }
+        @if (showBank) {
+          <td class="text-center">{{ companyStatus.bank.inbox }}</td>
+          <td class="text-center">{{ companyStatus.bank.review }}</td>
+          <td class="text-center">{{ companyStatus.bank.archive }}</td>
+          <td class="text-center">{{ companyStatus.bank.deleted }}</td>
+          <td class="text-center">{{ companyStatus.bank.total }}</td>
+        }
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="19">No Data found.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <section></section>
+</section>

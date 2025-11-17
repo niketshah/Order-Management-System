@@ -1,0 +1,20 @@
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="modulesForm" (submit)="onSubmit()">
+      <div class="grid grid-cols-2 gap-4">
+        <div><app-input [controlName]="getControlName('moduleName')" label="Module Name" type="text" name="moduleName" /></div>
+        <div><app-input [controlName]="getControlName('description')" label="Description" type="text" name="description" /></div>
+        <div>
+          <app-input-select [controlName]="getControlName('parentModule')" label="Parent Module" name="parentModule" [options]="parentModules" key="name" valueKey="id" />
+        </div>
+        <div>
+          <app-input-select type="multi" [controlName]="getControlName('operations')" label="operations" name="operations" [options]="operations" key="name" valueKey="id" />
+        </div>
+      </div>
+      <div class="flex justify-between my-4">
+        <app-button [buttonType]="buttonType.POSITIVE" (click)="onSubmit()" [disabled]="modalData.mode == 'view'" tooltipText="Save" label="Save" />
+        <app-button [buttonType]="buttonType.NEGATIVE" (click)="onClose.emit()" label="Close" tooltipText="Close" />
+      </div>
+    </form>
+  </div>
+</div>

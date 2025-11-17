@@ -1,0 +1,257 @@
+@if (isEInvoiceMode) {
+  <ng-container>
+    <div class="flex justify-center mb-3 gap-2">
+      <app-input bodyClass="py-3" label="Create E-Way Bill?" [controlName]="getInvoiceDetailForm('isGenerateEWayBill')" type="checkbox" name="isGenerateEWayBill" />
+    </div>
+  </ng-container>
+}
+<div class="eway-bill-container">
+  <section class="px-2 py-1">
+    <p-panel header="E-Way Bill Details" [toggleable]="true" [collapsed]="false">
+      <div class="grid grid-cols-2 md:grid-cols-6 lg:grid-cols-6 gap-3">
+        <div>
+          <app-input-select
+            [controlName]="getInvoiceDetailForm('supplyType')"
+            valueKey="actualValue"
+            key="displayName"
+            [options]="supplyTypeData"
+            label="Supply Type"
+            name="supplyType"
+          />
+        </div>
+
+        <div>
+          <app-input-select [controlName]="getInvoiceDetailForm('subType')" valueKey="actualValue" key="displayName" [options]="subTypeData" label="Sub Type" name="subType" />
+        </div>
+        <div>
+          <app-input-select
+            [controlName]="getInvoiceDetailForm('docType')"
+            valueKey="actualValue"
+            key="displayName"
+            [options]="documentTypeData"
+            label="Document Type"
+            name="docType"
+          />
+        </div>
+        <div>
+          <app-input type="text" [controlName]="getInvoiceDetailForm('invoiceNo')" placeholder="Document No." [name]="'documentNo'" [label]="'Document No'"> </app-input>
+        </div>
+
+        <div>
+          <app-input [controlName]="getInvoiceDetailForm('date')" type="date" [name]="'docDate'" [label]="'Doc. Date'" placeholder=" Date"></app-input>
+        </div>
+        <div>
+          <app-input-select
+            [controlName]="getInvoiceDetailForm('transactionType')"
+            valueKey="actualValue"
+            key="displayName"
+            [options]="transactionTypeData"
+            label="Transaction Type"
+            name="transactionType"
+          />
+        </div>
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getInvoiceDetailForm('dispatchFrom')"
+            [ledgerGUIDControl]="getInvoiceDetailForm('dispatchFromGUID')"
+            valueKey="guid"
+            key="ledger"
+            [options]="dispatchFromData"
+            label="Dispatch From"
+            name="dispatchFrom"
+            [floatLabel]="true"
+            (onValueChange)="onDispatchFromChange($event)"
+          />
+        </div>
+      </div>
+    </p-panel>
+  </section>
+
+  <!-- From & To Details -->
+  <div class="my-1 flex gap-4 px-2">
+    <div class="w-1/2">
+      <p-panel header="From Details" [toggleable]="true" [collapsed]="false">
+        <div>
+          <div><label>Name:</label> {{ getInvoiceDetailForm('companyName').value }}</div>
+          <div><label>GSTIN:</label> {{ getInvoiceDetailForm('companyGSTIN').value }}</div>
+          <div><label>Address:</label> {{ getInvoiceDetailForm('companyAdd1').value }}</div>
+        </div>
+      </p-panel>
+    </div>
+    <div class="w-1/2">
+      <p-panel header="To Details" [toggleable]="true" [collapsed]="false">
+        <div>
+          <div><label>Name:</label> {{ getInvoiceDetailForm('partyName').value }}</div>
+          <div><label>GSTIN:</label> {{ getInvoiceDetailForm('partyGSTIN').value }}</div>
+          <div><label>Address:</label> {{ getInvoiceDetailForm('partyAdd1').value }}</div>
+        </div>
+      </p-panel>
+    </div>
+  </div>
+
+  <!-- Transporter Details -->
+  <section class="px-2 py-1">
+    <p-panel header="Transporter Details" [toggleable]="true" [collapsed]="false">
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4">
+        <div>
+          <app-input type="text" [controlName]="getInvoiceDetailForm('transporterId')" placeholder="Transporter ID" label="Transporter ID" name="'Transporter Id'" />
+        </div>
+        <div>
+          <app-input type="text" [controlName]="getInvoiceDetailForm('transName')" placeholder="Transporter Name" label="Transporter Name" name="'transName'" />
+        </div>
+        <div>
+          <app-input type="number" [controlName]="getInvoiceDetailForm('distance')" placeholder="Distance" label="Distance" name="'Distance'" />
+        </div>
+        <div>
+          <app-input-select [controlName]="getInvoiceDetailForm('mode')" valueKey="actualValue" key="displayName" [options]="modeData" label="Mode" name="mode" />
+        </div>
+        <div>
+          <app-input-select
+            [controlName]="getInvoiceDetailForm('vehicleType')"
+            valueKey="actualValue"
+            key="displayName"
+            [options]="vehicleTypeData"
+            label="Vehicle Type"
+            name="vehicleType"
+          />
+        </div>
+
+        <div>
+          <app-input [controlName]="getInvoiceDetailForm('vehicleNo')" placeholder="vehicleNo" label="vehicleNo" name="'vehicleNo'" type="text"></app-input>
+        </div>
+        <div>
+          <app-input [controlName]="getInvoiceDetailForm('transDocDate')" placeholder="docDate" label="Doc Date" name="'vehicleNo'" type="date"></app-input>
+        </div>
+        <div>
+          <app-input [controlName]="getInvoiceDetailForm('transDocNo')" placeholder="transporterDocNo" label="DocNo" name="'transporterDocNo'" type="text"></app-input>
+        </div>
+      </div>
+    </p-panel>
+  </section>
+
+  <!-- Item Details -->
+  <section class="px-2 py-1">
+    <p-panel [toggleable]="true" [collapsed]="true">
+      <ng-template pTemplate="header">
+        <div class="flex items-center w-full py-1">
+          <span class="text-lg font-semibold">Item Details</span>
+          <span class="ml-4 text-gray-700 text-sm">
+            <strong>Taxable Amt:</strong> {{ getInvoiceDetailForm('itemBaseTotal').value }}
+            <span class="mx-2">|</span>
+            <strong>GST Amt:</strong> {{ getInvoiceDetailForm('itemCGST').value + getInvoiceDetailForm('itemSGST').value + getInvoiceDetailForm('itemIGST').value }}
+            <span class="mx-2">|</span>
+            <strong>Total Amt:</strong> {{ getInvoiceDetailForm('itemSubTotal').value }}
+          </span>
+        </div>
+      </ng-template>
+
+      <p-table #dt [value]="getInvoiceDetailForm('invoiceItemDetails').getRawValue()" dataKey="id">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Item Name</th>
+            <th>Description</th>
+            <th>HSN Code</th>
+            <th>Quantity</th>
+            <th>Unit</th>
+            <th>Taxable Amount</th>
+            <th>GST Rate</th>
+            <th>GST Amount</th>
+            <th>Sub Total</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-item let-i="rowIndex">
+          <tr>
+            <td>{{ item.stockItemLedger }}</td>
+            <td>{{ item.description }}</td>
+            <td>{{ item.hsnSacCode }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.stockItemUnit }}</td>
+            <td>{{ item.amount }}</td>
+            <td>{{ item.CGSTRate + item.SGSTRate + item.IGSTRate }}</td>
+            <td>{{ item.CGSTAmount + item.SGSTAmount + item.IGSTAmount }}</td>
+            <td>{{ item.subTotal }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-panel>
+  </section>
+
+  <!--Additional Item Details -->
+  <section class="px-2 py-1">
+    <p-panel [toggleable]="true" [collapsed]="true">
+      <ng-template pTemplate="header">
+        <div class="flex items-center w-full py-1">
+          <span class="text-lg font-semibold">Additional Item Details</span>
+          <span class="ml-4 text-gray-700 text-sm">
+            <strong>Taxable Amt:</strong> {{ getInvoiceDetailForm('addItemBaseTotal').value }}
+            <span class="mx-2">|</span>
+            <strong>GST Amt:</strong> {{ getInvoiceDetailForm('addItemCGST').value + getInvoiceDetailForm('addItemSGST').value + getInvoiceDetailForm('addItemIGST').value }}
+            <span class="mx-2">|</span>
+            <strong>Total Amt:</strong> {{ getInvoiceDetailForm('addItemSubTotal').value }}
+          </span>
+        </div>
+      </ng-template>
+
+      <p-table #dt [value]="getInvoiceDetailForm('invoiceAddItemDetails').getRawValue()" dataKey="id">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Taxable</th>
+            <th>Ledger Name</th>
+            <th>Amount</th>
+            <th>Gst Rate</th>
+            <th>Gst Amount</th>
+            <th>Sub Total</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-item let-i="rowIndex">
+          <tr>
+            <td>{{ item.taxableValue ? 'Yes' : 'No' }}</td>
+            <td>{{ item.ledgerName }}</td>
+            <td>{{ item.amount }}</td>
+            <td>{{ item.CGSTRate + item.SGSTRate + item.IGSTRate }}</td>
+            <td>{{ item.CGSTAmount + item.SGSTAmount + item.IGSTAmount }}</td>
+            <td>{{ item.subTotal }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-panel>
+  </section>
+
+  <div class="flex justify-center gap-4 p-4 border-t mt-4 flex-wrap sm:flex-nowrap">
+    <!-- Save & Generate Button -->
+    <app-button [buttonType]="buttonType.SAVE" label="Save & Generate" [disabled]="isSaveAndGenerateDisable || (isInEInvoice && !!eInvoiceId)" (onClick)="onSubmit()"> </app-button>
+
+    <app-button [buttonType]="buttonType.VIEW" label="Preview" (onClick)="onPreview()"></app-button>
+
+    <!-- E-Way Bill & Invoice Related Buttons -->
+    @if (isEInvoiceMode) {
+      <app-button
+        [buttonType]="buttonType.GENERATE_INVOICE"
+        label="Generate E-Way"
+        tooltipText="Generate E-Way "
+        (onClick)="generateEBill()"
+        [disabled]="isSaveAndGenerateDisable || !(eInvoiceId && !eWayBillId && getInvoiceDetailForm('isGenerateEWayBill').value)"
+      >
+      </app-button>
+
+      <app-button [buttonType]="buttonType.CANCEL_INVOICE" label="Cancel E-Invoice" [disabled]="!eInvoiceId"> </app-button>
+
+      <app-button [buttonType]="buttonType.PRINT" label="Print E-Invoice" [disabled]="!eInvoiceId"></app-button>
+
+      <app-button [buttonType]="buttonType.PRINT" label="Print E-Way Bill" [disabled]="!eWayBillId"></app-button>
+
+      @if (eInvoiceId && permissions.permissionGenerateEWayBill) {
+        <app-button [buttonType]="buttonType.VIEW" label="GSP JSON"></app-button>
+      }
+    }
+  </div>
+</div>
+<p-dialog header="JSON" [modal]="true" [(visible)]="showJsonDialog" [draggable]="false" [style]="{ width: '50rem' }" [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }">
+  <div class="mb-4">
+    @if (showJsonDialog) {
+      <pre>{{ jsonObj | json }}</pre>
+    }
+  </div>
+</p-dialog>

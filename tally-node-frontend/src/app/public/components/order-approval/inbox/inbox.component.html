@@ -1,0 +1,178 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Order Approval</span>
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.ADD" tooltipText="Add Manually" (click)="addInvoiceManually()" />
+          }
+
+          @if (appConfig.permissionApprove) {
+            <app-button [buttonType]="buttonType.APPROVE" (click)="approveInvoice()" />
+          }
+          @if (appConfig.permissionDelete) {
+            <app-button [buttonType]="buttonType.DELETE" (click)="multipleDelete()" />
+          }
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <app-search (onSearch)="filterGlobal($event)" [placeHolder]="'Search on Party Name...'" />
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="right">
+        <div class="p-toolbar-separator flex items-center">
+          <app-button [buttonType]="buttonType.FILTER" (click)="filter()" />
+        </div>
+      </ng-template>
+    </p-toolbar>
+
+    <p-table
+      #dt
+      [value]="listData"
+      [(selection)]="selectedRows"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="listData.length > 0"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      [first]="first"
+      (onSort)="onSort($event)"
+      [scrollable]="true"
+      scrollHeight="calc(100vh - 13rem)"
+      showGridlines
+      stripedRows
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="selectAll" style="width: 3rem">
+            <p-tableHeaderCheckbox />
+          </th>
+          <th id="no">Sr No.</th>
+          <th id="pname" pSortableColumn="partyLedger">Party Name<p-sortIcon field="partyLedger" /></th>
+          <th id="baseTotal" pSortableColumn="baseTotal">Base Total<p-sortIcon field="baseTotal" /></th>
+          <th id="grandTotal" pSortableColumn="grandTotal">Grand Total<p-sortIcon field="grandTotal" /></th>
+          <th id="status" pSortableColumn="processStatus">Status<p-sortIcon field="processStatus" /></th>
+          <th id="action">Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-inbox let-rowIndex="rowIndex">
+        <tr>
+          <td>
+            <p-tableCheckbox [value]="inbox"></p-tableCheckbox>
+          </td>
+          <td>
+            <span>{{ rowIndex + 1 }}</span>
+          </td>
+          <td>
+            @if (appConfig.permissionEnable) {
+              <a class="cursor-pointer text-primary" (click)="onDocumentData(inbox)">{{ inbox.partyLedger || 'NA' }}</a>
+            } @else {
+              <span>{{ inbox.partyLedger || 'NA' }}</span>
+            }
+          </td>
+          <td class="!text-right">
+            {{ inbox.baseTotal ?? 0 | formatDecimal }}
+          </td>
+          <td class="!text-right">
+            {{ inbox.grandTotal ?? 0 | formatDecimal }}
+          </td>
+          <td>
+            <app-status [value]="inbox.processStatus" />
+          </td>
+          <td>
+            <div class="flex items-center justify-between">
+              <app-button [buttonType]="buttonType.INFO" (onClick)="showPopover($event, inbox, 'info')" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="16">No Inbox Data found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+  <!-- Filter Dialog -->
+  <p-dialog
+    class="p-fluid"
+    [positionTop]="50"
+    [position]="'topright'"
+    showEffect="fade"
+    [header]="'Filter'"
+    [showHeader]="true"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '450px', height: 'auto', top: '80px', right: '50px' }"
+    [closable]="true"
+    [(visible)]="filterDialog"
+  >
+    <ng-template pTemplate="content">
+      <hr />
+      <form [formGroup]="appConfig.filterForm">
+        <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+          <app-input bodyClass="py-3" label="Party Name" [controlName]="getFormControls('searchPartyName')" type="text" name="searchPartyName" />
+          <div class="flex gap-x-1 justify-between">
+            <app-input
+              bodyClass="py-3"
+              label="Base Total (From)"
+              styleClass="max-w-56"
+              [max]="getFormControls('searchToBaseTotal').value ?? undefined"
+              [min]="0"
+              [controlName]="getFormControls('searchFromBaseTotal')"
+              type="number"
+              name="searchFromBaseTotal"
+            />
+            <app-input
+              bodyClass="py-3"
+              label="Base Total (To)"
+              styleClass="max-w-56"
+              [min]="getFormControls('searchFromBaseTotal').value ?? 0"
+              [controlName]="getFormControls('searchToBaseTotal')"
+              type="number"
+              name="searchToBaseTotal"
+            />
+          </div>
+        </div>
+      </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+      <div class="flex justify-between w-full">
+        <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+        <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+      </div>
+    </ng-template>
+  </p-dialog>
+}
+<p-popover #op appendTo="body">
+  @if (popUpInfo) {
+    <div class="flex flex-col justify-start">
+      @if (popUpInfo.popupType === 'info') {
+        <div>
+          <span
+            >Uploaded By: <strong>{{ popUpInfo.selectedOrderApproval?.createdByUser?.displayName }}</strong>
+          </span>
+        </div>
+        <div>
+          <span
+            >Date: <strong>{{ popUpInfo.selectedOrderApproval?.createdAt | date: 'dd-MM-yyyy' }}</strong></span
+          >
+        </div>
+      }
+    </div>
+  }
+</p-popover>

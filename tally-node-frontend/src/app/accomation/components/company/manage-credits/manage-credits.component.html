@@ -1,0 +1,92 @@
+<p-dialog
+  class="p-fluid"
+  header="Manage Credits"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{
+    minWidth: '300px',
+    maxWidth: '780px',
+    width: 'auto',
+    minHeight: '240px',
+    maxHeight: 'auto',
+    height: 'auto'
+  }"
+  [closable]="true"
+  [(visible)]="manageCredits"
+  (onHide)="onClose()"
+>
+  <div class="text-center mb-4">
+    <img src="assets/accomation/images/next-step.svg" alt="Product Image" style="width: -webkit-fill-available !important" />
+  </div>
+  <hr class="mx-5" />
+
+  <div class="text-right pr-5">
+    <span class="customer-badge status-new">Total Credits : {{ this.orgCredit !== null ? this.orgCredit : 'Unlimited' }}</span>
+  </div>
+
+  <div class="md:pt-3 sm:pt-1 md:px-5 sm:px-1">
+    <form [formGroup]="manageCreditForm" (ngSubmit)="onSubmit()">
+      <div class="grid grid-rows-2 grid-flow-col gap-4">
+        <div>
+          <p-floatlabel variant="on">
+            <p-select
+              [options]="companyList"
+              id="company"
+              formControlName="company"
+              [filter]="true"
+              filterBy="businessName"
+              [showClear]="false"
+              placeholder="Select a company"
+              optionLabel="businessName"
+              [appendTo]="'body'"
+              class="w-full"
+            >
+              <ng-template let-company pTemplate="item">
+                <div class="flex align-items-center justify-content-between">
+                  <span class="mx-2">{{ company.businessName }}</span>
+                  <span class="customer-badge status-new">({{ company.creditsAvailable !== null ? company.creditsAvailable : 'Unlimited' }})</span>
+                </div>
+              </ng-template>
+            </p-select>
+            <label for="company">Company Name</label>
+
+            @if (manageCreditForm.get('company')?.hasError('required') && manageCreditForm.get('company')?.touched) {
+              <span class="error"> Company Name is required</span>
+            }
+          </p-floatlabel>
+        </div>
+
+        <div>
+          <label for="assignedUnlimited" class="ml-3">Assign unlimited</label>
+          <p-togglebutton class="ml-5 custom-toggle-button" id="assignedUnlimited" onLabel="Yes" offLabel="No" formControlName="assignedUnlimited"> </p-togglebutton>
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <p-inputnumber id="creditAssigned" formControlName="creditAssigned" autocomplete="off" class="w-full field" min="0" inputId="creditAssigned" />
+            <label for="creditAssigned">No. of credits assigned</label>
+          </p-floatlabel>
+          @if (manageCreditForm.get('creditAssigned')?.hasError('exceedsOrgCredit') && manageCreditForm.get('creditAssigned')?.touched) {
+            <span class="error"> You do not have sufficient balance.</span>
+          }
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <p-inputnumber id="creditReturned" formControlName="creditReturned" autocomplete="off" class="w-full field" min="0" inputId="creditReturned" />
+            <label for="creditReturned">No. of credits returned</label>
+          </p-floatlabel>
+
+          @if (manageCreditForm.get('creditReturned')?.hasError('exceedsAvailableCredits') && manageCreditForm.get('creditReturned')?.touched) {
+            <span class="error"> credits more than available credits cannot be returned </span>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-nogutter justify-content-center mt-2 mb-1">
+        <app-button [buttonType]="buttonType.SUBMIT" label="Submit" (click)="onSubmit()" />
+      </div>
+    </form>
+  </div>
+</p-dialog>

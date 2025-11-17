@@ -1,0 +1,827 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Invoice Inbox</span>
+        @if (appConfig.permissionAddOrUpload) {
+          <app-button [buttonType]="buttonType.UPLOAD" (click)="showBulkUploadDialog = true" />
+        }
+        @if (appConfig.permissionEdit) {
+          <app-button [buttonType]="buttonType.EDIT" (click)="updateMultiple()" />
+        }
+
+        @if (appConfig.permissionDelete) {
+          <app-button [buttonType]="buttonType.DELETE" (click)="multipleDelete()" />
+        }
+        @if (appConfig.permissionEnable) {
+          <app-button [buttonType]="buttonType.FOLDER" (click)="showListFiles = true" />
+        }
+        <app-button [buttonType]="buttonType.CONFIG" tooltipText="Invoice Setup" [hideAutoLoading]="true" (click)="isInvoiceSetupDialog = true" />
+        <app-button [buttonType]="buttonType.DOWNLOAD" tooltipText="Download Invoices" severity="success" (click)="downloadMultiple()" />
+
+        <app-button [buttonType]="buttonType.DOWNLOAD" tooltipText="Download Sample File" (click)="showDownloadDialog = true" />
+
+        <p-select
+          [options]="bulkFileList"
+          placeholder="Select File"
+          [appendTo]="'body'"
+          optionLabel="originalFileName"
+          optionValue="id"
+          dataKey="id"
+          styleClass="!w-80 h-9 ml-4"
+          [filter]="true"
+          filterBy="originalFileName"
+          (onChange)="onBulkFileChange($event)"
+          [(ngModel)]="selectedBulkFile"
+        >
+        </p-select>
+        @if (bulkInvoiceType) {
+          <span class="ml-4">
+            <p-tag severity="secondary" class="!text-lg">{{ invoiceFileType }}</p-tag>
+          </span>
+        }
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="right">
+      @if (permissionToInvoice) {
+        <div class="flex gap-2"><p-toggleswitch [(ngModel)]="_commonService.isInvoiceBulkMode" /> Excel Mode</div>
+      }
+      <div class="p-toolbar-separator flex items-center">
+        <app-button [buttonType]="buttonType.CONFIG" (click)="configureDialog = true" />
+        <app-button [buttonType]="buttonType.FILTER" (click)="filter()" />
+      </div>
+    </ng-template>
+  </p-toolbar>
+
+  <p-table
+    #dt
+    [value]="filteredData"
+    [(selection)]="selectedRows"
+    [columns]="filterColumns"
+    [rows]="appConfig.filterPage.limit"
+    [paginator]="filteredData.length > 0"
+    [rowsPerPageOptions]="[50, 100, 200, 500]"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="{first} - {last} of {totalRecords}"
+    [showPageLinks]="false"
+    [showFirstLastIcon]="false"
+    [totalRecords]="appConfig.filterPage.totalRecords"
+    [lazy]="true"
+    dataKey="id"
+    [paginatorDropdownAppendTo]="'body'"
+    (onPage)="onPageChange($event)"
+    [first]="first"
+    (onSort)="onSort($event)"
+    [scrollable]="true"
+    editMode="row"
+    showGridlines
+    scrollHeight="calc(100vh - 18rem)"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th id="index" colspan="2"></th>
+        @for (item of parentColumns; track item.order) {
+          <th id="parent-{{ item.order }}" [attr.colspan]="item.isActive ? item.children : item.defaultChildren" class="!text-center">
+            <div class="flex items-center justify-between">
+              {{ item.header }}
+              @if (item.defaultChildren < item.children && !item.isActive) {
+                <app-button [buttonType]="buttonType.PLUS" (click)="activeParentColumn(item)" />
+              } @else if (item.isActive) {
+                <app-button [buttonType]="buttonType.MINUS" (click)="activeParentColumn(item)" />
+              }
+            </div>
+          </th>
+        }
+        <th id="action"></th>
+      </tr>
+      <tr>
+        <th id="selectAll" style="width: 3rem">
+          <p-tableHeaderCheckbox />
+        </th>
+        <th style="width: 3rem"></th>
+        @for (col of filterColumns; track col.order) {
+          <th [id]="col.header" style="min-width: 10rem !important">
+            <span>
+              {{ col.header }}
+            </span>
+          </th>
+        }
+        <th id="action" style="width: 5rem">Action</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-inbox let-editing="editing" let-rowIndex="rowIndex">
+      @for (item of inbox.invoiceItemDetails; track item.id; let i = $index) {
+        @if (editing) {
+          <ng-container>
+            <tr [pEditableRow]="inbox" [formGroup]="_formService.bulkUploadForm" [class.error-row]="inbox.isValid === false" [class.p-custom-striped-even]="rowIndex % 2 === 0">
+              @if (i == 0) {
+                <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                  <p-tableCheckbox [value]="inbox"></p-tableCheckbox>
+                </td>
+                <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                  @if (editing) {
+                    <div class="flex items-start gap-2">
+                      <app-button [buttonType]="buttonType.SAVE" (click)="onRowEditSave()" />
+                      <app-button [buttonType]="buttonType.CANCEL" (click)="onRowEditCancel(inbox)" />
+                    </div>
+                  }
+                </td>
+              }
+              @for (col of filterColumns; track col.order) {
+                @if (col.parent === 'itemDetails') {
+                  @switch (col.field) {
+                    @case (col.field === 'itemName' || col.field === 'additionalItemName' ? col.field : '') {
+                      @if ((col.field === 'itemName' && item.quantity) || (col.field === 'additionalItemName' && !item.quantity)) {
+                        <td class="min-w-[18rem]">
+                          <app-input-search
+                            [isShow]="col.field === 'itemName' ? 'itemDetails' : 'ledgerDetails'"
+                            [controlName]="_formService.getItemControl(i, 'itemName')"
+                            [placeholder]="''"
+                            [isShowClear]="true"
+                            (onOptionSelect)="_formService.handleOptionSelect(col.field, i, $event)"
+                            [optionData]="col.field === 'itemName' ? stockItemLedgerData : invoiceLedger"
+                            [isTableField]="true"
+                            labelName="col.field === 'itemName' ? 'Product Name' : 'Product/Service Name'"
+                          />
+                        </td>
+                      } @else {
+                        <td></td>
+                      }
+                    }
+                    @case (col.field === 'amount' || col.field === 'subTotal' || col.field === 'rate' ? col.field : false) {
+                      <td>
+                        <app-table-input type="currency" [label]="col.field" [controlName]="_formService.getItemControl(i, col.field)" styleClass="!w-36" />
+                      </td>
+                    }
+
+                    @case (col.field === 'description' || col.field === 'hsnSacCode' || col.field === 'stockItemUnit' ? col.field : false) {
+                      <td>
+                        <app-table-input type="text" [label]="col.header" [controlName]="_formService.getItemControl(i, col.field)" styleClass="!w-48" />
+                      </td>
+                    }
+
+                    @case ('quantity') {
+                      <td>
+                        <app-table-input type="quantity" [label]="col.field" [controlName]="_formService.getItemControl(i, col.field)" styleClass="!w-36" />
+                      </td>
+                    }
+                    @case ('discount') {
+                      <td>
+                        <app-table-input type="percentage" [label]="col.field" [controlName]="_formService.getItemControl(i, col.field)" styleClass="!w-36" />
+                      </td>
+                    }
+
+                    @case ('CGSTRate') {
+                      <td class="!w-60">
+                        <div class="flex gap-2">
+                          <app-table-input type="percentage" label="CGST Rate" [controlName]="_formService.getItemControl(i, 'CGSTRate')" styleClass="!w-20" />
+                          <app-table-input type="currency" label="CGST Amount" [controlName]="_formService.getItemControl(i, 'CGSTAmount')" styleClass="!w-36" />
+                        </div>
+                      </td>
+                    }
+                    @case ('SGSTRate') {
+                      <td class="!w-60">
+                        <div class="flex gap-2">
+                          <app-table-input type="percentage" label="SGST Rate" [controlName]="_formService.getItemControl(i, 'SGSTRate')" styleClass="!w-20" />
+                          <app-table-input type="currency" label="SGST Amount" [controlName]="_formService.getItemControl(i, 'SGSTAmount')" styleClass="!w-36 " />
+                        </div>
+                      </td>
+                    }
+                    @case ('IGSTRate') {
+                      <td class="!w-60">
+                        <div class="flex gap-2">
+                          <app-table-input type="percentage" label="IGST Rate" [controlName]="_formService.getItemControl(i, 'IGSTRate')" styleClass="!w-20" />
+                          <app-table-input type="currency" label="IGST Amount" [controlName]="_formService.getItemControl(i, 'IGSTAmount')" styleClass="!w-36 " />
+                        </div>
+                      </td>
+                    }
+
+                    @default {
+                      <td>{{ _formService.getFormControl(col.field) || '' }}</td>
+                    }
+                  }
+                } @else if (col.parent === 'basicDetails') {
+                  @if (i === 0) {
+                    @switch (col.field) {
+                      @case ('date') {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <app-input label="" [controlName]="_formService.getFormControl('date')" type="date" name="date" styleClass="!w-40 " />
+                        </td>
+                      }
+                      @case ('voucherType') {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <app-ledger-select
+                            [ledgerNameControl]="_formService.getFormControl('voucherType')"
+                            [ledgerGUIDControl]="_formService.getFormControl('voucherTypeGUID')"
+                            valueKey="guid"
+                            key="purchaseVoucherType"
+                            [options]="voucherTypeData"
+                            label=""
+                            styleClass="!w-60"
+                            name="voucherType"
+                            [floatLabel]="false"
+                            (onValueChange)="onVoucherTypeChange($event, true)"
+                          />
+                        </td>
+                      }
+                      @case ('voucherNumberSerial') {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <app-input-select
+                            [controlName]="_formService.getFormControl('voucherNumberSerial')"
+                            valueKey="name"
+                            key="name"
+                            [options]="voucherNumberSerialData"
+                            label=""
+                            styleClass="!w-60"
+                            name="voucherNumberSerial"
+                            (onValueChange)="onVoucherNumberSerialChange($event.value)"
+                          ></app-input-select>
+                        </td>
+                      }
+                      @default {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">{{ _formService.getFormControl(col.field).value || '' }}</td>
+                      }
+                    }
+                  }
+                } @else if (col.parent === 'sellerDetails') {
+                  @if (i === 0) {
+                    @switch (col.field) {
+                      @case ('companyGstRegistration') {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length" class="min-w-[18rem]">
+                          <app-ledger-select
+                            [ledgerNameControl]="_formService.getFormControl('companyGstRegistration')"
+                            [ledgerGUIDControl]="_formService.getFormControl('companyGstRegistrationGUID')"
+                            valueKey="guid"
+                            key="name"
+                            [options]="gstRegistrationData"
+                            label=""
+                            name="GSTRegistration"
+                            [floatLabel]="false"
+                            (onValueChange)="onGstRegistrationChange($event)"
+                          />
+                        </td>
+                      }
+                      @case ('companyGSTIN') {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <app-table-input
+                            type="text"
+                            [label]="col.header"
+                            [controlName]="_formService.getFormControl(col.field)"
+                            styleClass="!w-40"
+                            (onValueChange)="onCompanyGstChange($event.target.value)"
+                          />
+                        </td>
+                      }
+                      @case ('companyState') {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <app-input-select
+                            [controlName]="_formService.getFormControl('companyStateId')"
+                            [options]="stateData"
+                            valueKey="id"
+                            key="name"
+                            [styleClass]="'max-w-56'"
+                            [selectAll]="false"
+                            label=""
+                            name="companyState"
+                          ></app-input-select>
+                        </td>
+                      }
+
+                      @default {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <app-table-input type="text" [label]="col.header" [controlName]="_formService.getFormControl(col.field)" styleClass="!w-40" />
+                        </td>
+                      }
+                    }
+                  }
+                } @else if (col.parent === 'buyerDetails') {
+                  @if (i === 0) {
+                    @switch (col.field) {
+                      @case ('partyName') {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length" class="min-w-[18rem]">
+                          <app-input-search
+                            [isShow]="'basicDetails'"
+                            [controlName]="_formService.getFormControl('partyName')"
+                            [placeholder]="'Bill To Name'"
+                            [isShowClear]="true"
+                            (onOptionSelect)="onSearchOptionSelected($event, 'billTo')"
+                            [optionData]="partyLedgerData"
+                            labelName="Bill To Name"
+                          >
+                          </app-input-search>
+                        </td>
+                      }
+                      @case ('partyState') {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <app-input-select
+                            [controlName]="_formService.getFormControl('partyStateId')"
+                            [options]="stateData"
+                            valueKey="id"
+                            key="name"
+                            [styleClass]="'max-w-56'"
+                            [selectAll]="false"
+                            label=""
+                            name="partyState"
+                          ></app-input-select>
+                        </td>
+                      }
+                      @default {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <app-table-input type="text" [label]="col.header" [controlName]="_formService.getFormControl(col.field)" styleClass="!w-40" />
+                        </td>
+                      }
+                    }
+                  }
+                } @else if (col.parent === 'consigneeDetails') {
+                  @if (i === 0) {
+                    @switch (col.field) {
+                      @case ('shipToName') {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length" class="min-w-[18rem]">
+                          <app-input-search
+                            [isShow]="'basicDetails'"
+                            [controlName]="_formService.getFormControl('shipToName')"
+                            [placeholder]="'Ship To Name'"
+                            labelName="Ship To Name"
+                            [optionData]="partyLedgerData"
+                            (onOptionSelect)="onSearchOptionSelected($event, 'shipTo')"
+                          >
+                          </app-input-search>
+                        </td>
+                      }
+                      @case ('shipToState') {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <app-input-select
+                            [controlName]="_formService.getFormControl('shipToStateId')"
+                            [options]="stateData"
+                            valueKey="id"
+                            key="name"
+                            [styleClass]="'max-w-56'"
+                            [selectAll]="false"
+                            label=""
+                            name="shipToState"
+                          ></app-input-select>
+                        </td>
+                      }
+                      @default {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <app-table-input type="text" [label]="col.header" [controlName]="_formService.getFormControl(col.field)" styleClass="!w-40" />
+                        </td>
+                      }
+                    }
+                  }
+                } @else if (col.parent === 'tcsDetails') {
+                  @if (i === 0) {
+                    @switch (col.field) {
+                      @case ('amount') {
+                        <td class="!w-60" [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <div class="flex gap-2">
+                            <app-table-input type="percentage" label="TCS Rate" [controlName]="_formService.getTcsFormControl('rate')" styleClass="!w-20" />
+                            <app-table-input type="currency" label="TCS Amount" [controlName]="_formService.getTcsFormControl('amount')" styleClass="!w-36" />
+                          </div>
+                        </td>
+                      }
+                      @default {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length" class="min-w-[18rem] !text-right">
+                          {{ _formService.getTcsFormControl(col.field).value | formatDecimal }}
+                        </td>
+                      }
+                    }
+                  }
+                } @else if (col.parent === 'otherDetails') {
+                  @if (i === 0) {
+                    @switch (col.field) {
+                      @case ('remarks') {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          <app-table-input type="textarea" label="" [controlName]="_formService.getFormControl(col.field)" [row]="3" [column]="8" styleClass="!w-60" />
+                        </td>
+                      }
+                      @default {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">{{ _formService.getFormControl(col.field).value | formatDecimal }}</td>
+                      }
+                    }
+                  }
+                } @else {
+                  @if (i == 0) {
+                    <td [attr.rowspan]="inbox.invoiceItemDetails.length">{{ _formService.getFormControl(col.field).value }}</td>
+                  }
+                }
+              }
+              @if (i == 0) {
+                <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                  <div class="flex items-start gap-2">
+                    @if (editing) {
+                      <app-button [buttonType]="buttonType.SAVE" (click)="onRowEditSave()" />
+                      <app-button [buttonType]="buttonType.CANCEL" (click)="onRowEditCancel(inbox)" />
+                    }
+                  </div>
+                </td>
+              }
+            </tr>
+          </ng-container>
+        } @else {
+          <ng-container>
+            <tr [pEditableRow]="inbox" [class.error-row]="inbox.isValid === false" [class.p-custom-striped-even]="rowIndex % 2 === 0">
+              @if (i == 0) {
+                <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                  <p-tableCheckbox [value]="inbox"></p-tableCheckbox>
+                </td>
+                <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                  @if (!editing && !isEditColumn && appConfig.permissionEdit && !inbox.saleId) {
+                    <div class="flex items-start gap-2">
+                      <app-button [buttonType]="buttonType.EDIT" pInitEditableRow (click)="onRowEditInit(inbox)" />
+                    </div>
+                  }
+                </td>
+              }
+              @for (col of filterColumns; track col.order) {
+                @if (col.parent === 'itemDetails') {
+                  @switch (col.field) {
+                    @case (col.field === 'itemName' || col.field === 'additionalItemName' ? col.field : '') {
+                      @if ((col.field === 'itemName' && item.quantity) || (col.field === 'additionalItemName' && !item.quantity)) {
+                        <td>
+                          <span>{{ (item['itemName'] | slice: 0 : 22) || 'No Ledger Selected' }}</span>
+                        </td>
+                      } @else {
+                        <td></td>
+                      }
+                    }
+                    @case ('discount') {
+                      <td class="!text-right">({{ item[col.field] }}%)</td>
+                    }
+
+                    @case (col.field === 'amount' || col.field === 'rate' || col.field === 'quantity' || col.field === 'subTotal' ? col.field : '') {
+                      <td class="!text-right">
+                        {{ item[col.field] | formatDecimal }}
+                      </td>
+                    }
+                    @case ('CGSTRate') {
+                      <td class="!text-right w-60">
+                        <div class="flex gap-2 justify-end">
+                          <span> {{ item['CGSTAmount'] | formatDecimal }} ({{ item[col.field] }}%) </span>
+                        </div>
+                      </td>
+                    }
+                    @case ('SGSTRate') {
+                      <td class="!text-right w-60">
+                        <div class="flex gap-2 justify-end">
+                          <span> {{ item['SGSTAmount'] | formatDecimal }} ({{ item[col.field] }}%) </span>
+                        </div>
+                      </td>
+                    }
+                    @case ('IGSTRate') {
+                      <td class="!text-right w-40">
+                        <div class="flex gap-2 justify-end">
+                          <span> {{ item['IGSTAmount'] }} ({{ item[col.field] }}%) </span>
+                        </div>
+                      </td>
+                    }
+                    @default {
+                      <td>{{ item[col.field] }}</td>
+                    }
+                  }
+                } @else if (col.parent === 'basicDetails') {
+                  @switch (col.field) {
+                    @case ('date') {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">{{ inbox[col.field] | date: 'dd/MM/yyyy' }}</td>
+                      }
+                    }
+                    @default {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">{{ inbox[col.field] }}</td>
+                      }
+                    }
+                  }
+                } @else if (col.parent === 'buyerDetails') {
+                  @switch (col.field) {
+                    @case ('partyState') {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          {{ inbox[col.field]?.name }}
+                        </td>
+                      }
+                    }
+
+                    @default {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">{{ inbox[col.field] }}</td>
+                      }
+                    }
+                  }
+                } @else if (col.parent === 'sellerDetails') {
+                  @switch (col.field) {
+                    @case ('companyState') {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          {{ inbox[col.field]?.name }}
+                        </td>
+                      }
+                    }
+
+                    @default {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">{{ inbox[col.field] }}</td>
+                      }
+                    }
+                  }
+                } @else if (col.parent === 'consigneeDetails') {
+                  @switch (col.field) {
+                    @case ('shipToState') {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                          {{ inbox[col.field]?.name }}
+                        </td>
+                      }
+                    }
+                    @default {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">{{ inbox[col.field] }}</td>
+                      }
+                    }
+                  }
+                } @else if (col.parent === 'tcsDetails') {
+                  @switch (col.field) {
+                    @case ('amount') {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length" class="min-w-[18rem] !text-right">
+                          <div class="flex gap-2 justify-end">
+                            <span> {{ inbox.invoiceTcsDetails[col.field] }} ({{ inbox.invoiceTcsDetails['rate'] }}%) </span>
+                          </div>
+                        </td>
+                      }
+                    }
+                    @default {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length" class="min-w-[18rem] !text-right">
+                          {{ inbox.invoiceTcsDetails[col.field] | formatDecimal }}
+                        </td>
+                      }
+                    }
+                  }
+                } @else if (col.parent === 'otherDetails') {
+                  @switch (col.field) {
+                    @case (col.field == 'grandTotal' || col.field == 'roundOfAmount' ? col.field : '') {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">{{ inbox[col.field] | formatDecimal }}</td>
+                      }
+                    }
+                    @default {
+                      @if (i === 0) {
+                        <td [attr.rowspan]="inbox.invoiceItemDetails.length">{{ inbox[col.field] }}</td>
+                      }
+                    }
+                  }
+                } @else {
+                  @if (i == 0) {
+                    <td [attr.rowspan]="inbox.invoiceItemDetails.length">{{ inbox[col.field] }}</td>
+                  }
+                }
+              }
+              @if (i == 0) {
+                <td [attr.rowspan]="inbox.invoiceItemDetails.length">
+                  <div class="flex items-start gap-2">
+                    @if (!editing && !isEditColumn && appConfig.permissionEdit && !inbox.saleId) {
+                      <app-button [buttonType]="buttonType.EDIT" pInitEditableRow (click)="onRowEditInit(inbox)" />
+                      <app-button [buttonType]="buttonType.VIEW" (click)="onPreviewInvoice(inbox)" />
+                    }
+                    @if (!inbox.saleId) {
+                      <app-button [buttonType]="buttonType.CONVERT" tooltipText="Convert to Sale" (onClick)="convertInvoiceIntoSale(inbox)" />
+                    } @else {
+                      <app-button [buttonType]="buttonType.REDIRECT" tooltipText="Go to sale" (onClick)="goToSaleInvoice(inbox)" />
+                    }
+                  </div>
+                </td>
+              }
+            </tr>
+          </ng-container>
+        }
+      }
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="38">No Inbox Data found.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  @if (showBulkUploadDialog) {
+    <app-bulk-upload-invoice [uploadInvoiceFlag]="showBulkUploadDialog" [moduleType]="invoiceModule" (onCloseEvent)="onUploadDialogClose()" />
+  }
+
+  @if (showListFiles) {
+    <app-bulk-upload-files [showListFiles]="showListFiles" [moduleType]="invoiceModule" (onHide)="showListFiles = false" />
+  }
+  @if (showDownloadDialog) {
+    <p-dialog [(visible)]="showDownloadDialog" header="Download Sample File" [draggable]="false" [modal]="true" [style]="{ width: '45rem' }">
+      <div class="flex">
+        <div class="flex justify-around items-center py-4 w-full">
+          @for (type of InvoicesType; track type) {
+            <div class="flex items-center">
+              <p-radiobutton [name]="type" [value]="type" [(ngModel)]="invoiceType" [inputId]="type" />
+              <label [for]="type" class="ml-2">{{ type }}</label>
+            </div>
+          }
+        </div>
+      </div>
+      <app-button [buttonType]="buttonType.SUBMIT" tooltipText="Download Sample File" label="DOWNLOAD" (onClick)="onDownload()" />
+    </p-dialog>
+  }
+
+  @if (configureDialog) {
+    <app-configure-dialog
+      [selectedTreeData]="appConfig.filterPage.tree"
+      [configureTree]="configureList"
+      [tableName]="tableName"
+      mode="tree"
+      (onApplyTreeSelection)="applySelections($event)"
+      (onPopupHide)="configureDialog = false"
+    >
+    </app-configure-dialog>
+  }
+</section>
+
+@if (previewDisplayEInvoice || fileURL) {
+  <p-dialog
+    header="File Preview"
+    [(visible)]="previewDisplayEInvoice"
+    modal="modal"
+    [style]="{ width: '980px' }"
+    [draggable]="false"
+    [modal]="true"
+    [closable]="true"
+    (onHide)="onCloseInvoicePreview()"
+  >
+    <ng-container>
+      @if (previewDisplayEInvoice) {
+        <iframe [attr.src]="fileURL" class="mt-4" style="width: 100%; height: 70vh"></iframe>
+      }
+    </ng-container>
+  </p-dialog>
+}
+
+@if (previewDisplay) {
+  <p-dialog header="Select File" [(visible)]="previewDisplay" modal="modal" [draggable]="false" [modal]="true" [closable]="true">
+    <ng-container>
+      <div class="flex text-left justify-content-between w-full">
+        <div>
+          <p-radioButton id="invoice1" value="invoiceWithSummary" [formControl]="previewInvoiceType" (onClick)="onCheckboxChange()"> </p-radioButton>
+          <label for="invoice1">
+            <span class="invoice-label">Invoice With Summary</span>
+          </label>
+        </div>
+        <div class="ml-8">
+          <p-radioButton id="invoice2" value="invoiceWithoutSummary" [formControl]="previewInvoiceType" (onClick)="onCheckboxChange()"> </p-radioButton>
+          <label for="invoice2">
+            <span class="invoice-label">Invoice Without Summary</span>
+          </label>
+        </div>
+        <div class="ml-8">
+          <p-radioButton id="acco_temp_invoice" value="acco_temp_invoice" [formControl]="previewInvoiceType" (onClick)="onCheckboxChange()"> </p-radioButton>
+          <label for="acco_temp_invoice">
+            <span class="acco_temp_invoice">Template 3</span>
+          </label>
+        </div>
+      </div>
+    </ng-container>
+  </p-dialog>
+}
+
+@if (selectInvoiceMode) {
+  <p-dialog header="Select File" [(visible)]="selectInvoiceMode" modal="modal" [draggable]="false" [modal]="true" [closable]="true">
+    <ng-container>
+      <div class="flex text-left justify-content-between w-full">
+        <div>
+          <p-radioButton id="invoice1" value="invoiceWithSummary" [formControl]="previewInvoiceType" (onClick)="onInvoiceChange()"> </p-radioButton>
+          <label for="invoice1">
+            <span class="invoice-label">Invoice With Summary</span>
+          </label>
+        </div>
+        <div class="ml-8">
+          <p-radioButton id="invoice2" value="invoiceWithoutSummary" [formControl]="previewInvoiceType" (onClick)="onInvoiceChange()"> </p-radioButton>
+          <label for="invoice2">
+            <span class="invoice-label">Invoice Without Summary</span>
+          </label>
+        </div>
+        <div class="ml-8">
+          <p-radioButton id="acco_temp_invoice" value="acco_temp_invoice" [formControl]="previewInvoiceType" (onClick)="onInvoiceChange()"> </p-radioButton>
+          <label for="acco_temp_invoice">
+            <span class="acco_temp_invoice">Template 3</span>
+          </label>
+        </div>
+      </div>
+    </ng-container>
+  </p-dialog>
+}
+
+@if (bulkUpdateDialog) {
+  <app-update-multiple-invoice
+    [bulkUpdateDialog]="bulkUpdateDialog"
+    [voucherTypeData]="voucherTypeData"
+    [selectedItems]="selectedRows"
+    [gstRegistrationData]="gstRegistrationData"
+    [stateData]="stateData"
+    [moduleType]="invoiceModule"
+    (onHide)="handleBulkUpdate()"
+  />
+}
+
+@if (configureDialog) {
+  <app-configure-dialog
+    [selectedTreeData]="appConfig.filterPage.tree"
+    [configureTree]="configureList"
+    [tableName]="tableName"
+    mode="tree"
+    (onApplyTreeSelection)="applySelections($event)"
+    (onPopupHide)="configureDialog = false"
+  >
+  </app-configure-dialog>
+}
+
+<p-dialog
+  class="p-fluid"
+  [positionTop]="50"
+  [position]="'topright'"
+  showEffect="fade"
+  [header]="'Filter'"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '450px', height: 'auto', top: '80px', right: '50px' }"
+  [closable]="true"
+  [(visible)]="filterDialog"
+>
+  <ng-template pTemplate="content">
+    <hr />
+    <form [formGroup]="appConfig.filterForm">
+      <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+        <app-input bodyClass="py-3" label="Invoice Number" [controlName]="getFormControls('searchInvoiceNumber')" type="text" name="searchInvoiceNumber" />
+        <app-input
+          bodyClass="py-2"
+          label="invoice Date "
+          [controlName]="getFormControls('invoiceDate')"
+          (onValueChange)="patchDate()"
+          (onValueClear)="patchDate()"
+          type="range"
+          name="invoice Date"
+        />
+        <app-input bodyClass="py-3" label="Party Name" [controlName]="getFormControls('searchPartyName')" type="text" name="searchPartyName" />
+        <div class="flex gap-x-1 justify-between">
+          <app-input
+            bodyClass="py-3"
+            label="Base Total (From)"
+            styleClass="max-w-56"
+            [max]="getFormControls('searchToBaseTotal').value ?? undefined"
+            [min]="0"
+            [controlName]="getFormControls('searchFromBaseTotal')"
+            type="number"
+            name="searchFromBaseTotal"
+          />
+          <app-input
+            bodyClass="py-3"
+            label="Base Total (To)"
+            styleClass="max-w-56"
+            [min]="getFormControls('searchFromBaseTotal').value ?? 0"
+            [controlName]="getFormControls('searchToBaseTotal')"
+            type="number"
+            name="searchToBaseTotal"
+          />
+        </div>
+
+        <div class="flex gap-x-1 justify-between">
+          <app-input
+            bodyClass="py-3"
+            label="Sub Total (From)"
+            styleClass="max-w-56"
+            [max]="getFormControls('searchToSubTotal').value ?? undefined"
+            [min]="0"
+            [controlName]="getFormControls('searchFromSubTotal')"
+            type="number"
+            name="searchFromSubTotal"
+          />
+          <app-input
+            bodyClass="py-3"
+            label="Sub Total (To)"
+            styleClass="max-w-56"
+            [min]="getFormControls('searchFromSubTotal').value ?? 0"
+            [controlName]="getFormControls('searchToSubTotal')"
+            type="number"
+            name="searchToSubTotal"
+          />
+        </div>
+      </div>
+    </form>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between w-full">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+    </div>
+  </ng-template>
+</p-dialog>
+
+@if (isInvoiceSetupDialog) {
+  <app-invoice-setup-popup (onClose)="isInvoiceSetupDialog = false"></app-invoice-setup-popup>
+}

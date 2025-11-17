@@ -1,0 +1,225 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Business Owner</span>
+
+        @if (appConfig.permissionAddOrUpload) {
+          <app-button [buttonType]="buttonType.ADD" (click)="addAccountant()" tooltipText="Add Business" />
+        }
+      </div>
+    </ng-template>
+    <ng-template pTemplate="center">
+      <div class="p-toolbar-separator">
+        <span class="block mt-2 md:mt-0 p-input-icon-left">
+          <p-iconfield>
+            <p-inputicon styleClass="pi pi-search" />
+            <input pInputText type="text" (input)="filterGlobal($event)" placeholder="Search..." class="w-full sm:w-auto top-search-bar common-toolbar-searchbox-size" />
+          </p-iconfield>
+        </span>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="right">
+      <div class="p-toolbar-separator">
+        <!-- <app-button [buttonType]="buttonType.EXPORT_CSV" (onClick)="exportData('csv')" />
+        <app-button [buttonType]="buttonType.EXPORT_EXCEL" (onClick)="exportData('xlsx')" /> -->
+        <app-button [buttonType]="buttonType.CONFIG" (onClick)="configure()" />
+        <app-button [buttonType]="buttonType.FILTER" (onClick)="filter()" />
+      </div>
+    </ng-template>
+  </p-toolbar>
+  <p-table
+    #dt
+    [value]="filteredData"
+    [(selection)]="selectedRows"
+    [rows]="appConfig.filterPage.limit"
+    [paginator]="filteredData.length > 0"
+    [rowsPerPageOptions]="[10, 50, 100, 200]"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="{first} - {last} of {totalRecords}"
+    [rowHover]="true"
+    [showPageLinks]="false"
+    [showFirstLastIcon]="false"
+    [totalRecords]="appConfig.filterPage.totalRecords"
+    [lazy]="true"
+    [paginatorDropdownAppendTo]="'body'"
+    dataKey="id"
+    (onPage)="onPageChange($event)"
+    (onSort)="onSort($event)"
+    [scrollable]="true"
+    scrollHeight="calc(100vh - 16rem)"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Sr No.</th>
+
+        <th pSortableColumn="displayName" *ngIf="appConfig.filterPage.fields.length === 0 || fieldContainsValue('displayName')">
+          Business Owner Name
+          <p-sortIcon field="displayName"></p-sortIcon>
+        </th>
+        <th *ngIf="appConfig.filterPage.fields.length === 0 || fieldContainsValue('businessName')">Business Allocation</th>
+
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-business let-rowIndex="rowIndex">
+      <tr>
+        <td>
+          {{ (this.appConfig.filterPage.page - 1) * this.appConfig.filterPage.limit + rowIndex + 1 }}
+        </td>
+        <td *ngIf="appConfig.filterPage.fields.length === 0 || fieldContainsValue('displayName')">
+          {{ business.displayName }}
+        </td>
+        <td *ngIf="appConfig.filterPage.fields.length === 0 || fieldContainsValue('businessName')">
+          <div class="my-0" *ngFor="let company of business.userCompany; let index = index">
+            <span>{{ company.companyId.businessName }}<span *ngIf="index > 0">,</span></span>
+          </div>
+        </td>
+        <td>
+          <span
+            *ngIf="business.status"
+            style="cursor: pointer"
+            [ngStyle]="{
+              color: business.status === 'deactive' ? 'var(--s3)' : 'var(--p1)'
+            }"
+            (click)="activeInactiveBusinessStatus(business)"
+            >{{ business.status }}</span
+          >
+        </td>
+        <td>
+          <div class="flex">
+            @if (appConfig.permissionEdit) {
+              <app-button [buttonType]="buttonType.EDIT" (click)="editBusiness(business)" />
+            }
+
+            @if (appConfig.permissionDelete) {
+              <app-button [buttonType]="buttonType.DELETE" (click)="deleteBusiness(business)" />
+            }
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="9">No Account Data Found.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  @if (filterDialog) {
+    <p-dialog
+      class="p-fluid"
+      [positionTop]="50"
+      [position]="'topright'"
+      showEffect="fade"
+      [header]="'Filter'"
+      [showHeader]="true"
+      [modal]="true"
+      [draggable]="false"
+      [style]="{ width: '354px', height: 'auto', top: '80px', right: '50px' }"
+      [closable]="true"
+      [(visible)]="filterDialog"
+    >
+      <ng-template pTemplate="content">
+        <hr />
+
+        <form [formGroup]="appConfig.filterForm">
+          <div class="grid grid-rows-1 gap-4 mt-3">
+            <div>
+              <p-floatlabel variant="on">
+                <input pInputText id="searchBuisness" formControlName="searchBuisness" autocomplete="off" class="w-full field p-2" />
+                <label for="searchBuisness">Business Allocation</label>
+              </p-floatlabel>
+            </div>
+            <div>
+              <p-floatlabel variant="on">
+                <input pInputText id="searchName" formControlName="searchName" autocomplete="off" class="w-full field p-2" />
+                <label for="searchName">Business Owner Name</label>
+              </p-floatlabel>
+            </div>
+          </div>
+        </form>
+      </ng-template>
+
+      <ng-template pTemplate="footer">
+        <div class="flex w-full justify-between">
+          <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+          <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+        </div>
+      </ng-template>
+    </p-dialog>
+  }
+
+  @if (configureDialog) {
+    <app-configure-dialog
+      [selectedData]="appConfig.filterPage.fields"
+      [configureList]="configureList"
+      [tableName]="tableName"
+      (onApplySelection)="applySelections($event)"
+      (onPopupHide)="configureDialog = false"
+    >
+    </app-configure-dialog>
+  }
+
+  @if (activeInactiveDialog) {
+    <p-dialog [(visible)]="activeInactiveDialog" header="Confirm" [draggable]="false" [modal]="true" [style]="{ width: '480px' }">
+      <div class="flex align-items-center pt-4">
+        <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+        <span *ngIf="activeInactiveBusiness"
+          >Are you sure you want to
+          {{ activeInactiveBusiness.status === 'active' ? 'deactive' : 'active' }}
+          <b>{{ activeInactiveBusiness.displayName }}</b>
+          ?</span
+        >
+      </div>
+      <ng-template pTemplate="footer">
+        <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="activeInactiveDialog = false" />
+        <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="confirmDelete()" />
+      </ng-template>
+    </p-dialog>
+  }
+
+  @if (addDialog) {
+    <p-dialog
+      class="p-fluid"
+      [header]="editData!.isEdit ? 'Edit Business Owner' : 'Add Business Owner'"
+      [showHeader]="true"
+      [modal]="true"
+      (onHide)="onCloseDialog(-1)"
+      [draggable]="false"
+      [(visible)]="addDialog"
+      [style]="{
+        minWidth: '300px',
+        maxWidth: '780px',
+        width: 'auto',
+        minHeight: '240px',
+        maxHeight: 'auto',
+        height: 'auto'
+      }"
+    >
+      <app-add-business [editData]="editData" [activeIndex]="1" (submit)="onCloseDialog($event)"></app-add-business>
+    </p-dialog>
+  }
+
+  @if (deleteBusinessDialog) {
+    <p-dialog [(visible)]="deleteBusinessDialog" header="Confirm" [modal]="true" [draggable]="false" [style]="{ width: '450px' }">
+      <div class="flex align-items-center pt-4">
+        <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+
+        @if (deleteOwnerId) {
+          <span
+            >Are you sure you want to delete <b>{{ deleteOwnerId.displayName }}</b
+            >?</span
+          >
+        }
+      </div>
+      <ng-template pTemplate="footer">
+        <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="deleteBusinessDialog = false" />
+        <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="confirmDelete()" />
+      </ng-template>
+    </p-dialog>
+  }
+</section>

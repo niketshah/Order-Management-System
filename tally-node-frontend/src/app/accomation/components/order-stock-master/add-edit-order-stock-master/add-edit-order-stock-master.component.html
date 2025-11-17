@@ -1,0 +1,68 @@
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="orderStockMasterForm" (submit)="onSubmit()">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <app-input [controlName]="getControlName('name')" label="Stock Name" type="text" name="name" />
+        </div>
+        <div>
+          <app-input [controlName]="getControlName('qty')" label="Quantity" type="number" name="qty" />
+        </div>
+        <div>
+          <app-input [controlName]="getControlName('unit')" label="Unit" type="text" name="unit" />
+        </div>
+        <div>
+          <app-input [controlName]="getControlName('rate')" label="Rate" type="number" name="rate" />
+        </div>
+      </div>
+
+      <!-- FILE UPLOAD -->
+
+      <div class="mt-4">
+        <label class="font-medium mb-2 block">Assets (Images / Videos)</label>
+        @if (modalData.mode !== 'view') {
+          <p-fileUpload
+            mode="advanced"
+            [auto]="false"
+            [multiple]="true"
+            accept="image/*,video/*"
+            (onSelect)="onFileSelected($event)"
+            (onClear)="clearFiles()"
+            chooseLabel="Browse"
+            class="w-full"
+            [showUploadButton]="false"
+          ></p-fileUpload>
+        }
+
+        <!-- PREVIEW EXISTING FILES with remove button -->
+        @if (modalData.mode !== 'add' && uploadedPreview.length) {
+          <div class="grid grid-cols-3 gap-4 mt-4">
+            @for (file of uploadedPreview; track $index) {
+              <div class="border rounded p-2 relative">
+                <!-- Remove button -->
+                @if (modalData.mode === 'edit') {
+                  <button class="absolute top-1 right-1 bg-red-500 text-white rounded px-2 py-1 text-xs" type="button" (click)="removeExistingFile($index)">X</button>
+                }
+
+                <!-- Image -->
+                @if (file.isImage) {
+                  <img [src]="file.url" class="h-24 w-full object-cover rounded" />
+                }
+
+                <!-- Video -->
+                @if (file.isVideo) {
+                  <video [src]="file.url" class="h-24 w-full rounded" controls></video>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="flex justify-between my-4">
+        <app-button [buttonType]="buttonType.POSITIVE" (click)="onSubmit()" [disabled]="modalData.mode == 'view'" tooltipText="Save" label="Save" />
+        <app-button [buttonType]="buttonType.NEGATIVE" (click)="onClose.emit()" label="Close" tooltipText="Close" />
+      </div>
+    </form>
+  </div>
+</div>

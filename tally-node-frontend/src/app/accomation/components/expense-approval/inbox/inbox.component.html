@@ -1,0 +1,445 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Expense Approval Inbox</span>
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.UPLOAD" (click)="uploadInvoice()" />
+            <app-button [buttonType]="buttonType.ADD" tooltipText="Add Manually" (click)="addInvoiceManually()" />
+          }
+          @if (appConfig.permissionDelete) {
+            <app-button [buttonType]="buttonType.DELETE" (click)="multipleDelete()" />
+          }
+          @if (appConfig.permissionDownload) {
+            <app-button [buttonType]="buttonType.DOWNLOAD" tooltipText="Download Files" (click)="downloadZip()" />
+          }
+          <app-button [buttonType]="buttonType.REFRESH" (click)="getExpenseApprovalData()" />
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="flex flex-wrap justify-between gap-2 mt-2 ml-2">
+          <div class="  ">
+            <app-input
+              label=""
+              [controlName]="getFilterFormControls('searchPartyName')"
+              [placeHolder]="'Filter by Party name'"
+              name="name"
+              [type]="'text'"
+              styleClass="!w-72 common-toolbar-searchbox-size"
+              (onValueInput)="onFilterFormSubmit()"
+              (onValueClear)="onFilterFormSubmit()"
+            >
+            </app-input>
+          </div>
+          <div class="!w-60">
+            <app-input-select
+              [controlName]="getFilterFormControls('categoryIds')"
+              valueKey="id"
+              key="name"
+              [options]="categoryData"
+              label=""
+              [placeHolder]="'Filter by Categories'"
+              name="name"
+              [type]="'multi-select'"
+              [selectAll]="false"
+              styleClass="!w-72 common-toolbar-searchbox-size"
+              (onValueChange)="onFilterFormSubmit()"
+              (onValueClear)="onFilterFormSubmit()"
+            >
+            </app-input-select>
+          </div>
+          <div class="!w-60">
+            <app-input-select
+              [controlName]="getFilterFormControls('approverIds')"
+              valueKey="id"
+              key="displayName"
+              [options]="expenseApprovalUsers"
+              label=""
+              [placeHolder]="'Filter by Approvers'"
+              name="name"
+              [type]="'multi-select'"
+              [selectAll]="false"
+              styleClass="!w-72 common-toolbar-searchbox-size"
+              (onValueChange)="onFilterFormSubmit()"
+              (onValueClear)="onFilterFormSubmit()"
+            >
+            </app-input-select>
+          </div>
+          <div class="!w-60">
+            <app-input-select
+              [controlName]="getFilterFormControls('categoryFilters')"
+              valueKey="value"
+              key="name"
+              [options]="categoryFilterData"
+              label=""
+              [placeHolder]="'Filter Records'"
+              name="name"
+              [type]="'multi-select'"
+              [selectAll]="false"
+              styleClass="!w-72 !h-9 mb-2"
+              (onValueChange)="onFilterFormSubmit()"
+              (onValueClear)="onFilterFormSubmit()"
+            >
+            </app-input-select>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="right">
+        <div class="p-toolbar-separator flex items-center">
+          <app-button [buttonType]="buttonType.CONFIG" (onClick)="configure()" />
+          <app-button [buttonType]="buttonType.FILTER" (click)="filter()" />
+        </div>
+      </ng-template>
+    </p-toolbar>
+
+    <p-table
+      #dt
+      [value]="filteredData"
+      [(selection)]="selectedRows"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="filteredData.length > 0"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      [first]="first"
+      (onSort)="onSort($event)"
+      [scrollable]="true"
+      scrollHeight="calc(100vh - 13rem)"
+      showGridlines
+      editMode="row"
+      stripedRows
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="selectAll" style="width: 3rem">
+            <p-tableHeaderCheckbox />
+          </th>
+          <th id="no">Sr No.</th>
+          <th id="fname" pSortableColumn="originalFileName">Filename<p-sortIcon field="originalFileName" class="!w-60" /></th>
+          <th id="invoiceDate" pSortableColumn="invoiceDate">Invoice Date<p-sortIcon field="invoiceDate" /></th>
+          <th id="pname" pSortableColumn="partyName">Party Name<p-sortIcon field="partyName" /></th>
+          @if (fieldContainsValue('category')) {
+            <th id="categoryName" pSortableColumn="categoryName">Category</th>
+          }
+          <th id="invoiceAmount" pSortableColumn="invoiceAmount">Invoice Amount<p-sortIcon field="invoiceAmount" /></th>
+          @if (fieldContainsValue('approveRejectBy')) {
+            <th id="approvedBy">Approved By/ Rejected By</th>
+          }
+          @if (fieldContainsValue('pendingApproval')) {
+            <th id="approvedBy">Pending Approval</th>
+          }
+          @if (fieldContainsValue('status')) {
+            <th id="status" pSortableColumn="processStatus">Status<p-sortIcon field="processStatus" /></th>
+          }
+          <th id="action">Action</th>
+          @if (fieldContainsValue('chat')) {
+            <th id="chat">Chat</th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-inbox let-rowIndex="rowIndex" let-editing="editing">
+        <tr [pEditableRow]="inbox" [formGroup]="expenseApprovalForm">
+          <td>
+            <p-tableCheckbox [value]="inbox"></p-tableCheckbox>
+          </td>
+          <td class="!text-center">{{ inbox.srNo }}</td>
+          <td class="!w-60">
+            @if (inbox.originalFileName) {
+              <a pTooltip="Preview Invoice" class="cursor-pointer text-primary" (click)="onPreview(inbox.S3BucketFileLocation, inbox.fileType)">{{
+                inbox.originalFileName || 'NA'
+              }}</a>
+            } @else {
+              <span class="text-black">Manually Added</span>
+            }
+          </td>
+
+          @if (inbox.invoiceDate && inbox.invoiceDate !== '0000-00-00') {
+            <td>
+              <p-cellEditor>
+                <ng-template #input>
+                  <app-table-input [controlName]="getControlName('invoiceDate')" type="date" label="" styleClass="!w-48" name="invoiceDate"></app-table-input>
+                </ng-template>
+                <ng-template #output>
+                  {{ inbox.invoiceDate | date: 'dd-MM-yyyy' }}
+                </ng-template>
+              </p-cellEditor>
+            </td>
+          } @else {
+            <td>-</td>
+          }
+
+          <td>
+            <p-cellEditor>
+              <ng-template #input>
+                <app-table-input [controlName]="getControlName('partyName')" type="text" label="" styleClass="!w-60" name="partyName"></app-table-input>
+              </ng-template>
+              <ng-template #output>
+                {{ inbox.partyName || 'NA' }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+          @if (fieldContainsValue('category')) {
+            <td>
+              <p-cellEditor>
+                <ng-template #input>
+                  <app-input-select
+                    [controlName]="getControlName('categoryId')"
+                    [options]="categories"
+                    label=""
+                    styleClass="!w-48"
+                    name="invoiceAmount"
+                    key="name"
+                    valueKey="id"
+                  ></app-input-select>
+                </ng-template>
+                <ng-template #output>
+                  {{ inbox.categoryName || '-' }}
+                </ng-template>
+              </p-cellEditor>
+            </td>
+          }
+          <td class="!text-right">
+            <p-cellEditor>
+              <ng-template #input>
+                <app-table-input [controlName]="getControlName('invoiceAmount')" type="currency" label="" styleClass="!w-48" name="invoiceAmount"></app-table-input>
+              </ng-template>
+              <ng-template #output>
+                {{ inbox.invoiceAmount ?? 0 | formatDecimal }}
+              </ng-template>
+            </p-cellEditor>
+          </td>
+          @if (fieldContainsValue('approveRejectBy')) {
+            <td>
+              <div class="flex justify-between items-center cursor-pointer">
+                <div>
+                  {{ inbox.approvedByNames || '-' }}
+                </div>
+                @if (inbox.approvedBy && inbox.approvedBy.length) {
+                  <app-button [buttonType]="buttonType.INFO" (onClick)="showPopover($event, inbox, 'approvedBy')" />
+                }
+              </div>
+            </td>
+          }
+          @if (fieldContainsValue('pendingApproval')) {
+            <td>
+              {{ inbox.pendingApproverNames || '-' }}
+            </td>
+          }
+          @if (fieldContainsValue('status')) {
+            <td>
+              <div class="flex items-center justify-between">
+                <app-status [value]="inbox.processStatus" />
+                <div class="flex gap-2">
+                  @if (inbox.isDuplicate) {
+                    <app-button [buttonType]="buttonType.DUPLICATE" tooltipText="Duplicate Invoice" [hideAutoLoading]="true" />
+                  }
+                  @if (inbox.jobId && inbox.jobStatus === 'processing' && (inbox.createdAt | showAfter)) {
+                    <app-button [buttonType]="buttonType.REFRESH" (click)="onJobSync(inbox.jobId)" />
+                  }
+                  <app-button [buttonType]="buttonType.INFO" (onClick)="showPopover($event, inbox, 'info')" />
+                </div>
+              </div>
+            </td>
+          }
+          <td>
+            <div class="flex gap-2">
+              @if (inbox.canTakeAction && appConfig.permissionApprove && !editing! && !isEditColumn) {
+                <app-button [buttonType]="buttonType.APPROVE" (click)="statusChange(inbox, expenseApprovalProcessStatus.APPROVED)" />
+                <app-button [buttonType]="buttonType.REJECT" (click)="statusChange(inbox, expenseApprovalProcessStatus.REJECTED)" />
+              }
+              @if (appConfig.permissionEdit && !editing && !isEditColumn && inbox.isEditable) {
+                <app-button [buttonType]="buttonType.EDIT" pInitEditableRow (click)="onRowEditInit(inbox)" />
+              }
+              @if (editing) {
+                <app-button [buttonType]="buttonType.SAVE" (click)="onRowEditSave()" />
+                <app-button [buttonType]="buttonType.CANCEL" (click)="onRowEditCancel(inbox)" />
+              }
+            </div>
+          </td>
+          @if (fieldContainsValue('chat')) {
+            <td>
+              <div class="flex items-center justify-between">
+                <app-button [buttonType]="buttonType.CHAT" (click)="chat(inbox)" />
+                <app-event-list-button [refId]="inbox.id" [refName]="eventRefName.EXPENSE_APPROVAL"></app-event-list-button>
+              </div>
+            </td>
+          }
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="16">No Inbox Data found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+
+  @if (previewDisplay) {
+    <p-dialog header="File Preview" [(visible)]="previewDisplay" modal="modal" [style]="{ width: '980px' }" [draggable]="false" [modal]="true" [closable]="true">
+      @if (previewType === 'pdf') {
+        <ng-container>
+          <iframe [src]="pdfUrl" class="mt-4" title="document" style="width: 100%; height: 70vh"></iframe>
+        </ng-container>
+      } @else if (previewType === 'image') {
+        <ng-container>
+          <img [src]="imageUrl" alt="document" class="mt-4" style="width: 100%; height: auto" />
+        </ng-container>
+      }
+    </p-dialog>
+  }
+}
+
+<p-popover #op appendTo="body">
+  @if (popUpInfo) {
+    <div class="flex flex-col justify-start">
+      @if (popUpInfo.popupType === 'info') {
+        <div>
+          <span
+            >Uploaded By: <strong>{{ popUpInfo.selectedExpenseApproval?.createdByName }}</strong>
+          </span>
+        </div>
+        <div>
+          <span
+            >Date: <strong>{{ popUpInfo.selectedExpenseApproval?.createdAt | date: 'dd-MM-yyyy' }}</strong></span
+          >
+        </div>
+      } @else if (popUpInfo.popupType === 'approvedBy' && popUpInfo.selectedExpenseApproval?.approvedBy?.length) {
+        <div>
+          @for (approved of popUpInfo.selectedExpenseApproval?.approvedBy; track $index) {
+            <div>
+              <strong>{{ approved.name }}</strong> - <app-status [value]="approved.status" /> <br />
+              <span>Remarks: {{ approved.remarks }}</span>
+            </div>
+          }
+        </div>
+      } @else if (popUpInfo.popupType === 'error') {
+        <div>
+          <span
+            >Error: <strong>{{ popUpInfo.selectedExpenseApproval?.errorMsg }}</strong>
+          </span>
+        </div>
+      }
+    </div>
+  }
+</p-popover>
+
+@if (showUploadDialog) {
+  <app-upload-invoice invoice="expense-approval" (submit)="onUploadInvoiceSubmit($event)" [uploadInvoiceFlag]="showUploadDialog" />
+}
+
+<p-dialog class="p-fluid" [(visible)]="modalData.showModal" [header]="modalData.modalHeader" [modal]="true" [draggable]="false" [style]="{ width: '60rem' }">
+  @if (modalData.showModal) {
+    <app-expense-approval-transaction [modalData]="modalData" (onClose)="onclose()" />
+  }
+</p-dialog>
+
+@if (chatConfig.display) {
+  <app-chat-dialog (dialogClosed)="onDialogClosed($event)" [chatConfig]="chatConfig" />
+}
+
+<p-dialog
+  class="p-fluid"
+  [positionTop]="50"
+  [position]="'topright'"
+  showEffect="fade"
+  [header]="'Filter'"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '450px', height: 'auto', top: '80px', right: '50px' }"
+  [closable]="true"
+  [(visible)]="filterDialog"
+>
+  <ng-template pTemplate="content">
+    <hr />
+    <form [formGroup]="appConfig.filterForm">
+      <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+        <div class="flex gap-x-1 justify-between">
+          <app-input
+            bodyClass="py-3"
+            label="Invoice Date (From)"
+            styleClass="max-w-56"
+            [maxDate]="getFormControls('searchInvoiceToDate').value"
+            [controlName]="getFormControls('searchInvoiceFromDate')"
+            type="date"
+            name="searchInvoiceFromDate"
+          />
+          <app-input
+            bodyClass="py-3"
+            label="Invoice Date (To)"
+            styleClass="max-w-56"
+            [minDate]="getFormControls('searchInvoiceFromDate').value"
+            [controlName]="getFormControls('searchInvoiceToDate')"
+            type="date"
+            name="searchInvoiceToDate"
+          />
+        </div>
+        <div class="flex gap-x-1 justify-between">
+          <app-input
+            bodyClass="py-3"
+            label="Invoice Amount (From)"
+            styleClass="max-w-56"
+            [max]="getFormControls('searchToInvoiceAmount').value ?? undefined"
+            [min]="0"
+            [controlName]="getFormControls('searchFromInvoiceAmount')"
+            type="currency"
+            name="searchFromBaseTotal"
+          />
+          <app-input
+            bodyClass="py-3"
+            label="Invoice Amount (To)"
+            styleClass="max-w-56"
+            [min]="getFormControls('searchFromInvoiceAmount').value ?? 0"
+            [controlName]="getFormControls('searchToInvoiceAmount')"
+            type="currency"
+            name="searchToBaseTotal"
+          />
+        </div>
+      </div>
+    </form>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between w-full">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog class="p-fluid" [(visible)]="modalRemarks.showModal" [header]="modalRemarks.modalHeader" [modal]="true" [draggable]="false" [style]="{ width: '35rem' }">
+  @if (modalRemarks.showModal) {
+    <textarea pTextarea id="over_label" [(ngModel)]="remarks" required class="h-full w-full" rows="3" style="resize: none" [autoResize]="true"></textarea>
+
+    <div class="flex justify-between mt-3">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="Cancel" tooltipText="Cancel" (click)="onCancelRemarks()" />
+      <app-button
+        [buttonType]="buttonType.POSITIVE"
+        [label]="expenseApprovalProcessStatus.APPROVED == modalRemarks.editInfo?.status ? 'Approve' : 'Reject'"
+        tooltipText="Submit"
+        (click)="onSubmitRemarks()"
+      />
+    </div>
+  }
+</p-dialog>
+
+@if (configureDialog) {
+  <app-configure-dialog
+    [selectedData]="appConfig.filterPage.fields"
+    [configureList]="configureList"
+    [tableName]="tableName.EXPENSE_APPROVAL_INBOX"
+    (onApplySelection)="applySelections($event)"
+    (onPopupHide)="configureDialog = false"
+  >
+  </app-configure-dialog>
+}

@@ -1,0 +1,141 @@
+<p-dialog
+  class="p-fluid"
+  header="Invoice Setup"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{
+    minWidth: '30%',
+    maxWidth: '90%',
+    width: 'auto',
+    minHeight: '240px',
+    maxHeight: 'auto',
+    height: 'auto'
+  }"
+  [closable]="true"
+  [(visible)]="isDialogVisible"
+  (onHide)="onCloseDialog()"
+>
+  <ng-template pTemplate="content">
+    <section class="px-4 py-1">
+      <p-panel header="Series" class="px-1">
+        <ng-template #icons>
+          @if (!_formService.isReadonly) {
+            <th id="action" class="!w-14">
+              <app-button [buttonType]="buttonType.ADD" (click)="addNewItem()" tooltipText="Add New Item" />
+            </th>
+          }
+        </ng-template>
+        <p-table [value]="invoiceSetupSeries.controls" dataKey="value.id" rowExpandMode="single" [scrollable]="true" scrollHeight="350px">
+          <ng-template pTemplate="header">
+            <tr>
+              <th id="voucherType" class="!w-32">Voucher Type</th>
+              <th id="voucherSeries" class="!w-32">Voucher Series</th>
+              <th id="gstRegistration" class="!w-48">Gst Registration</th>
+              <th id="companyGSTIN" class="!w-36">Company GSTIN</th>
+              <th id="address" class="!w-42">Address 1</th>
+              <th id="address" class="!w-42">Address 2</th>
+              <th id="city" class="!w-42">City</th>
+              <th id="state" class="!w-42">State</th>
+              <th id="pinCode" class="!w-42">Pin Code</th>
+              <th id="phoneNo" class="!w-36">Phone No</th>
+              <th id="email" class="!w-28">Email Id</th>
+              <th id="termsAndCondition" class="!w-28">General Terms and Conditions</th>
+              @if (!_formService.isReadonly) {
+                <th id="action" class="!w-14">Action</th>
+              }
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item let-i="rowIndex" let-expanded="expanded">
+            <tr [formGroup]="item" class="align-top">
+              <td>
+                <app-ledger-select
+                  [ledgerNameControl]="item.get('voucherType')"
+                  [ledgerGUIDControl]="item.get('voucherTypeGUID')"
+                  valueKey="guid"
+                  key="purchaseVoucherType"
+                  [options]="voucherTypeData"
+                  label=""
+                  name="voucherType"
+                  styleClass="!w-52"
+                  [floatLabel]="true"
+                  (onValueChange)="onVoucherTypeChange($event, i)"
+                />
+              </td>
+              <td>
+                <app-input-select
+                  [controlName]="item.get('voucherSeries')"
+                  valueKey="name"
+                  key="name"
+                  styleClass="!w-52"
+                  [options]="voucherNumberSerialData[i]"
+                  label=""
+                  name="voucherSeries"
+                ></app-input-select>
+              </td>
+              <td>
+                <app-ledger-select
+                  [ledgerNameControl]="item.get('gstRegistration')"
+                  [ledgerGUIDControl]="item.get('gstRegistrationGUID')"
+                  valueKey="guid"
+                  key="name"
+                  [options]="gstRegistrationData"
+                  label="Gst Registration"
+                  name="gstRegistration"
+                  styleClass="!w-48"
+                  (onValueChange)="onGstRegistrationChange($event, i)"
+                />
+              </td>
+              <td>
+                <app-table-input label="Company GSTIN" [controlName]="item.get('companyGSTIN')" styleClass="!w-36" type="text_with_length" [maxLength]="15" [minLength]="15" />
+              </td>
+
+              <td>
+                <app-table-input type="text" label="Address 1" [controlName]="item.get('address1')" styleClass="!w-42" />
+              </td>
+              <td>
+                <app-table-input type="text" label="Address 2" [controlName]="item.get('address2')" styleClass="!w-42" />
+              </td>
+              <td>
+                <app-table-input type="text" label="City" [controlName]="item.get('city')" styleClass="!w-42" />
+              </td>
+              <td>
+                <app-input-select
+                  [controlName]="item.get('companyStateId')"
+                  [options]="stateData"
+                  valueKey="id"
+                  key="name"
+                  [styleClass]="'max-w-56'"
+                  [selectAll]="false"
+                  label="State"
+                  name="companyState"
+                ></app-input-select>
+              </td>
+              <td>
+                <app-table-input type="number" label="Pin Code" [controlName]="item.get('pinCode')" styleClass="!w-28 " [maxLength]="6" />
+              </td>
+              <td>
+                <app-table-input type="tel" label="Phone No" [minLength]="10" [maxLength]="10" [controlName]="item.get('phoneNo')" styleClass="!w-36" />
+              </td>
+              <td>
+                <app-table-input type="text" label="Email" [controlName]="item.get('email')" styleClass="!w-32 " />
+              </td>
+
+              <td>
+                <app-table-input type="textarea" label="General Terms and Conditions" [controlName]="item.get('termsAndCondition')" [autoResize]="false" styleClass="!w-58" />
+              </td>
+              @if (!_formService.isReadonly) {
+                <td class="!w-14">
+                  <app-button [buttonType]="buttonType.REMOVE" (click)="removeItem(i)" tooltipText="Remove Item" />
+                </td>
+              }
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-panel>
+    </section>
+    <div class="flex justify-center mt-4">
+      <app-button [buttonType]="buttonType.SUBMIT" label="Save" (click)="onSubmit()" />
+    </div>
+  </ng-template>
+</p-dialog>

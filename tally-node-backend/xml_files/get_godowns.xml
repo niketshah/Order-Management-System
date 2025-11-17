@@ -1,0 +1,55 @@
+<ENVELOPE>
+    <HEADER>
+        <VERSION>1</VERSION>
+        <TALLYREQUEST>Export</TALLYREQUEST>
+        <TYPE>Data</TYPE>
+        <ID>List of Godowns</ID>
+    </HEADER>
+    <BODY>
+        <DESC>
+            <TDL>
+                <TDLMESSAGE>
+                    <REPORT NAME="List of Godowns">
+                        <FORMS>List of Godowns</FORMS>
+                    </REPORT>
+                    <FORM NAME="List of Godowns">
+                        <TOPPARTS>List of Godowns</TOPPARTS>
+                    </FORM>
+                    <PART NAME="List of Godowns">
+                        <TOPLINES>List of Godowns</TOPLINES>
+                        <REPEAT>List of Godowns : Collection of All Godown</REPEAT>
+                        <SCROLLED>Vertical</SCROLLED>
+                    </PART>
+                    
+                    <!-- Line acts as GODOWN wrapper -->
+                    <LINE NAME="List of Godowns">
+                        <LEFTFIELDS>List of Godowns, List of GodownParent, List of GUID</LEFTFIELDS>
+                        <XMLTAG>GODOWN</XMLTAG>
+                    </LINE>
+                    
+                    <!-- Godown Name -->
+                    <FIELD NAME="List of Godowns">
+                        <SET>$Name</SET>
+                        <XMLTAG>NAME</XMLTAG>
+                    </FIELD>
+                    
+                    <!-- Godown Parent -->
+                    <FIELD NAME="List of GodownParent">
+                        <SET>if $$IsEqual:$Parent:$$SysName:Primary then "" else $Parent</SET>
+                        <XMLTAG>PARENT</XMLTAG>
+                    </FIELD>
+                    
+                    <!-- Godown GUID -->
+                    <FIELD NAME="List of GUID">
+                        <SET>$GUID</SET>
+                        <XMLTAG>GUID</XMLTAG>
+                    </FIELD>
+                    
+                    <COLLECTION NAME="Collection of All Godown">
+                        <TYPE>Godown</TYPE>
+                    </COLLECTION>
+                </TDLMESSAGE>
+            </TDL>
+        </DESC>
+    </BODY>
+</ENVELOPE>

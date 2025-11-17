@@ -1,0 +1,36 @@
+<section>
+  <div class="grid gap-4 mt-5">
+    <section class="col-12">
+      <h2 class="mt-4 ml-3 text-xl font-medium">Active Plans</h2>
+    </section>
+    @if (!activeCards.length) {
+      <section class="m-auto mt-4">
+        <h2 class="mt-4 text-xl font-medium">No Active Plans Found!</h2>
+      </section>
+    }
+
+    <div class="grid grid-cols-4 gap-4">
+      @for (card of activeCards; track $index) {
+        <app-plan-card [card]="card" planStatus="active" />
+      }
+    </div>
+  </div>
+
+  <div class="grid gap-4 mt-5">
+    <section class="col-12">
+      <h2 class="mt-4 ml-3 text-xl font-medium">Expired Plans</h2>
+    </section>
+
+    @if (!expireCards.length) {
+      <section class="m-auto mt-4">
+        <h2 class="mt-4 text-xl font-medium">No Plans Found!</h2>
+      </section>
+    }
+
+    <div class="grid grid-cols-4 gap-4">
+      @for (card of expireCards; track $index) {
+        <app-plan-card [card]="card" planStatus="expired" />
+      }
+    </div>
+  </div>
+</section>

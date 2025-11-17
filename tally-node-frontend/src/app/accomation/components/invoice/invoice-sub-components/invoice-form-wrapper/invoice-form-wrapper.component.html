@@ -1,0 +1,26 @@
+<section>
+  <form [formGroup]="_formService.invoiceForm">
+    <app-invoice-header />
+    <app-button-tabs [options]="options" [control]="_formService.getControls('invoiceType')" class="sticky top-0 z-10 bg-white" />
+    <div class="my-1">
+      <app-invoice-basic-details />
+    </div>
+    <div class="my-1">
+      <app-invoice-item-details />
+    </div>
+    <div class="my-1">
+      <app-invoice-additional-details />
+    </div>
+    <div class="my-1">
+      <app-invoice-tcs-details />
+    </div>
+    <div class="flex my-2 gap-2">
+      <div class="w-1/2">
+        <app-other-details />
+      </div>
+      <div class="w-1/2">
+        <app-invoice-remarks />
+      </div>
+    </div>
+  </form>
+</section>

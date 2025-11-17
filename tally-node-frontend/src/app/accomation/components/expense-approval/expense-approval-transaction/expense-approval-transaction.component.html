@@ -1,0 +1,78 @@
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="expenseApprovalForm" (ngSubmit)="onSubmit()">
+      <div class="grid grid-cols-2 gap-4">
+        <app-input-select type="select" label="Category" [options]="categories" valueKey="id" key="name" [controlName]="getControlName('categoryId')" name="name" />
+        <app-input label="Invoice Date" [controlName]="getControlName('invoiceDate')" name="invoiceDate" type="date" />
+        <app-input label="Party Name" [controlName]="getControlName('partyName')" name="partyName" type="text" />
+        <app-input label="Invoice Amount" [controlName]="getControlName('invoiceAmount')" name="invoiceAmount" type="currency" />
+        <app-button [buttonType]="buttonType.CUSTOM_LINK" (click)="onAdd()" [label]="'Attach References'" />
+      </div>
+      <div class="flex justify-center my-4">
+        <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" [label]="'Save'" />
+      </div>
+    </form>
+  </div>
+</div>
+
+<p-dialog
+  class="p-fluid"
+  [(visible)]="uploadModalData.showModal"
+  [header]="uploadModalData.modalHeader"
+  [modal]="true"
+  [appendTo]="'body'"
+  [draggable]="false"
+  [style]="{ width: '60rem' }"
+>
+  @if (uploadModalData.showModal) {
+    <div class="card">
+      <div class="card-body">
+        <div enctype="multipart/form-data">
+          <div class="grid grid-cols-1 gap-4">
+            <div>
+              <p-fileupload name="myfile[]" [multiple]="false" accept="image/*, .pdf" (onSelect)="onSelectedFiles($event)">
+                <ng-template #header let-files let-chooseCallback="chooseCallback" let-clearCallback="clearCallback" let-uploadCallback="uploadCallback">
+                  <div class="flex w-full flex-col items-center gap-4">
+                    <div
+                      class="flex items-center justify-center flex-col hover:text-gray-950 hover:cursor-pointer hover:scale-105"
+                      (keypress)="choose($event, chooseCallback)"
+                      (click)="choose($event, chooseCallback)"
+                    >
+                      <i class="pi pi-cloud-upload !border-2 !rounded-full !p-8 !text-4xl"></i>
+                      <p class="mt-2 mb-0">Click here to Choose Files</p>
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template #empty>
+                  <div class="flex items-center justify-center flex-col h-24">
+                    <p>Drag and drop files here</p>
+                  </div>
+                </ng-template>
+                <!-- <ng-template #content let-uploadedFiles="uploadedFiles" let-removeFileCallback="removeFileCallback" let-removeUploadedFileCallback="removeUploadedFileCallback">
+              @if (this.companyForm.controls.file) {
+                <div class="file-list mt-4 space-y-4">
+                  <div class="file-card bg-white shadow rounded-md p-4 border border-gray-200 flex items-center justify-between">
+                    <div class="flex items-center space-x-4" tooltipPosition="bottom" pTooltip="Preview">
+                      <div class="file-details text-start">
+                        <div class="text-gray-700 font-medium">{{ companyForm.controls.file.value?.name }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </ng-template> -->
+              </p-fileupload>
+              @if (!file) {
+                <div class="error">File is required</div>
+              }
+
+              <div class="flex justify-center my-4">
+                <app-button [buttonType]="buttonType.SUBMIT" (click)="onSaveImage()" [label]="'Save'" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</p-dialog>

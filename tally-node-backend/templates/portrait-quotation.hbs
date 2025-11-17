@@ -1,0 +1,503 @@
+<html lang='en'>
+
+<head>
+  <meta charset='UTF-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+  <title>Quotation Form</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f9fa;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 15px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .company-info h1 {
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    .company-details {
+      font-size: 11px;
+    }
+
+    .company-details label {
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    .quotation-button {
+      background: #5b9bd5;
+      color: white;
+      padding: 6px 15;
+      border: none;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .client-section {
+      background: #e8f3ff;
+      padding: 10px 10px;
+      margin-bottom: 5px;
+      border-radius: 6px;
+      border: 1px solid #d1e7ff;
+    }
+
+    .client-grid {
+      display: flex;
+      justify-content: space-between;
+      gap: 50px;
+    }
+
+    .client-grid .left-column {
+      flex: 1.5;
+    }
+
+    .client-grid .right-column {
+      flex: 1;
+    }
+
+    .left-column .field-row label {
+      min-width: 140px;
+    }
+
+    .right-column .field-row label {
+      min-width: 70px;
+    }
+
+    .client-grid>div {
+      flex: 1;
+    }
+
+    .field-row {
+      display: flex;
+      margin-bottom: 6px;
+      font-size: 10px;
+    }
+
+    .field-row label {
+      min-width: 140px;
+      display: flex;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+
+    .field-row .line {
+      flex: 1;
+      border-bottom: none;
+      padding-bottom: 0;
+      font-size: 11px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border: 1px solid #999;
+      padding: 5px;
+      text-align: left;
+    }
+
+    th {
+      background: #5b9bd5;
+      color: white;
+      font-weight: 600;
+      font-size: 10px;
+    }
+
+    .product-table tr:not(:first-child) {
+      height: 35px;
+    }
+
+    .total-row {
+      background: #f0f8ff;
+      font-weight: 600;
+    }
+
+    .additional-table {
+      margin-bottom: 25px;
+    }
+
+    .additional-table tr:not(:first-child) {
+      height: 35px;
+    }
+
+    .bottom-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    .amount-words {
+      border: 1px solid #999;
+      padding: 5px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .amount-words label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      display: block;
+      color: #333;
+      font-size: 12px;
+    }
+
+    .amount-words .content {
+      height: 60px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      font-size: 10px;
+      padding: 2px;
+    }
+
+    .terms-section {
+      border: 1px solid #999;
+      padding: 8px;
+      border-radius: 4px;
+    }
+
+    .terms-section label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      display: block;
+      color: #333;
+      font-size: 12px;
+    }
+
+    .term-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .term-item ol li {
+      margin-left: 12px;
+    }
+
+    .term-item .line {
+      flex: 1;
+      border-bottom: 1px solid #999;
+      height: 1px;
+    }
+
+    .summary-table {
+      margin-bottom: 20px;
+    }
+
+    .summary-table .summary-row {
+      background: #f8f9fa;
+      font-weight: 600;
+    }
+
+    .summary-table .total-final {
+      background: #5b9bd5;
+      color: white;
+      font-weight: bold;
+    }
+
+    .signature-box {
+      border: 1px solid #999;
+      padding: 15px;
+      height:
+        100px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding:
+          20px;
+      }
+
+      .header {
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .client-grid,
+      .bottom-section {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      th,
+      td {
+        padding:
+          4px;
+      }
+    }
+
+    .text-left {
+      text-align: left;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .f10 {
+      font-size: 10px !important;
+    }
+
+    .line-clamp {
+      line-clamp: 1;
+    }
+  </style>
+</head>
+
+<body>
+  <div class='container'>
+
+    <div class='header'>
+      <div class='company-info'>
+        <h3>{{company.businessName}}</h3>
+
+        <div class='company-details'>
+          <label>GSTIN:</label>
+          <span>{{companyGSTIN}}</span>
+        </div>
+
+        <div class='company-details'>
+          <label>Address:</label>
+          <span>{{companyAdd}}</span>
+        </div>
+
+        <div class='company-details'>
+          <label>Mobile:</label>
+          <span>{{companyPhone}}</span>
+        </div>
+
+        <div class='company-details'>
+          <label>Email:</label>
+          <span>{{companyEmail}}</span>
+        </div>
+      </div>
+
+      <button class='quotation-button'>QUOTATION</button>
+    </div>
+
+
+    <!-- Client Details Section -->
+    <div class='client-section'>
+      <div class='quotation-header text-left' style='font-weight: 600; font-size: 16px; margin-bottom: 20px'>Quotation
+        To</div>
+      <div class='client-grid'>
+        <div class="left-column">
+          <div class='field-row'>
+            <label>Name: </label>
+            <div><span>{{partyName}}</span></div>
+          </div>
+
+          <div class='field-row'>
+            <label>Company Contact:</label>
+            <div><span>{{partyPhone}}</span></div>
+          </div>
+          <div class='field-row'>
+            <label>Company Email:</label>
+            <div><span>{{partyEmail}}</span></div>
+          </div>
+          <div class='field-row'>
+            <label>Company GSTIN: </label>
+            <div><span>{{partyGSTIN}}</span></div>
+          </div>
+        </div>
+        <div class="right-column">
+          <div class='field-row'>
+            <label>No: </label>
+            <div><span>{{quotationNo}}</span></div>
+          </div>
+          <div class='field-row'>
+            <label>Date:</label>
+            <div><span>{{quotationDate}}</span></div>
+          </div>
+          <div class='field-row'>
+            <label>Valid Upto:</label>
+            <div><span class="mr-3">{{validUpto}}</span></div>
+          </div>
+        </div>
+      </div>
+      <div class='field-row'>
+        <label>Company Address:</label>
+        <div><span>{{partyAddress}}</span></div>
+      </div>
+    </div>
+
+    <!-- Product Table -->
+    <table class='product-table'>
+      <thead>
+        <tr>
+          <th>Sr No</th>
+          <th>Product Name</th>
+          <th>Description</th>
+          <th>HSN Code</th>
+          <th>Qty</th>
+          <th>Unit</th>
+          <th>Rate</th>
+          <th>Discount</th>
+          <th>Amount</th>
+          <th>GST %</th>
+          <th>GST Amount</th>
+          <th>Total Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each quotationItemDetails}}
+
+        <tr>
+          <td class='f10'>{{index}}</td>
+          <td class='f10'>{{itemName}}</td>
+          <td class='f10 line-clamp'>{{description}}</td>
+          <td class='f10'>{{hsnSacCode}}</td>
+          <td class='f10'>{{formatDecimal quantity 4}}</td>
+          <td class='f10'>{{stockItemUnit}}</td>
+          <td class='f10 text-right'>{{formatDecimal rate 2}}</td>
+          <td class='f10 text-right'>{{formatDecimal discount 2}}</td>
+          <td class='f10 text-right'>{{formatDecimal amount 2}}</td>
+          <td class='f10'>{{formatDecimal GSTRate 2}} %</td>
+          <td class='f10 text-right'>{{formatDecimal GSTAmount 2}}</td>
+          <td class='f10 text-right'>{{formatDecimal subTotal 2}}</td>
+        </tr>
+
+        {{/each}}
+        <tr class='total-row' style='height: 20px;'>
+          <td colspan='8' class='f10 text-right'><strong>Total</strong></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td class='f10 text-right'><strong>{{formatDecimal itemSubTotal 2}}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Additional Details Table -->
+    <table class='additional-table'>
+      <thead>
+        <tr>
+          <th>Sr.No</th>
+          <th>Product/Charge Name</th>
+          <th>Amount</th>
+          <th>GST %</th>
+          <th>Gst Amount</th>
+          <th>Total Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each quotationAddItemDetails}}
+        <tr>
+          <td>{{index}}</td>
+          <td class='f10'>{{additionalItemName}}</td>
+          <td class='f10 text-right'>{{formatDecimal amount 2}}</td>
+          <td class='f10 text-right'>{{formatDecimal GSTRate 2}} %</td>
+          <td class='f10 text-right'>{{formatDecimal GSTAmount 2}}</td>
+          <td class='f10 text-right'>{{formatDecimal subTotal 2}}</td>
+        </tr>
+        {{/each}}
+        <tr class='total-row'>
+          <td colspan='3' class='f10 text-right'><strong>Total</strong></td>
+          <td></td>
+          <td></td>
+          <td class='f10 text-right'><strong>{{formatDecimal addItemSubTotal 2}}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Bottom Section -->
+    <div class='bottom-section'>
+      <!-- Left Column -->
+      <div>
+        <!-- Amount in Words -->
+        <div class='amount-words'>
+          <label>Amount in words,</label>
+          <div class='content'>{{grandTotalInWord}}</div>
+        </div>
+
+        <!-- Terms and Conditions -->
+        <div class='terms-section'>
+          <label>Terms and Conditions :</label>
+          <div class='term-item'>
+            <ol style='font-size: 10px;'>
+              {{{splitLines companyTermsAndCondition}}}
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <!-- Summary Table -->
+        <table class='summary-table'>
+          <tbody>
+            <tr class='summary-row'>
+              <td class='f10'><strong>Sub Total</strong></td>
+              <td class='f10 text-right'>{{formatDecimal subTotal 2}}</td>
+            </tr>
+            <tr class='summary-row'>
+              <td class='f10'><strong>Total CGST</strong></td>
+              <td class='f10 text-right'>{{formatDecimal CGST 2}}</td>
+            </tr>
+            <tr class='summary-row'>
+              <td class='f10'><strong>Total SGST</strong></td>
+              <td class='f10 text-right'>{{formatDecimal SGST 2}}</td>
+            </tr>
+            <tr class='summary-row'>
+              <td class='f10'><strong>Total IGST</strong></td>
+              <td class='f10 text-right'>{{formatDecimal IGST 2}}</td>
+            </tr>
+            <tr class='summary-row'>
+              <td class='f10'><strong>Round Off</strong></td>
+              <td class='f10 text-right'>{{roundOff roundOfAmount 2}}</td>
+            </tr>
+            <tr class='total-final'>
+              <td class='f10'><strong>Total</strong></td>
+              <td class='f10 text-right'>{{formatDecimal grandTotal 2}}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Seal & Signature -->
+        <div class='signature-box'>Seal & Signature</div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

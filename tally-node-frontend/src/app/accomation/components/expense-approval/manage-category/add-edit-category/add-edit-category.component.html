@@ -1,0 +1,130 @@
+<div class="card !p-4">
+  <div class="card-body">
+    <form [formGroup]="categoryForm" (ngSubmit)="onSaveCategory()">
+      <div class="mb-2">
+        <div class="flex mb-4">
+          <div class="!w-full">
+            <app-input label="Name" [controlName]="getControlName('name')" name="name" type="text" />
+          </div>
+          <div class="!w-full pl-10">
+            <app-input
+              type="checkbox"
+              name="email"
+              label="All User"
+              [controlName]="getControlName('isAllUserAccess')"
+              (onValueChange)="onIsAllUserCheckboxChange($event.checked)"
+              styleClass="!w-36"
+            />
+          </div>
+        </div>
+
+        <div class="flex">
+          <div class="border-r-5 border-indigo-500 !w-full">
+            @if (partyLedgerData && partyLedgerData.length) {
+              <app-input-select
+                [controlName]="getControlName('partyLedgers')"
+                valueKey="guid"
+                key="ledger"
+                [options]="partyLedgerData"
+                label="Set Party"
+                name="partyLedger"
+                [type]="'multi-select'"
+                [selectAll]="false"
+                (onValueChange)="onSelectPartyLedger($event.value)"
+                (onValueClear)="onSelectPartyLedger([])"
+              >
+              </app-input-select>
+            }
+
+            <hr class="my-4" />
+
+            @if (categoryPartyLedgerMapping && categoryPartyLedgerMapping.length) {
+              <p-table [value]="categoryPartyLedgerMapping" scrollHeight="300px" showGridlines stripedRows>
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th id="approver" class="!w-40">Party Ledger</th>
+                    <th id="approver" class="!w-40">Party Gst</th>
+                    <th id="action" class="!w-10">Action</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-item let-i="rowIndex">
+                  <tr>
+                    <td>
+                      {{ item.partyLedger }}
+                    </td>
+                    <td>
+                      {{ item.partyGSTIN }}
+                    </td>
+                    <td>
+                      <app-button styleClass="!w-10" [buttonType]="buttonType.DELETE" (onClick)="removeMappingParties(item.partyLedgerGUID)" />
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            }
+          </div>
+
+          <p-divider layout="vertical" />
+
+          <!-- list uploader -->
+          <div class="!w-full">
+            <app-input-select
+              [controlName]="getControlName('uploaderUserIds')"
+              valueKey="id"
+              key="displayName"
+              [options]="uploaderUserData"
+              label="Set Allowed Users"
+              name="uploaderUserIds"
+              [type]="'multi-select'"
+              [selectAll]="false"
+              (onValueChange)="onSelectUploader($event.value)"
+              (onValueClear)="onSelectUploader([])"
+            >
+            </app-input-select>
+            <hr class="my-4" />
+
+            @if (categoryUploaderUserMapping && categoryUploaderUserMapping.length) {
+              <p-table [value]="categoryUploaderUserMapping" scrollHeight="300px" showGridlines stripedRows>
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th id="approver" class="!w-40">User</th>
+                    <th id="approver" class="!w-40">User Role</th>
+                    <th id="action" class="!w-10">Action</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-item let-i="rowIndex">
+                  <tr>
+                    <td>
+                      {{ item.userName }}
+                    </td>
+                    <td>
+                      @for (role of item.userRole; track $index) {
+                        <span
+                          >{{ role }}
+                          @if ($index > 0) {
+                            <span>,</span>
+                          }
+                        </span>
+                      }
+                    </td>
+                    <td>
+                      <app-button styleClass="!w-10" [buttonType]="buttonType.DELETE" (onClick)="removeMappingUploader(item.id)" />
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-start my-4">
+        @if (modalData.editInfo?.id) {
+          <app-button [buttonType]="buttonType.SUBMIT" (click)="onUpdateCategory()" [label]="'Save'" />
+        } @else {
+          <app-button [buttonType]="buttonType.SUBMIT" (click)="onSaveCategory()" [label]="'Save'" />
+        }
+      </div>
+    </form>
+  </div>
+</div>

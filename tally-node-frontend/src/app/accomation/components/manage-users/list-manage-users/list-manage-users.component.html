@@ -1,0 +1,294 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Manage Users</span>
+
+        @if (appConfig.permissionAddOrUpload) {
+          <app-button [buttonType]="buttonType.ADD" tooltipText="Add Users" (click)="addUsers()" />
+        }
+      </div>
+    </ng-template>
+    <ng-template pTemplate="center">
+      <div class="p-toolbar-separator">
+        <span class="block mt-2 md:mt-0 p-input-icon-right">
+          <p-iconfield>
+            <p-inputicon styleClass="pi pi-search" />
+            <input pInputText type="text" (input)="filterGlobal($event)" placeholder="Search..." class="w-full sm:w-auto top-search-bar common-toolbar-searchbox-size" />
+          </p-iconfield>
+        </span>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="right">
+      <div class="p-toolbar-separator">
+        @if (appConfig.permissionDownload && filteredData.length > 0) {
+          <app-button [buttonType]="buttonType.EXPORT_CSV" (onClick)="exportData('csv')" />
+          <app-button [buttonType]="buttonType.EXPORT_EXCEL" (onClick)="exportData('xlsx')" />
+        }
+        <app-button [buttonType]="buttonType.CONFIG" (onClick)="configure()" />
+        <app-button [buttonType]="buttonType.FILTER" (onClick)="filter()" />
+      </div>
+    </ng-template>
+  </p-toolbar>
+  <p-table
+    #dt
+    [value]="filteredData"
+    [(selection)]="selectedRows"
+    [rows]="appConfig.filterPage.limit"
+    [paginator]="filteredData.length > 0"
+    [rowsPerPageOptions]="[10, 50, 100, 200]"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="{first} - {last} of {totalRecords}"
+    [rowHover]="true"
+    [showPageLinks]="false"
+    [showFirstLastIcon]="false"
+    [totalRecords]="appConfig.filterPage.totalRecords"
+    [lazy]="true"
+    dataKey="id"
+    [paginatorDropdownAppendTo]="'body'"
+    (onPage)="onPageChange($event)"
+    (onSort)="onSort($event)"
+    [scrollable]="true"
+    scrollHeight="calc(100vh - 16rem)"
+    stripedRows
+    showGridlines
+    selectionMode="single"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Sr No.</th>
+
+        @if (fieldContainsValue('displayName')) {
+          <th pSortableColumn="displayName">
+            Users Name
+            <p-sortIcon field="displayName"></p-sortIcon>
+          </th>
+        }
+
+        @if (fieldContainsValue('number')) {
+          <th>Phone No</th>
+        }
+
+        @if (fieldContainsValue('email')) {
+          <th>Email</th>
+        }
+
+        @if (fieldContainsValue('businessName')) {
+          <th>Business Allocation</th>
+        }
+
+        @if (fieldContainsValue('roleId')) {
+          <th>Role</th>
+        }
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-users let-rowIndex="rowIndex">
+      <tr>
+        <td>
+          {{ rowIndex + 1 }}
+        </td>
+
+        @if (fieldContainsValue('displayName')) {
+          <td>
+            {{ users.displayName }}
+          </td>
+        }
+        @if (fieldContainsValue('number')) {
+          <td>
+            {{ users.number }}
+          </td>
+        }
+        @if (fieldContainsValue('email')) {
+          <td>
+            {{ users.email }}
+          </td>
+        }
+        @if (fieldContainsValue('businessName')) {
+          <td>
+            @for (item of users.userCompany; track $index) {
+              <span
+                >{{ item.companyId.businessName }}
+                @if ($index > 0) {
+                  <span>,</span>
+                }
+              </span>
+            }
+          </td>
+        }
+        @if (fieldContainsValue('roleId')) {
+          <td>
+            @for (item of users.userRoles; track $index) {
+              <span
+                >{{ item?.roleId?.name }}
+                @if ($index > 0) {
+                  <span>,</span>
+                }
+              </span>
+            }
+          </td>
+        }
+        <td>
+          @if (users.status) {
+            <span
+              class="cursor-pointer"
+              [ngStyle]="{
+                color: users.status === 'deactive' ? 'var(--s3)' : 'var(--p1)'
+              }"
+              (click)="activeInactiveUsersStatus(users)"
+              >{{ users.status }}</span
+            >
+          }
+        </td>
+        <td>
+          @if (appConfig.permissionEdit) {
+            <app-button [buttonType]="buttonType.EDIT" (click)="editUsers(users)" />
+          }
+
+          @if (appConfig.permissionDelete) {
+            <app-button [buttonType]="buttonType.DELETE" (click)="deleteUsers(users)" />
+            <app-button [buttonType]="buttonType.VIEW" (click)="getUserCompanyHistory(users)" />
+          }
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="9">No User Data Found.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  @if (addDialog) {
+    <p-dialog
+      class="p-fluid"
+      [header]="editData!.isEdit ? 'Edit Users' : 'Add Users'"
+      [showHeader]="true"
+      [modal]="true"
+      [closable]="true"
+      [draggable]="false"
+      [(visible)]="addDialog"
+      [style]="{
+        minWidth: '300px',
+        maxWidth: '780px',
+        width: 'auto',
+        minHeight: '240px',
+        maxHeight: 'auto',
+        height: 'auto'
+      }"
+    >
+      <app-add-edit-manage-users [editData]="editData" [activeIndex]="1" (submit)="onSubmit()"></app-add-edit-manage-users>
+    </p-dialog>
+  }
+
+  @if (activeInactiveDialog) {
+    <p-dialog [(visible)]="activeInactiveDialog" header="Confirm" [draggable]="false" [modal]="true" [style]="{ width: '480px' }">
+      <div class="flex align-items-center pt-4">
+        <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+        @if (activeInactiveUsers) {
+          >Are you sure you want to
+          {{ activeInactiveUsers.status === 'active' ? 'deactive' : 'active' }}
+          <b>{{ activeInactiveUsers.displayName }}</b>
+          ?
+        }
+      </div>
+      <ng-template pTemplate="footer">
+        <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="activeInactiveDialog = false" />
+        <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="confirmAction()" />
+      </ng-template>
+    </p-dialog>
+  }
+
+  @if (deleteUsersDialog) {
+    <p-dialog
+      [(visible)]="deleteUsersDialog"
+      header="Confirm"
+      [draggable]="false"
+      [modal]="true"
+      [style]="{ width: '450px' }"
+      [style]="{
+        minWidth: '300px',
+        maxWidth: '450px',
+        width: 'auto',
+        minHeight: 'auto',
+        maxHeight: 'auto',
+        height: 'auto'
+      }"
+    >
+      <div class="flex align-items-center pt-4">
+        <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+        @if (deleteUsersId) {
+          <span
+            >Are you sure you want to delete <b>{{ deleteUsersId.displayName }}</b
+            >?</span
+          >
+        }
+      </div>
+      <ng-template pTemplate="footer">
+        <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="deleteUsersDialog = false" />
+        <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="confirmDelete()" />
+      </ng-template>
+    </p-dialog>
+  }
+
+  @if (filterDialog) {
+    <p-dialog
+      class="p-fluid"
+      [positionTop]="50"
+      [position]="'topright'"
+      showEffect="fade"
+      [header]="'Filter'"
+      [showHeader]="true"
+      [modal]="true"
+      [draggable]="false"
+      [style]="{ width: '354px', height: 'auto', top: '80px', right: '50px' }"
+      [closable]="true"
+      [(visible)]="filterDialog"
+    >
+      <ng-template pTemplate="content">
+        <hr />
+
+        <form [formGroup]="appConfig.filterForm">
+          <div class="grid grid-rows-1 gap-4 mt-3">
+            <div>
+              <p-floatlabel variant="on">
+                <input pInputText id="searchBuisness" formControlName="searchBuisness" autocomplete="off" class="w-full field p-2" />
+                <label for="searchBuisness">Business Allocation</label>
+              </p-floatlabel>
+            </div>
+            <div>
+              <p-floatlabel variant="on">
+                <input pInputText id="searchName" formControlName="searchName" autocomplete="off" class="w-full field p-2" />
+                <label for="searchName">Users Name</label>
+              </p-floatlabel>
+            </div>
+          </div>
+        </form>
+      </ng-template>
+
+      <ng-template pTemplate="footer">
+        <div class="flex w-full justify-between">
+          <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+          <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+        </div>
+      </ng-template>
+    </p-dialog>
+  }
+
+  @if (configureDialog) {
+    <app-configure-dialog
+      [selectedData]="appConfig.filterPage.fields"
+      [configureList]="configureList"
+      [tableName]="tableName"
+      (onApplySelection)="applySelections($event)"
+      (onPopupHide)="configureDialog = false"
+    >
+    </app-configure-dialog>
+  }
+
+  @if (detailsTableConfig.display) {
+    <app-common-table [detailsTableConfig]="detailsTableConfig" (dialogClosed)="onCloseCompanyDialog()"></app-common-table>
+  }
+</section>

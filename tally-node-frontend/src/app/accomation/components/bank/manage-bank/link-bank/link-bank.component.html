@@ -1,0 +1,65 @@
+<p-dialog
+  class="p-fluid"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{
+    minWidth: '300px',
+    maxWidth: '780px',
+    width: 'auto',
+    minHeight: '240px',
+    maxHeight: 'auto',
+    height: 'auto'
+  }"
+  (onHide)="onHidePopup()"
+  [closable]="true"
+  [(visible)]="displayLinkDialog"
+>
+  <ng-template pTemplate="header">
+    <div class="flex justify-between items-center w-full">
+      <div class="font-semibold text-lg">
+        {{ receivedData!.isEdit ? 'Edit Bank' : 'Add Bank' }}
+      </div>
+    </div>
+    <app-button [buttonType]="buttonType.LEDGER" (click)="showAddLedgerDialog = true" />
+  </ng-template>
+  <section>
+    <div class="text-center mb-4">
+      <img src="assets/accomation/images/next-step.svg" alt="Product Image" style="width: -webkit-fill-available !important" />
+    </div>
+    <hr class="mx-5" />
+    <div class="md:pt-5 sm:pt-1 md:px-5 sm:px-1">
+      <form [formGroup]="linkBankForm">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <app-input-select [controlName]="getLinkBankForm('bank')" valueKey="id" key="displayName" [options]="bankList" label="Bank" name="bank"></app-input-select>
+          </div>
+          <div>
+            <app-ledger-select
+              [ledgerNameControl]="getLinkBankForm('bankLedger')"
+              [ledgerGUIDControl]="getLinkBankForm('bankLedgerGUID')"
+              valueKey="guid"
+              key="ledger"
+              [options]="bankLedgerData"
+              label="Bank Ledger"
+              name="bankLedger"
+              [floatLabel]="true"
+            ></app-ledger-select>
+          </div>
+          <div>
+            <app-input label="Account Name" [controlName]="getLinkBankForm('accountName')" type="text" name="accountName" />
+          </div>
+          <div>
+            <app-input label="Account Number" [controlName]="getLinkBankForm('accountNumber')" type="text" name="accountName" />
+          </div>
+        </div>
+        <div class="flex justify-center mt-4">
+          <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" label="submit" />
+        </div>
+      </form>
+    </div>
+  </section>
+</p-dialog>
+
+@if (showAddLedgerDialog) {
+  <app-add-ledger [header]="'Add Bank Ledger'" [displayLedgerDialog]="showAddLedgerDialog" (submit)="onCloseLedgerAddDialog()" />
+}

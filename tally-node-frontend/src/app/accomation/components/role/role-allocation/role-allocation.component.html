@@ -1,0 +1,132 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Manage User Permission</span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <p-iconfield>
+              <p-inputicon styleClass="pi pi-search" />
+              <input pInputText type="text" (input)="filterGlobal($event)" placeholder="Search..." class="w-full sm:w-auto top-search-bar common-toolbar-searchbox-size" />
+            </p-iconfield>
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="right"> </ng-template>
+    </p-toolbar>
+
+    <p-table
+      #dt
+      [value]="filteredData"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="filteredData.length > 0"
+      [rowsPerPageOptions]="[10, 50, 100, 200]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+      [scrollable]="true"
+      scrollHeight="calc(100vh - 16rem)"
+      showGridlines
+      stripedRows
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="displayName">User Name <p-sortIcon field="displayName"></p-sortIcon></th>
+          <th pSortableColumn="email">Email ID <p-sortIcon field="email"></p-sortIcon></th>
+          <th pSortableColumn="businessName">Company Name <p-sortIcon field="businessName"></p-sortIcon></th>
+          <th>Role</th>
+          <th pSortableColumn="userType">UserType <p-sortIcon field="userType"></p-sortIcon></th>
+          <th></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-role>
+        <tr>
+          <td>{{ role.displayName }}</td>
+          <td>{{ role.email }}</td>
+          <td>{{ role.businessName }}</td>
+          <td>
+            <div class="my-2" *ngFor="let role of role.roles">
+              <span class="customer-badge status-new">{{ role }}</span>
+            </div>
+          </td>
+          <td>{{ role.userType }}</td>
+          <td>
+            <div class="flex">
+              @if (appConfig.permissionEdit) {
+                <app-button [buttonType]="buttonType.EDIT" tooltipText="Assign Role" (click)="openEditDialog(role)" />
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="9">No Data found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    @if (roleAllocationDialog) {
+      <p-dialog [(visible)]="roleAllocationDialog" [style]="{ width: '780px' }" [draggable]="false" header="Assign Role" [modal]="true" class="p-fluid">
+        <ng-template pTemplate="content">
+          <p-card class="pt-4">
+            <form [formGroup]="editRoleAllocationForm">
+              <div class="grid grid-cols-1 gap-2">
+                <div>
+                  <app-input bodyClass="py-3" label="Company Name" [controlName]="getEditRoleAllocationForm('companyName')" type="text" name="companyName" />
+                </div>
+
+                <div>
+                  <app-input bodyClass="py-3" label="User Name" [controlName]="getEditRoleAllocationForm('userName')" type="text" name="userName" />
+                </div>
+
+                <div>
+                  <p-floatlabel variant="on">
+                    <p-multiSelect
+                      [options]="roleData"
+                      formControlName="allocateRole"
+                      display="chip"
+                      [showToggleAll]="true"
+                      [appendTo]="'body'"
+                      optionLabel="name"
+                      [virtualScroll]="true"
+                      [filter]="true"
+                      [virtualScrollItemSize]="43"
+                      styleClass="w-full h-11"
+                      class="multiselect-custom"
+                    >
+                      <ng-template let-role pTemplate="item">
+                        <div class="flex align-items-center">
+                          <span class="ml-2">{{ role.name }}</span>
+                        </div>
+                      </ng-template>
+                    </p-multiSelect>
+                    <label for="allocateRole" class="mb-2">Allocate Role</label>
+                  </p-floatlabel>
+                </div>
+              </div>
+            </form>
+          </p-card>
+        </ng-template>
+
+        <ng-template pTemplate="footer">
+          <div class="flex justify-center">
+            <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" label="Save" />
+          </div>
+        </ng-template>
+      </p-dialog>
+    }
+  </section>
+}

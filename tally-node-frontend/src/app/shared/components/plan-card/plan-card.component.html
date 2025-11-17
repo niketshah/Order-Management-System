@@ -1,0 +1,36 @@
+<div class="shadow-lg surface-card p-4">
+  <div class="font text-start font-medium text-xl m-2">
+    {{ card.name }}
+    @if (planStatus) {
+      <p-tag [severity]="card.status === 'Active' ? 'success' : 'danger'" class="float-right" [value]="card.status" />
+    }
+  </div>
+  <hr class="my-3 mx-0 border-top-1 surface-border" />
+  <ul class="list-none p-0 m-0 mb-3 flex-grow-1 font-size">
+    <li class="flex items-center justify-between mb-2">
+      <span class="font">No. of Companies</span>
+      <p-badge badgeSize="large" [value]="card.noOfBusiness"></p-badge>
+    </li>
+    <li class="flex items-center justify-between mb-2">
+      <span class="font">No. of Users</span>
+      <p-badge badgeSize="large" [value]="card.noOfUser"></p-badge>
+    </li>
+    <li class="flex items-center justify-between mb-2">
+      <span class="font">No. of Transactions</span>
+      <p-badge badgeSize="large" [value]="card.noOfCredit"></p-badge>
+    </li>
+    <li [ngClass]="{ invisible: !card.amount }" class="flex items-center justify-between mb-2 invisible">
+      <span class="font">No. of Days</span>
+      <p-badge badgeSize="large" [value]="card.noOfDays"></p-badge>
+    </li>
+  </ul>
+  <div class="divider">
+    <p-divider />
+  </div>
+  <div class="flex items-center m-4">
+    <span class="font-bold text-4xl font">{{ currency }}&nbsp;{{ card.amount }}</span>
+  </div>
+  @if (!planStatus) {
+    <app-button [buttonType]="buttonType.POSITIVE" icon="" class="w-full" [rounded]="false" [tooltipText]="buttonText" [label]="buttonText" (click)="onPlanPricingClick(card)" />
+  }
+</div>

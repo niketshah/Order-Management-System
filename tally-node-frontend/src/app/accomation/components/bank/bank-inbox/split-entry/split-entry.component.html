@@ -1,0 +1,161 @@
+<section>
+  <p-dialog
+    class="p-fluid"
+    [header]="splitEntryHeader"
+    [showHeader]="true"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{
+      width: '60rem'
+    }"
+    [closable]="true"
+    [(visible)]="splitEntryDialog"
+    (onHide)="onCloseDialog()"
+  >
+    <ng-template pTemplate="header">
+      <div class="flex justify-content-between align-items-start">
+        <p class="font-bold text-sm">{{ splitEntryHeader }}</p>
+      </div>
+      <div class="flex justify-content-between align-items-end mx-2">
+        <app-button [buttonType]="buttonType.UPLOAD" tooltipText="Upload Split Entry" (onClick)="uploadSplitEntry()" />
+        <app-button [buttonType]="buttonType.DOWNLOAD" tooltipText="Download Sample File" (onClick)="downloadFile()" />
+      </div>
+      <div class="flex flex-wrap justify-between gap-2 mt-2 ml-2">
+        <app-table-input
+          type="checkbox"
+          label="Not Selected Ledger"
+          [controlName]="getFilterFormControls('isEmptyRecords')"
+          [showCheckboxLabel]="true"
+          styleClass=""
+          (onValueChange)="onEmptyRecordChange()"
+        />
+        <app-table-input
+          type="checkbox"
+          label="Selected Ledger"
+          [controlName]="getFilterFormControls('isSelectedRecords')"
+          [showCheckboxLabel]="true"
+          styleClass="!w-48"
+          (onValueChange)="onSelectedRecordChange()"
+        />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="content">
+      <p-table
+        #dt
+        [value]="splitEntryForm.controls | splitEntryFilter: appConfig.filterForm.value"
+        dataKey="value.id"
+        editMode="row"
+        responsiveLayout="scroll"
+        [rows]="appConfig.filterPage.limit"
+        [paginator]="false"
+        [rowsPerPageOptions]="[10, 50, 100, 200]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="{first} - {last} of {totalRecords}"
+        [rowHover]="true"
+        [showPageLinks]="false"
+        [showFirstLastIcon]="false"
+        [lazy]="true"
+        [scrollable]="true"
+        scrollHeight="calc(100vh - 30rem)"
+        [paginatorDropdownAppendTo]="'body'"
+      >
+        <ng-template #header>
+          <tr>
+            <th class="!w-10">Sr No.</th>
+            <th class="!w-80">Party Ledger</th>
+            <th class="!w-72">Amount</th>
+            <th>
+              Action
+              @if (!isReviewAchieve) {
+                <app-button [buttonType]="buttonType.ADD" (click)="addSplitEntryItem()" />
+              }
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-entry let-ri="rowIndex">
+          <tr [formGroup]="entry">
+            <td class="!w-10">{{ ri + 1 }}</td>
+
+            <td>
+              <app-ledger-select
+                [ledgerNameControl]="entry.get('partyLedger')"
+                [ledgerGUIDControl]="entry.get('partyLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                styleClass="!w-80"
+                [options]="transactionType === typeContra ? contrPartyLedgerData : partyLedgerData"
+                label=""
+                name="partyLedger"
+                [floatLabel]="true"
+              ></app-ledger-select>
+
+              <span>{{ entry.get('description')?.value | slice: 0 : 30 }}</span>
+            </td>
+
+            <td>
+              <app-table-input
+                styleClass="!w-72"
+                label=""
+                name="amount"
+                [controlName]="entry.get('amount')"
+                type="currencywithminus"
+                (onValueChange)="onAmountChange()"
+              ></app-table-input>
+            </td>
+
+            <td>
+              @if (splitEntryData.type !== typeContra) {
+                <app-button
+                  [buttonType]="buttonType.SET_OFF"
+                  styleClass="mr-2"
+                  [label]="getSetOffEntryCount(ri) ? getSetOffEntryCount(ri).toString() : ''"
+                  (click)="setOffEntry(entry.value, ri)"
+                  [text]="getSetOffEntryCount(ri) <= 0"
+                />
+              }
+              @if (!isReviewAchieve) {
+                @if (isSetoffAdded(ri)) {
+                  <app-button [buttonType]="buttonType.EDIT" (click)="onEditSetOffEntry(ri)" />
+                }
+                @if (splitEntryForm.controls.length > 1) {
+                  <app-button [buttonType]="buttonType.REMOVE" (click)="removeEntry(ri)" />
+                }
+              }
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="footer">
+          <tr>
+            <td colspan="2">Remaining Settle Amt: {{ splitEntryAmount - totalSettleAmount | formatDecimal }}</td>
+            <td>
+              Total: &nbsp; <span class="float-right font-bold">{{ totalSettleAmount | formatDecimal }} </span>
+            </td>
+            <td></td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+      @if (!isReviewAchieve) {
+        <div class="flex justify-center mt-4">
+          <app-button [buttonType]="buttonType.SUBMIT" label="Save" (click)="onSubmit()" tooltipText="" />
+        </div>
+      }
+    </ng-template>
+  </p-dialog>
+
+  @if (setOffEntryDialog) {
+    <app-set-off
+      [setOffDialog]="setOffEntryDialog"
+      [setOffHeader]="setOffHeader"
+      [isSplitEntry]="true"
+      [setOffData]="setOffDataForSplitEntry"
+      (onClose)="onCloseSetOffDialog()"
+      (setOffEntryPayload)="setOffEntryPayload($event)"
+    ></app-set-off>
+  }
+
+  <!-- -------*-*-*-*-*-* -->
+  <app-import-excel-split-entry [splitEntryExcelDialog]="splitEntryExcelDialog" (onCloseExcelDialog)="onCloseExcelSplit($event)"></app-import-excel-split-entry>
+
+  <!-- -------*-*-*-*-*-* -->
+</section>

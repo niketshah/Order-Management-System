@@ -1,0 +1,109 @@
+<div class="card">
+  <div class="card-body">
+    <form #roleForm="ngForm" novalidate class="fluid mb-3">
+      <div class="grid fluid mb-3">
+        <div class="field col-12 py-6 mb-4">
+          <p-floatlabel>
+            <input
+              id="roleName"
+              class="inputtext component w-full"
+              pSize="large"
+              type="text"
+              [disabled]="modalData.mode == 'view'"
+              [(ngModel)]="RoleToEdit.name"
+              pInputText
+              required
+              ngModel
+              #roleName="ngModel"
+              name="roleName"
+            />
+            <label for="roleName">Role Name *</label>
+          </p-floatlabel>
+          @if (!roleName.valid && roleForm.submitted) {
+            <small class="error">Role Name is required!</small>
+          }
+        </div>
+
+        <div class="w-full flex justify-center mb-4">
+          <div class="flex items-center">
+            <p-checkbox
+              [(ngModel)]="selectAll"
+              [binary]="true"
+              size="large"
+              inputId="selectAll"
+              name="selectAll"
+              [disabled]="modalData.mode == 'view'"
+              (onChange)="toggleAllRoles($event.checked)"
+            ></p-checkbox>
+            <p-tag for="selectAll" class="ml-2 font-semibold"> Select All Permissions </p-tag>
+          </div>
+        </div>
+      </div>
+
+      @if (showMyContainer) {
+        <div>
+          @for (parent of roleMasterData; let parentIndex = $index; track parent.id) {
+            <div class="field mb-8">
+              @if (parentIndex != 0) {
+                <div class="col-12">
+                  <hr class="p-3" />
+                </div>
+              }
+              <div class="col-12 mb-8">
+                <div class="field-checkbox mb-4">
+                  <p-checkbox
+                    [(ngModel)]="parent.Enable"
+                    [binary]="true"
+                    size="large"
+                    inputId="parent{{ parentIndex }}"
+                    name="parent{{ parentIndex }}"
+                    [disabled]="modalData.mode == 'view'"
+                    (onChange)="selectAllChildModule($event.checked, parent, parentIndex)"
+                  ></p-checkbox>
+                  <label for="parent{{ parentIndex }}" class="ml-4">{{ parent.name }}</label>
+                </div>
+                @for (child of parent.childModule; let childIndex = $index; track child) {
+                  <div class="ml-8 mb-4">
+                    <div class="field-checkbox" class="mb-4">
+                      <p-checkbox
+                        [(ngModel)]="child.childModuleCheckbox"
+                        [binary]="true"
+                        size="large"
+                        name="child{{ parentIndex }}{{ childIndex }}"
+                        inputId="child{{ parentIndex }}{{ childIndex }}"
+                        [disabled]="modalData.mode == 'view'"
+                        (onChange)="selectAllChildModule($event.checked, child, parentIndex)"
+                      ></p-checkbox>
+                      <label for="child{{ parentIndex }}{{ childIndex }}" class="ml-4">{{ child.name }}</label>
+                    </div>
+                    <div class="operations" class="flex flex-wrap gap-4 ml-8 mb-4">
+                      @for (key of getObjectKeys(child.newOp); let opIndex = $index; track key) {
+                        <div class="field-checkbox" class="flex items-center">
+                          <p-checkbox
+                            [(ngModel)]="child.newOp[key]"
+                            [binary]="true"
+                            size="large"
+                            [disabled]="modalData.mode == 'view'"
+                            name="operation{{ parentIndex }}{{ childIndex }}{{ opIndex }}"
+                            inputId="operation{{ parentIndex }}{{ childIndex }}{{ opIndex }}"
+                            (onChange)="operations(parent, child.newOp, $event.checked, parentIndex, childIndex)"
+                          ></p-checkbox>
+                          <label for="operation{{ parentIndex }}{{ childIndex }}{{ opIndex }}" class="ml-2">{{ key }}</label>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+      @if (this.modalData.mode !== 'view') {
+        <div class="flex justify-start">
+          <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" label="Save" />
+        </div>
+      }
+    </form>
+  </div>
+</div>

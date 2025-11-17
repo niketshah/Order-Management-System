@@ -1,0 +1,16 @@
+<section class="px-4 py-1">
+  <p-panel header="Remarks" [toggleable]="true" [collapsed]="false">
+    <div class="w-full">
+      <p-floatlabel variant="on">
+        <textarea pTextarea id="over_label" class="h-full w-full" [formControl]="remarksControl"></textarea>
+      </p-floatlabel>
+      @if (remarksControl.invalid && (remarksControl.dirty || remarksControl.touched)) {
+        <div class="error">
+          @if (remarksControl.errors?.['required']) {
+            <span>Remarks is required.</span>
+          }
+        </div>
+      }
+    </div>
+  </p-panel>
+</section>

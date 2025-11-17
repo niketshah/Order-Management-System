@@ -1,0 +1,275 @@
+<p-toolbar class="w-full">
+  <ng-template pTemplate="start">
+    <app-button [buttonType]="buttonType.BACK" (click)="onBackGroupView.emit()" [styleClass]="'p-button-secondary'" />
+    <app-button [buttonType]="buttonType.DOWNLOAD" tooltipText="Download Files" (click)="downloadDocumentZip()" />
+  </ng-template>
+  <ng-template pTemplate="center">
+    <span class="text-sm font-medium text-lg mt-2">Total: {{ documentList.length }} Documents</span>
+  </ng-template>
+  <ng-template pTemplate="end">
+    <app-button [buttonType]="buttonType.FILTER" (click)="filter(type)" />
+  </ng-template>
+</p-toolbar>
+<p-table
+  #dt
+  [value]="documentList"
+  [(selection)]="selectedDocuments"
+  [rows]="appConfig.filterPage.limit"
+  [paginator]="documentList.length > 0"
+  [rowsPerPageOptions]="[10, 20, 50]"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="{first} - {last} of {totalRecords}"
+  [rowHover]="true"
+  [showPageLinks]="false"
+  [showFirstLastIcon]="false"
+  [totalRecords]="appConfig.filterPage.totalRecords"
+  [lazy]="true"
+  dataKey="id"
+  [paginatorDropdownAppendTo]="'body'"
+  (onPage)="onPageChange($event)"
+  [scrollable]="true"
+  scrollHeight="calc(100vh - 35rem)"
+  stripedRows
+  showGridlines
+>
+  <ng-template pTemplate="header">
+    <tr>
+      <th style="width: 3rem">
+        <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+      </th>
+      <th class="!w-20">Sr No.</th>
+      <th>Filename</th>
+      @if (myDocumentType.BANK === type) {
+        <th id="bankLedger">Bank Ledger</th>
+        <th id="fromDate">From Date</th>
+        <th id="toDate">To Date</th>
+        <th>Uploaded Date</th>
+      } @else {
+        <th>Invoice No</th>
+        <th>Invoice Date</th>
+        <th>Base Total</th>
+        <th>Subtotal</th>
+        <th>Grand Total</th>
+        <th>GST</th>
+        <th>Uploaded Date</th>
+      }
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-file let-rowIndex="rowIndex">
+    <tr>
+      <td>
+        <p-tableCheckbox [value]="file"></p-tableCheckbox>
+      </td>
+      <td class="!text-center">{{ rowIndex + 1 }}</td>
+      <td>
+        @if (file.fileType === 'xls') {
+          <a pTooltip="Preview Invoice" class="cursor-pointer text-primary" (click)="onExcelDownload(file.S3BucketFileLocation, file.originalFileName)">
+            {{ file.originalFileName || 'NA' }}
+          </a>
+        } @else {
+          <a pTooltip="Preview Invoice" class="cursor-pointer text-primary" (click)="onPreview(file.S3BucketFileLocation, file.fileType)">
+            {{ file.originalFileName || 'NA' }}
+          </a>
+        }
+      </td>
+
+      @if (myDocumentType.BANK === type) {
+        <td>{{ file.bankLedger || 'NA' }}</td>
+        <td>{{ file.fromDate | date: 'dd-MM-yyyy' }}</td>
+        <td>{{ file.toDate | date: 'dd-MM-yyyy' }}</td>
+        <td>{{ file.createdAt | date: 'dd-MM-yyyy' }}</td>
+      } @else {
+        <td>{{ file.invoiceNo || 'NA' }}</td>
+        <td>{{ file.invoiceDate ? (file.invoiceDate | date: 'dd-MM-yyyy') : 'NA' }}</td>
+        <td class="!text-right">{{ file.baseTotal ?? 0 | formatDecimal }}</td>
+        <td class="!text-right">{{ file.subTotal ?? 0 | formatDecimal }}</td>
+        <td class="!text-right">{{ file.grandTotal ?? 0 | formatDecimal }}</td>
+        <td class="!text-right">{{ (file.CGST || 0) + (file.SGST || 0) + (file.IGST || 0) | formatDecimal }}</td>
+        <td>{{ file.createdAt ? (file.createdAt | date: 'dd-MM-yyyy') : 'NA' }}</td>
+      }
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="10">No Data found.</td>
+    </tr>
+  </ng-template>
+</p-table>
+<p-dialog
+  class="p-fluid"
+  [positionTop]="50"
+  [position]="'topright'"
+  showEffect="fade"
+  [header]="'Filter'"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '450px', height: 'auto', top: '80px', right: '50px' }"
+  [closable]="true"
+  [(visible)]="filterDialog"
+>
+  <ng-template pTemplate="content">
+    <hr />
+    <form [formGroup]="appConfig.filterForm">
+      <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+        @if (myDocumentType.BANK === type) {
+          <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+            <app-input bodyClass="py-3" label="File Name" [controlName]="getFormControls('originalFileName')" type="text" name="originalFileName" />
+            <app-input bodyClass="py-3" label="Bank Ledger" [controlName]="getFormControls('bankLedger')" type="text" name="bankLedger" />
+            <div class="flex gap-x-1 justify-between">
+              <app-input
+                bodyClass="py-3"
+                label="Statement (From)"
+                styleClass="max-w-56"
+                [maxDate]="getFormControls('toDate').value"
+                [controlName]="getFormControls('fromDate')"
+                type="date"
+                name="fromDate"
+              />
+              <app-input
+                bodyClass="py-3"
+                label="Statement (To)"
+                styleClass="max-w-56"
+                [minDate]="getFormControls('fromDate').value"
+                [controlName]="getFormControls('toDate')"
+                type="date"
+                name="toDate"
+              />
+            </div>
+          </div>
+        }
+        @if (myDocumentType.BANK !== type) {
+          <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+            <app-input bodyClass="py-3" label="File Name" [controlName]="getFormControls('originalFileName')" type="text" name="originalFileName" />
+            <app-input bodyClass="py-3" label="Invoice Number" [controlName]="getFormControls('invoiceNo')" type="text" name="invoiceNo" />
+            <div class="flex gap-x-1 justify-between">
+              <app-input
+                bodyClass="py-3"
+                label="Invoice Date (From)"
+                styleClass="max-w-56"
+                [maxDate]="getFormControls('searchInvoiceToDate').value"
+                [controlName]="getFormControls('searchInvoiceFromDate')"
+                type="date"
+                name="searchInvoiceFromDate"
+              />
+              <app-input
+                bodyClass="py-3"
+                label="Invoice Date (To)"
+                styleClass="max-w-56"
+                [minDate]="getFormControls('searchInvoiceFromDate').value"
+                [controlName]="getFormControls('searchInvoiceToDate')"
+                type="date"
+                name="searchInvoiceToDate"
+              />
+            </div>
+            <div class="flex gap-x-1 justify-between">
+              <app-input
+                bodyClass="py-3"
+                label="Base Total (From)"
+                styleClass="max-w-56"
+                [max]="getFormControls('searchToBaseTotal').value ?? undefined"
+                [min]="0"
+                [controlName]="getFormControls('searchFromBaseTotal')"
+                type="currency"
+                name="searchFromBaseTotal"
+              />
+              <app-input
+                bodyClass="py-3"
+                label="Base Total (To)"
+                styleClass="max-w-56"
+                [min]="getFormControls('searchFromBaseTotal').value ?? 0"
+                [controlName]="getFormControls('searchToBaseTotal')"
+                type="currency"
+                name="searchToBaseTotal"
+              />
+            </div>
+            <div class="flex gap-x-1 justify-between">
+              <app-input
+                bodyClass="py-3"
+                label="Sub Total (From)"
+                styleClass="max-w-56"
+                [max]="getFormControls('searchToSubTotal').value ?? undefined"
+                [min]="0"
+                [controlName]="getFormControls('searchFromSubTotal')"
+                type="currency"
+                name="searchFromSubTotal"
+              />
+              <app-input
+                bodyClass="py-3"
+                label="Sub Total (To)"
+                styleClass="max-w-56"
+                [min]="getFormControls('searchFromSubTotal').value ?? 0"
+                [controlName]="getFormControls('searchToSubTotal')"
+                type="currency"
+                name="searchToSubTotal"
+              />
+            </div>
+            <div class="flex gap-x-1 justify-between">
+              <app-input
+                bodyClass="py-3"
+                label="Grand Total (From)"
+                styleClass="max-w-56"
+                [min]="0"
+                [max]="getFormControls('searchToGrandTotal').value ?? undefined"
+                [controlName]="getFormControls('searchFromGrandTotal')"
+                type="currency"
+                name="searchFromGrandTotal"
+              />
+              <app-input
+                bodyClass="py-3"
+                label="Grand Total (To)"
+                styleClass="max-w-56"
+                [min]="getFormControls('searchFromGrandTotal').value ?? 0"
+                [controlName]="getFormControls('searchToGrandTotal')"
+                type="currency"
+                name="searchToGrandTotal"
+              />
+            </div>
+            <div class="flex gap-x-1 justify-between">
+              <app-input
+                bodyClass="py-3"
+                label="GST Total (From)"
+                styleClass="max-w-56"
+                [min]="0"
+                [max]="getFormControls('searchToGST').value ?? undefined"
+                [controlName]="getFormControls('searchFromGST')"
+                type="currency"
+                name="searchFromGST"
+              />
+              <app-input
+                bodyClass="py-3"
+                label="Grand Total (To)"
+                styleClass="max-w-56"
+                [min]="getFormControls('searchFromGST').value ?? 0"
+                [controlName]="getFormControls('searchToGST')"
+                type="currency"
+                name="searchToGST"
+              />
+            </div>
+          </div>
+        }
+      </div>
+    </form>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between w-full">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+    </div>
+  </ng-template>
+</p-dialog>
+
+@if (previewDisplay) {
+  <p-dialog header="File Preview" [(visible)]="previewDisplay" modal="modal" [style]="{ width: '980px' }" [draggable]="false" [modal]="true" [closable]="true">
+    @if (previewType === 'pdf') {
+      <ng-container>
+        <iframe [src]="pdfUrl" class="mt-4" title="document" style="width: 100%; height: 70vh"></iframe>
+      </ng-container>
+    } @else if (previewType === 'image') {
+      <ng-container>
+        <img [src]="imageUrl" alt="document" class="mt-4" style="width: 100%; height: auto" />
+      </ng-container>
+    }
+  </p-dialog>
+}

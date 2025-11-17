@@ -1,0 +1,69 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Party Ledger</span>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="center">
+      <div class="flex align-items-center gap-6">
+        <span class="block mt-2 md:mt-0 p-input-icon-left">
+          <app-search (onSearch)="filterGlobal($event)" />
+        </span>
+        <div class="flex align-items-center ml-6">
+          <p-checkbox [(ngModel)]="isSyncOnly" inputId="Unsync" binary="true" class="mr-2" (change)="filter()"> </p-checkbox>
+          <label for="Unsync" class="text-gray-700">Unsynced Ledger Only</label>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="right"> </ng-template>
+  </p-toolbar>
+
+  <app-table [value]="filteredData" [totalRecords]="totalRecords" [columns]="columns"></app-table>
+</section>
+
+@if (deleteDialog) {
+  <p-dialog
+    [(visible)]="deleteDialog"
+    header="Confirm"
+    [draggable]="false"
+    [modal]="true"
+    [style]="{
+      minWidth: '300px',
+      maxWidth: '450px',
+      width: 'auto',
+      minHeight: 'auto',
+      maxHeight: 'auto',
+      height: 'auto'
+    }"
+  >
+    <div class="flex align-items-center pt-4">
+      <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+      @if (recordToDelete?.ledger) {
+        <span
+          >Are you sure you want to delete <b>{{ recordToDelete?.ledger }}</b
+          >?</span
+        >
+      }
+    </div>
+    <ng-template pTemplate="footer">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="deleteDialog = false" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="onConfirmDelete()" />
+    </ng-template>
+  </p-dialog>
+}
+
+<p-dialog header="Give Ledger Access" [(visible)]="displayAccessDialog" [modal]="true" [style]="{ width: '420px' }" (onHide)="closeAccessDialog()">
+  <ng-template pTemplate="content">
+    <div class="md:pt-3 sm:pt-1 md:px-5 sm:px-1">
+      <form [formGroup]="ledgerAccessForm">
+        <div>
+          <app-input label="Mobile Number" [controlName]="getLedgerAccessFormControlName('mobileNo')" [maxLength]="10" type="number" name="mobileNo" icon="pi pi-mobile" />
+        </div>
+        <div class="grid grid-nogutter justify-content-center mt-2 mb-1">
+          <app-button [buttonType]="buttonType.SUBMIT" label="Save" (click)="onSubmitGiveAccess()" />
+        </div>
+      </form>
+    </div>
+  </ng-template>
+</p-dialog>

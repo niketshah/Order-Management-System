@@ -1,0 +1,84 @@
+<div class="flex flex-col md:flex-row max-h-screen bg-white overflow-hidden">
+  <!-- LEFT PANEL -->
+  <div class="hidden md:flex w-full md:w-1/2 flex-col justify-center items-center text-center px-4 md:px-10 py-8 md:py-12 gradient rounded-none md:rounded-r-[80px]">
+    <div class="flex flex-col justify-between h-full max-h-[850px] w-full mt-6">
+      <!-- TOP TEXT SECTION -->
+      <div class="mt-8">
+        <h2 class="text-yellow-400 text-4xl sm:text-5xl font-extrabold uppercase leading-tight tracking-wide drop-shadow-md">
+          WE TAKE THE MANUAL OUT<br />
+          OF MANUAL DATA ENTRY
+        </h2>
+        <p class="text-white text-base md:text-xl font-medium mt-4 md:mt-6 max-w-xs md:max-w-2xl mx-auto">
+          Experience the true power of Accomation as it combines the three essential components of invoicing, data management, and data entry into a unified solution. Maximize
+          efficiency, stay organized, and make informed decisions for your business's success.
+        </p>
+      </div>
+      <!-- LAPTOP IMAGE -->
+      <div class="flex justify-center pb-7">
+        <img src="assets/accomation/images/login/NewLogin.png" alt="Dashboard Preview" class="w-full max-w-xs md:max-w-2xl mx-auto drop-shadow-2xl" />
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="w-full md:w-1/2 flex justify-center items-center text-center px-4 md:p-16 py-8 relative linear-bg max-h-screen">
+    <div class="bg-white border-gray-200 border rounded-lg md:rounded-[28px] shadow-xl w-full max-w-xs md:max-w-2xl p-4 md:p-14 text-center mx-auto">
+      <div class="flex justify-center mb-6 z-10">
+        <img [src]="logo" alt="login" class="w-48 sm:w-56 md:w-64 lg:w-auto mx-auto" />
+      </div>
+      <h3 class="text-2xl md:text-4xl font-bold text-gray-900 mb-4">Welcome Back!</h3>
+      <div class="w-full md:w-4/6 mx-auto z-10">
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
+          <app-input bodyClass="py-3" label="Username/Email" [controlName]="getLoginFormControls('email')" type="text" name="email" />
+          <app-input bodyClass="py-3" label="Password" [controlName]="getLoginFormControls('password')" type="password" name="password" />
+          <div class="flex flex-col md:flex-row items-center justify-between my-4 space-y-2 md:space-y-0">
+            <app-input bodyClass="py-3" label="Remember Me" [controlName]="getLoginFormControls('rememberMe')" type="checkbox" name="rememberMe" />
+            <a
+              (click)="showForgotPasswordDialog({ status: 'true', message: 'Forgot Password' })"
+              class="text-primary flex items-center cursor-pointer text-sm md:text-base"
+              type="button"
+            >
+              <img src="assets/accomation/icons/lock-x.svg" alt="Lock icon" width="14" height="14" class="mr-1" />
+              Forgot Password?
+            </a>
+          </div>
+          <app-button [buttonType]="buttonType.SUBMIT" label="Sign In" class="w-full mt-2" (click)="onSubmit()" />
+        </form>
+      </div>
+      <div class="mt-6 text-xs md:text-sm text-gray-500 z-10">
+        Don't have an account?
+        <a routerLink="/auth/registration" class="text-primary font-medium">Sign Up</a>
+      </div>
+      <div class="mt-8 z-10">
+        <h4 class="text-base md:text-2xl font-semibold text-black">Making Tally Effortless</h4>
+        <p class="text-xs md:text-md text-gray-500">
+          Seamless Tally Integration | Streamlined Quoting & Invoicing | Effortless Document Uploads | Bank Statement Automation | Convenient Data Management | Effortless Mobile
+          Access
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-dialog
+  [header]="dialogHeader"
+  [(visible)]="displayForgotPasswordDialog"
+  class="p-fluid"
+  [showHeader]="true"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  (onHide)="onDialogHide()"
+  [style]="{
+    minWidth: '300px',
+    maxWidth: '780px',
+    width: 'auto',
+    minHeight: '240px',
+    maxHeight: 'auto',
+    height: 'auto'
+  }"
+>
+  @if (displayForgotPasswordDialog) {
+    <app-forgot-password (submit)="showForgotPasswordDialog($event)"></app-forgot-password>
+  }
+</p-dialog>

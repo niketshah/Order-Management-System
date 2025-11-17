@@ -1,0 +1,31 @@
+<section class="px-4 py-1">
+  <p-panel header="Other Details" [toggleable]="true" [collapsed]="false">
+    <ng-template pTemplate="header" />
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 lg:grid-cols-4 grid-flow-row">
+      <div>
+        <app-input label="PO No" [controlName]="getBasicDetailForm('poNo')" type="text" name="poNo"></app-input>
+      </div>
+      <div>
+        <app-input label="PO Date" [controlName]="getBasicDetailForm('poDate')" type="date" name="poDate"></app-input>
+      </div>
+      <div>
+        <app-input label="Challan No." [controlName]="getBasicDetailForm('challanNo')" type="text" name="challanNo"></app-input>
+      </div>
+      <div>
+        <app-input label="Challan Date" [controlName]="getBasicDetailForm('challanDate')" type="date" name="challanDate"></app-input>
+      </div>
+      <div>
+        <app-input label="Vehicle No." [controlName]="getBasicDetailForm('vehicleNo')" type="text" name="vehicleNo"></app-input>
+      </div>
+      <div>
+        <app-input label="Credit Days" [controlName]="getBasicDetailForm('creditDays')" type="number" name="creditDays"></app-input>
+      </div>
+      <div>
+        <app-input label="Transporter." [controlName]="getBasicDetailForm('transName')" type="text" name="transName"></app-input>
+      </div>
+      <div>
+        <app-input label="LR No." [controlName]="getBasicDetailForm('lrNo')" type="text" name="lrNo"></app-input>
+      </div>
+    </div>
+  </p-panel>
+</section>

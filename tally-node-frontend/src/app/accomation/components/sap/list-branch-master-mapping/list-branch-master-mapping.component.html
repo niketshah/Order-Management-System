@@ -1,0 +1,527 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Master Mapping</span>
+        <app-button [buttonType]="buttonType.UPLOAD" (click)="uploadExcelDialog = true" />
+        <app-button [buttonType]="buttonType.EDIT" (click)="bulkEdit()" tooltipText="Edit Multiple" />
+        <app-button [buttonType]="buttonType.DELETE" (click)="multipleDelete()" />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="center">
+      <div class="p-toolbar-separator">
+        <span class="block mt-2 md:mt-0 p-input-icon-left">
+          <app-search (onSearch)="filterGlobal($event)" />
+        </span>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="right"> </ng-template>
+  </p-toolbar>
+  <!--  -->
+
+  <p-table
+    #dt
+    [value]="_branchMappingService.branchMappingForm.controls"
+    dataKey="value.id"
+    editMode="row"
+    [rows]="appConfig.filterPage.limit"
+    [paginator]="sapMasterData.length > 0"
+    [rowsPerPageOptions]="[10, 20, 50, 100]"
+    [(selection)]="selectedRows"
+    showCurrentPageReport="true"
+    currentPageReportTemplate="{first} - {last} of {totalRecords}"
+    [showPageLinks]="false"
+    [showFirstLastIcon]="false"
+    [totalRecords]="appConfig.filterPage.totalRecords"
+    stripedRows
+    showGridlines
+    (onPage)="onPageChange($event)"
+    (onSort)="onSort($event)"
+    scrollHeight="calc(100vh - 15rem)"
+    [resizableColumns]="false"
+    [scrollable]="true"
+  >
+    <ng-template #header>
+      <tr>
+        <th pResizableColumn style="width: 3rem; text-align: center !important">
+          <p-tableHeaderCheckbox [disabled]="!_branchMappingService.branchMappingForm.controls!.length"></p-tableHeaderCheckbox>
+        </th>
+        <th>Sr No.</th>
+        <th>Branch Name</th>
+        <th>Invoice Prefix</th>
+        <th>GST Registration</th>
+        <th>Sale Voucher Type</th>
+        <th>Sales Ledger (Inter State)</th>
+        <th>Sales Ledger (Intra State)</th>
+        <th>CGST Ledger</th>
+        <th>SGST Ledger</th>
+        <th>IGST Ledger</th>
+        <th>Godown</th>
+        <th>Freight Discount Ledger</th>
+        <th>Launch Discount Ledger</th>
+        <th>Round Off Ledger</th>
+        <th pResizableColumn class="!w-40 !text-center">Info Icon</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-inbox let-editing="editing" let-ri="rowIndex">
+      <tr [formGroup]="inbox" [pEditableRow]="inbox">
+        <td>
+          <p-tableCheckbox [value]="inbox" class="pl-3"></p-tableCheckbox>
+        </td>
+        <td>{{ ri + 1 }}</td>
+        <td>
+          {{ inbox.get('branchName')?.value }}
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-table-input label="Invoice Prefix" class="w-30" [controlName]="inbox.get('invoicePrefix')" type="text" name="invoicePrefix" />
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('invoicePrefix')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-ledger-select
+                [floatLabel]="false"
+                [ledgerNameControl]="inbox.get('gstRegistration')"
+                [ledgerGUIDControl]="inbox.get('gstRegistrationGUID')"
+                valueKey="guid"
+                key="name"
+                [options]="gstRegistrationData"
+                label="Gst Registration"
+                name="gstRegistration"
+                [floatLabel]="false"
+              ></app-ledger-select>
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('gstRegistration')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-ledger-select
+                [floatLabel]="false"
+                [ledgerNameControl]="inbox.get('saleVoucherType')"
+                [ledgerGUIDControl]="inbox.get('saleVoucherTypeGUID')"
+                valueKey="guid"
+                key="purchaseVoucherType"
+                [options]="voucherTypeData"
+                label="Sale Voucher Type"
+                name="gstRegistration"
+                [floatLabel]="false"
+              ></app-ledger-select>
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('saleVoucherType')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-ledger-select
+                [floatLabel]="false"
+                [ledgerNameControl]="inbox.get('internalSaleLedger')"
+                [ledgerGUIDControl]="inbox.get('internalSaleLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                [options]="salesLedger"
+                label="Sales Ledger (Inter State)"
+                name="gstRegistration"
+                [floatLabel]="false"
+              ></app-ledger-select>
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('internalSaleLedger')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-ledger-select
+                [floatLabel]="false"
+                [ledgerNameControl]="inbox.get('externalSaleLedger')"
+                [ledgerGUIDControl]="inbox.get('externalSaleLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                [options]="salesLedger"
+                label="Sales Ledger (Intra State)"
+                name="gstRegistration"
+                [floatLabel]="false"
+              ></app-ledger-select>
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('externalSaleLedger')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-ledger-select
+                [floatLabel]="false"
+                [ledgerNameControl]="inbox.get('CGSTLedger')"
+                [ledgerGUIDControl]="inbox.get('CGSTLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                [options]="gstLedgerData"
+                label="CGST Ledger"
+                name="gstRegistration"
+                [floatLabel]="false"
+              ></app-ledger-select>
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('CGSTLedger')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-ledger-select
+                [floatLabel]="false"
+                [ledgerNameControl]="inbox.get('SGSTLedger')"
+                [ledgerGUIDControl]="inbox.get('SGSTLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                [options]="gstLedgerData"
+                label="SGST Ledger"
+                name="gstRegistration"
+                [floatLabel]="false"
+              ></app-ledger-select>
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('SGSTLedger')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-ledger-select
+                [floatLabel]="false"
+                [ledgerNameControl]="inbox.get('IGSTLedger')"
+                [ledgerGUIDControl]="inbox.get('IGSTLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                [options]="gstLedgerData"
+                label="IGST Ledger"
+                name="gstRegistration"
+                [floatLabel]="false"
+              ></app-ledger-select>
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('IGSTLedger')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-ledger-select
+                [floatLabel]="false"
+                [ledgerNameControl]="inbox.get('godown')"
+                [ledgerGUIDControl]="inbox.get('godownGUID')"
+                valueKey="guid"
+                key="name"
+                [options]="godownData"
+                label="Go Down"
+                name="godown"
+                [floatLabel]="false"
+              ></app-ledger-select>
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('godown')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-ledger-select
+                [floatLabel]="false"
+                [ledgerNameControl]="inbox.get('freightDiscountLedger')"
+                [ledgerGUIDControl]="inbox.get('freightDiscountLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                [options]="addLedgerData"
+                label="Freight Discount Ledger"
+                name="gstRegistration"
+                [floatLabel]="false"
+              ></app-ledger-select>
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('freightDiscountLedger')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-ledger-select
+                [floatLabel]="false"
+                [ledgerNameControl]="inbox.get('launchDiscountLedger')"
+                [ledgerGUIDControl]="inbox.get('launchDiscountLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                [options]="addLedgerData"
+                label="Launch Discount Ledger"
+                name="gstRegistration"
+                [floatLabel]="false"
+              ></app-ledger-select>
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('launchDiscountLedger')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td>
+          <p-cellEditor>
+            <ng-template #input>
+              <app-ledger-select
+                [floatLabel]="false"
+                [ledgerNameControl]="inbox.get('roundOfLedger')"
+                [ledgerGUIDControl]="inbox.get('roundOfLedgerGUID')"
+                valueKey="guid"
+                key="ledger"
+                [options]="roundOffData"
+                label="Round Of Ledger"
+                name="gstRegistration"
+                [floatLabel]="false"
+              ></app-ledger-select>
+            </ng-template>
+            <ng-template #output>
+              {{ inbox.get('roundOfLedger')?.value }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+
+        <td class="!w-40">
+          <div class="flex items-start gap-2">
+            @if (!editing && !isEditColumn) {
+              <app-button [buttonType]="buttonType.EDIT" severity="success" pInitEditableRow (click)="onRowEditInit(inbox)" />
+            }
+            @if (editing) {
+              <app-button [buttonType]="buttonType.SAVE" pSaveEditableRow (click)="onRowEditSave(inbox)" />
+              <app-button [buttonType]="buttonType.CANCEL" pCancelEditableRow (click)="onRowEditCancel(inbox)" />
+            }
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="15">
+          <p class="text-center">No Mapping Found.</p>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <!--  -->
+</section>
+
+@if (uploadExcelDialog) {
+  <p-dialog
+    class="p-fluid"
+    showEffect="fade"
+    [header]="'Upload Excel'"
+    [showHeader]="true"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '80rem', height: 'auto' }"
+    [closable]="true"
+    [(visible)]="uploadExcelDialog"
+  >
+    <app-branch-master-mapping (onCloseDialog)="onCloseUploadDialog()"></app-branch-master-mapping>
+  </p-dialog>
+}
+
+@if (branchMappingDialog) {
+  <p-dialog
+    class="p-fluid"
+    showEffect="fade"
+    [header]="'Branch Mapping'"
+    [showHeader]="true"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '50rem', height: 'auto' }"
+    [closable]="true"
+    [(visible)]="branchMappingDialog"
+  >
+    <div class="grid grid-cols-3 gap-4 mt-4">
+      @if (!editMultiple) {
+        <div>
+          <app-input label="Branch Name" [controlName]="getControlName('branchName')" type="text" name="branchName" />
+        </div>
+      }
+      <div>
+        <app-input label="Invoice Prefix" [controlName]="getControlName('invoicePrefix')" type="text" name="invoicePrefix" />
+      </div>
+
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getControlName('gstRegistration')"
+          [ledgerGUIDControl]="getControlName('gstRegistrationGUID')"
+          valueKey="guid"
+          key="name"
+          [options]="gstRegistrationData"
+          label="Gst Registration"
+          name="gstRegistration"
+          [floatLabel]="true"
+        ></app-ledger-select>
+      </div>
+
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getControlName('saleVoucherType')"
+          [ledgerGUIDControl]="getControlName('saleVoucherTypeGUID')"
+          valueKey="guid"
+          key="purchaseVoucherType"
+          [options]="voucherTypeData"
+          label="Sale Voucher Type"
+          name="gstRegistration"
+          [floatLabel]="true"
+        ></app-ledger-select>
+      </div>
+
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getControlName('internalSaleLedger')"
+          [ledgerGUIDControl]="getControlName('internalSaleLedgerGUID')"
+          valueKey="guid"
+          key="ledger"
+          [options]="salesLedger"
+          label="Sales Ledger (Inter State)"
+          name="gstRegistration"
+          [floatLabel]="true"
+        ></app-ledger-select>
+      </div>
+
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getControlName('externalSaleLedger')"
+          [ledgerGUIDControl]="getControlName('externalSaleLedgerGUID')"
+          valueKey="guid"
+          key="ledger"
+          [options]="salesLedger"
+          label="Sales Ledger (Intra State)"
+          name="gstRegistration"
+          [floatLabel]="true"
+        ></app-ledger-select>
+      </div>
+
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getControlName('CGSTLedger')"
+          [ledgerGUIDControl]="getControlName('CGSTLedgerGUID')"
+          valueKey="guid"
+          key="ledger"
+          [options]="gstLedgerData"
+          label="CGST Ledger"
+          name="gstRegistration"
+          [floatLabel]="true"
+        ></app-ledger-select>
+      </div>
+
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getControlName('SGSTLedger')"
+          [ledgerGUIDControl]="getControlName('SGSTLedgerGUID')"
+          valueKey="guid"
+          key="ledger"
+          [options]="gstLedgerData"
+          label="SGST Ledger"
+          name="gstRegistration"
+          [floatLabel]="true"
+        ></app-ledger-select>
+      </div>
+
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getControlName('IGSTLedger')"
+          [ledgerGUIDControl]="getControlName('IGSTLedgerGUID')"
+          valueKey="guid"
+          key="ledger"
+          [options]="gstLedgerData"
+          label="IGST Ledger"
+          name="gstRegistration"
+          [floatLabel]="true"
+        ></app-ledger-select>
+      </div>
+
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getControlName('godown')"
+          [ledgerGUIDControl]="getControlName('godownGUID')"
+          valueKey="guid"
+          key="name"
+          [options]="godownData"
+          label="Go Down"
+          name="godown"
+          [floatLabel]="true"
+        ></app-ledger-select>
+      </div>
+
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getControlName('freightDiscountLedger')"
+          [ledgerGUIDControl]="getControlName('freightDiscountLedgerGUID')"
+          valueKey="guid"
+          key="ledger"
+          [options]="addLedgerData"
+          label="Freight Discount Ledger"
+          name="gstRegistration"
+          [floatLabel]="true"
+        ></app-ledger-select>
+      </div>
+
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getControlName('launchDiscountLedger')"
+          [ledgerGUIDControl]="getControlName('launchDiscountLedgerGUID')"
+          valueKey="guid"
+          key="ledger"
+          [options]="addLedgerData"
+          label="Launch Discount Ledger"
+          name="gstRegistration"
+          [floatLabel]="true"
+        ></app-ledger-select>
+      </div>
+
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getControlName('roundOfLedger')"
+          [ledgerGUIDControl]="getControlName('roundOfLedgerGUID')"
+          valueKey="guid"
+          key="ledger"
+          [options]="roundOffData"
+          label="Round Of Ledger"
+          name="gstRegistration"
+          [floatLabel]="true"
+        ></app-ledger-select>
+      </div>
+    </div>
+    <div class="flex justify-center mt-4">
+      <app-button [buttonType]="buttonType.SUBMIT" (click)="onBranchMappingSubmit()" label="submit" />
+    </div>
+  </p-dialog>
+}

@@ -1,0 +1,48 @@
+<section>
+  <form [formGroup]="manageUploadsForm" (ngSubmit)="onSubmit()">
+    <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+      <div class="col-12 md:col-2"></div>
+      <div class="col-12 md:col-4">
+        <p-radioButton name="fileType" value="companyLogo" formControlName="fileType" inputId="companyLogo" class="ml-2"></p-radioButton>
+        <label for="fileType" class="ml-2">Company Logo</label>
+      </div>
+
+      @if (manageUploadsForm.get('fileType')?.hasError('required') && manageUploadsForm.get('fileType')?.touched) {
+        <span class="error"> File type is required</span>
+      }
+      <div class="col-12 md:col-2"></div>
+
+      <!-- File Upload -->
+      <div class="col-12 md:col-12 text-center">
+        <div class="grid mt-2 px-4">
+          @if (!selectedFile) {
+            <div class="dropzone col-12 upload-border" (drop)="onDrop($event)" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)">
+              <img src="assets/accomation/images/photo.svg" alt="Product Image" />
+              <p style="color: #16172c">Drag a file here</p>
+              <a style="cursor: pointer" (click)="fileInput.click()"><u>Upload a file</u></a>
+            </div>
+          }
+
+          @if (selectedFile) {
+            <div class="dropzone col-12">
+              <p style="color: #16172c">{{ selectedFile.name }}</p>
+              <a style="cursor: pointer" (click)="removeFile()"><u>Remove</u></a>
+            </div>
+          }
+        </div>
+        <input #fileInput type="file" (change)="onFileSelected($event)" accept=".jpg,.jpeg,.png" style="display: none" />
+
+        <!-- File Required Validation -->
+
+        @if (manageUploadsForm.get('fileInput')?.hasError('required') && manageUploadsForm.get('fileInput')?.touched) {
+          <span class="error"> File is required</span>
+        }
+
+        <!-- Submit Button -->
+        <div class="grid grid-nogutter justify-content-center mt-2 mb-1">
+          <app-button [buttonType]="buttonType.SUBMIT" label="Upload" (click)="onSubmit()" />
+        </div>
+      </div>
+    </div>
+  </form>
+</section>

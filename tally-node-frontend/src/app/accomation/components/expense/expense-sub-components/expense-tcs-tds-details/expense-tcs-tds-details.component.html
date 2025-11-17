@@ -1,0 +1,69 @@
+<section class="px-4 py-1">
+  <p-panel [header]="header" [toggleable]="true" [collapsed]="true">
+    <ng-template pTemplate="header">
+      @if (!tdsTcsItems.length) {
+        <span class="ml-5">No Entries Are Available</span>
+      }
+    </ng-template>
+    <p-table [value]="tdsTcsItems.controls" scrollHeight="150px">
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="ledgerName">Ledger Name</th>
+          <th id="assessableValue">Assessable Value</th>
+          <th id="rate">Rate</th>
+          <th id="amount">Amount</th>
+          @if (!_formService.isReadonly) {
+            <th id="action" class="!w-14">
+              <app-button [buttonType]="buttonType.ADD" (click)="addNewItem()" tooltipText="Add New Item" />
+            </th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-i="rowIndex">
+        <tr [formGroup]="item">
+          <td>
+            <app-ledger-select
+              [ledgerNameControl]="item.get('ledger')"
+              [ledgerGUIDControl]="item.get('ledgerGUID')"
+              valueKey="guid"
+              key="ledger"
+              [options]="ledgerData"
+              [label]="formLabel === 'tds' ? 'TDS Ledger' : 'TCS Ledger'"
+              name="ledger"
+              styleClass="!w-60"
+            />
+          </td>
+
+          <td>
+            <app-table-input type="currency" label="Assessable Value" [controlName]="item.get('assessableValue')" styleClass="!w-80" />
+          </td>
+
+          <td>
+            <app-table-input type="percentage" label="Rate" [controlName]="item.get('rate')" styleClass="!w-20" />
+          </td>
+          <td>
+            <app-table-input type="currency" label="Amount" [controlName]="item.get('amount')" styleClass="!w-36" />
+          </td>
+          @if (!_formService.isReadonly) {
+            <td class="!w-14">
+              <app-button [buttonType]="buttonType.REMOVE" (click)="removeItem(i)" tooltipText="Remove Item" />
+            </td>
+          }
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-panel>
+  @if (tdsTcsItems.controls.length) {
+    <section id="totals">
+      <p-toolbar>
+        <div class="flex justify-between items-center w-full">
+          <span> <span class="font-bold text-lg">Number Of Entries </span>: <p-tag [value]="tdsTcsItems.controls.length.toString()" /> </span>
+          @if (_formService.totals$ | async; as total) {
+            <span>|</span>
+            <span> <span class="font-bold text-lg">Total</span>: <p-tag [value]="(formLabel === 'tds' ? total.TDS : total.TCS) | formatDecimal" /> </span>
+          }
+        </div>
+      </p-toolbar>
+    </section>
+  }
+</section>

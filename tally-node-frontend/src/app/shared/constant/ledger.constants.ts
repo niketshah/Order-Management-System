@@ -1,0 +1,32 @@
+export class LedgerGroupName {
+  static readonly BRANCH_DIVISION = 'branch / divisions';
+  static readonly CAPITAL_ACCOUNT = 'capital account';
+  static readonly CURRENT_ASSETS = 'current assets';
+  static readonly CURRENT_LIABILITIES = 'current liabilities';
+  static readonly FIXED_ASSETS = 'fixed assets';
+  static readonly INVESTMENTS = 'investments';
+  static readonly LOANS_LIABILITY = 'loans (liability)';
+  static readonly MISC_EXPENSE_ASSETS = 'misc. expenses (asset)';
+  static readonly SUSPENSE_AC = 'suspense a/c';
+  static readonly DIRECT_EXPENSES = 'direct expenses';
+  static readonly DIRECT_INCOMES = 'direct incomes';
+  static readonly INDIRECT_EXPENSES = 'indirect expenses';
+  static readonly INDIRECT_INCOMES = 'indirect incomes';
+  static readonly PURCHASE_ACCOUNTS = 'purchase accounts';
+  static readonly SALES_ACCOUNTS = 'sales accounts';
+  static readonly PROFIT_LOSS_AC = 'profit & loss a/c';
+  static readonly RETAINED_EARNINGS = 'retained earnings';
+  static readonly RESERVES_SURPLUS = 'reserves & surplus';
+  static readonly BANK_ACCOUNTS = 'bank accounts';
+  static readonly CASH_IN_HAND = 'cash-in-hand';
+  static readonly DEPOSITS_ASSET = 'deposits (asset)';
+  static readonly LOANS_ADVANCES = 'loans & advances (asset)';
+  static readonly STOCK_IN_HAND = 'stock-in-hand';
+  static readonly SUNDRY_DEBTORS = 'sundry debtors';
+  static readonly DUTIES_TAXES = 'duties & taxes';
+  static readonly PROVISIONS = 'provisions';
+  static readonly SUNDRY_CREDITORS = 'sundry creditors';
+  static readonly BANK_OD_AC = 'bank od a/c';
+  static readonly SECURED_LOANS = 'secured loans';
+  static readonly UNSECURED_LOANS = 'unsecured loans';
+}

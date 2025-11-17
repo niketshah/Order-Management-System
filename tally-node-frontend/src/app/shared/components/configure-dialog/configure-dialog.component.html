@@ -1,0 +1,74 @@
+<p-dialog
+  class="p-fluid"
+  [positionTop]="50"
+  [position]="'topright'"
+  header="Configure"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '350px', height: 'auto', top: '80px', right: '50px' }"
+  [closable]="true"
+  [(visible)]="isConfigureDialogVisible"
+  (onHide)="hidePopup()"
+>
+  <ng-template pTemplate="content">
+    <hr />
+    @if (mode !== 'tree') {
+      <p-table [value]="configureList" [(selection)]="selectedData" dataKey="name">
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 3rem !important; text-align: left !important ">
+              <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+            </th>
+            <th style="text-align: left !important">All</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-option>
+          <tr>
+            <td>
+              <p-tableCheckbox [value]="option"></p-tableCheckbox>
+            </td>
+            <td style="color: var(--s3)">{{ option.name }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+    @if (mode === 'tree') {
+      <p-treetable [value]="configureTree" selectionMode="checkbox" [(selectionKeys)]="_selectedTreeData" dataKey="key" [style]="{ width: '100%' }">
+        <ng-template #header let-columns>
+          <tr>
+            <th style="width: 1rem"></th>
+            <th style="width: 3rem">
+              <p-treeTableHeaderCheckbox></p-treeTableHeaderCheckbox>
+            </th>
+            <th>All</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-rowNode>
+          <tr>
+            <td>
+              <p-treetable-toggler [rowNode]="rowNode" />
+            </td>
+            <td>
+              <p-treetable-checkbox [value]="rowNode" [style.marginLeft.px]="rowNode.level * 20" />
+            </td>
+            <td style="color: var(--s3)">
+              <span [style.marginLeft.px]="rowNode.level * 20">
+                {{ rowNode.node.label }}
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+      </p-treetable>
+    }
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between w-full">
+      <div>
+        <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="onFilterClear()" />
+      </div>
+      <div>
+        <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="applySelections()" />
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>

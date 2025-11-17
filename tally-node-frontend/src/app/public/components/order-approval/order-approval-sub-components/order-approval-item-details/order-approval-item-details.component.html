@@ -1,0 +1,90 @@
+<section class="px-4 py-1">
+  <p-panel [header]="'Product Details'" [toggleable]="true" [collapsed]="false" class="px-1">
+    <ng-template pTemplate="header">
+      @if (!_formService.orderApprovalItemDetailsForm.length) {
+        <span class="ml-5">No Entries Are Available</span>
+      }
+      @if (_formService.isOrderApprovalItemDetailsInvalid) {
+        <p-message severity="error" variant="simple">* Some fields are missing or have incorrect values.</p-message>
+      }
+    </ng-template>
+    <p-table [value]="orderApprovalItems.controls" dataKey="value.id" rowExpandMode="single" [scrollable]="true" scrollHeight="350px">
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="itemName" class="!w-60">Item Name</th>
+          <th id="purchaseExpenseLedger" class="!w-32">
+            <div class="flex justify-between items-center">
+              <span class="">Stock Item</span>
+            </div>
+          </th>
+          <th id="description" class="!w-60">Description</th>
+          <th id="isItcInEligible" class="!w-28">Quantity</th>
+          <th id="isItcInEligible" class="!w-28">Rate</th>
+          <th id="amount" class="!w-28">Amount</th>
+          @if (!_formService.isReadonly) {
+            <th id="action" class="!w-14">
+              <app-button [buttonType]="buttonType.ADD" (click)="addNewItem()" tooltipText="Add New Item" />
+            </th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-i="rowIndex" let-expanded="expanded">
+        <tr [formGroup]="item" class="align-top">
+          <td>
+            <app-table-input type="text" label="Item Name" [controlName]="item.get('itemName')" styleClass="!w-60" />
+          </td>
+          <td>
+            <app-table-input
+              type="select"
+              [options]="stockItemLedgerData"
+              valueKey="id"
+              key="name"
+              label="Stock Item"
+              [controlName]="item.get('orderStockMasterId')"
+              (onValueChange)="onStockItemLedgerChange($event, i)"
+              styleClass="!w-60"
+            />
+            @if (item.get('purchaseExpenseName')?.value) {
+              <div>
+                <p-tag [value]="item.get('purchaseExpenseName')?.value" />
+              </div>
+            }
+          </td>
+
+          <td>
+            <app-table-input type="text" label="Description" [controlName]="item.get('description')" styleClass="!w-60" />
+          </td>
+          <td>
+            <app-table-input type="quantity" label="Quantity" [controlName]="item.get('quantity')" styleClass="!w-32" />
+          </td>
+          <td>
+            <app-table-input type="currency" label="Rate" [controlName]="item.get('rate')" styleClass="!w-36" />
+          </td>
+
+          <td>
+            <app-table-input type="currency" label="Amount" [controlName]="item.get('amount')" styleClass="!w-36" />
+          </td>
+
+          @if (!_formService.isReadonly) {
+            <td class="!w-14">
+              <app-button [buttonType]="buttonType.REMOVE" (click)="removeItem(i)" tooltipText="Remove Item" />
+            </td>
+          }
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-panel>
+  @if (orderApprovalItems.controls.length) {
+    <section id="item-totals">
+      @if (_formService.totals$ | async; as total) {
+        <p-toolbar>
+          <div class="flex justify-between items-center w-full">
+            <span> <span class="font-bold text-lg">Number Of Entries </span>: <p-tag [value]="orderApprovalItems.controls.length.toString()" /> </span>
+            <span>|</span>
+            <span> <span class="font-bold text-lg">BaseTotal </span>: <p-tag [value]="total.itemBaseTotal | formatDecimal" /> </span>
+          </div>
+        </p-toolbar>
+      }
+    </section>
+  }
+</section>

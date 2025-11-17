@@ -1,0 +1,281 @@
+<ENVELOPE>
+	<HEADER>
+		<VERSION>
+			1
+		</VERSION>
+		<TALLYREQUEST>
+			Export
+		</TALLYREQUEST>
+		<TYPE>
+			Data
+		</TYPE>
+		<ID>
+			LedgerAndGroup
+		</ID>
+	</HEADER>
+	<BODY>
+		<DESC>
+			<STATICVARIABLES>
+				<SVEXPORTFORMAT>
+					XML (Data Interchange)
+				</SVEXPORTFORMAT>
+			</STATICVARIABLES>
+			<TDL>
+				<TDLMESSAGE>
+					<REPORT NAME="LedgerAndGroup">
+						<FORMS>
+							MyForm
+						</FORMS>
+					</REPORT>
+					<FORM NAME="MyForm">
+						<PARTS>
+							MyPart01, MyPart02
+						</PARTS>
+					</FORM>
+					<!-- Ledger Section -->
+					<PART NAME="MyPart01">
+						<LINES>
+							MyLine01
+						</LINES>
+						<REPEAT>
+							MyLine01 : MyLedgerCollection
+						</REPEAT>
+						<SCROLLED>
+							Vertical
+						</SCROLLED>
+					</PART>
+					<LINE NAME="MyLine01">
+						<XMLTAG>
+							LEDGER
+						</XMLTAG>
+						<FIELDS>
+							Fld01,Fld02,FldGUID,FldMasterID,FldAltId,FldMailName,FldAddresses,FldState,FldCountry,FldGST,FldType,FldPOS,FldPin
+						</FIELDS>
+					</LINE>
+					<FIELD NAME="Fld01">
+						<SET>
+							$Name
+						</SET>
+						<XMLTAG>
+							NAME
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="Fld02">
+						<SET>
+							if $$IsEqual:$Parent:$$SysName:Primary then "" else $Parent
+						</SET>
+						<XMLTAG>
+							TYPE
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldGUID">
+						<SET>
+							$GUID
+						</SET>
+						<XMLTAG>
+							GUID
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldMasterID">
+						<SET>
+							$MasterID
+						</SET>
+						<XMLTAG>
+							MASTERID
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldAltId">
+						<SET>
+							$AlterID
+						</SET>
+						<XMLTAG>
+							ALTERID
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldMailName">
+						<SET>
+							$LEDMAILINGDETAILS[last].MAILINGNAME
+						</SET>
+						<XMLTAG>
+							MAILINGNAME
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldAddresses">
+						<XMLTAG>
+							ADDRESSES
+						</XMLTAG>
+						<FIELDS>
+							FldAdd1,FldAdd2,FldAdd3,FldAdd4,FldAdd5
+						</FIELDS>
+					</FIELD>
+					<FIELD NAME="FldAdd1">
+						<SET>
+							$LEDMAILINGDETAILS.ADDRESS[1].ADDRESS
+						</SET>
+						<XMLTAG>
+							ADDRESS
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldAdd2">
+						<SET>
+							$LEDMAILINGDETAILS.ADDRESS[2].ADDRESS
+						</SET>
+						<XMLTAG>
+							ADDRESS
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldAdd3">
+						<SET>
+							$LEDMAILINGDETAILS.ADDRESS[3].ADDRESS
+						</SET>
+						<XMLTAG>
+							ADDRESS
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldAdd4">
+						<SET>
+							$LEDMAILINGDETAILS.ADDRESS[4].ADDRESS
+						</SET>
+						<XMLTAG>
+							ADDRESS
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldAdd5">
+						<SET>
+							$LEDMAILINGDETAILS.ADDRESS[5].ADDRESS
+						</SET>
+						<XMLTAG>
+							ADDRESS
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldState">
+						<SET>
+							$LEDMAILINGDETAILS[last].STATE
+						</SET>
+						<XMLTAG>
+							STATE
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldCountry">
+						<SET>
+							$LEDMAILINGDETAILS[last].COUNTRY
+						</SET>
+						<XMLTAG>
+							COUNTRY
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldGST">
+						<SET>
+							$LedGSTRegDetails[last].GSTIN
+						</SET>
+						<XMLTAG>
+							GSTIN
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldType">
+						<SET>
+							$LedGSTRegDetails[last].GSTREGISTRATIONTYPE
+						</SET>
+						<XMLTAG>
+							REGISTRATIONTYPE
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldPOS">
+						<SET>
+							$LedGSTRegDetails[last].PlaceofSupply
+						</SET>
+						<XMLTAG>
+							PLACEOFSUPPLY
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldPin">
+						<SET>
+							$PINCODE
+						</SET>
+						<XMLTAG>
+							PINCODE
+						</XMLTAG>
+					</FIELD>
+					<COLLECTION NAME="MyLedgerCollection">
+						<TYPE>
+							Ledger
+						</TYPE>
+					</COLLECTION>
+					<!-- Ledger Group Section -->
+					<PART NAME="MyPart02">
+						<LINES>
+							MyLine02
+						</LINES>
+						<REPEAT>
+							MyLine02 : MyGroupCollection
+						</REPEAT>
+						<SCROLLED>
+							Vertical
+						</SCROLLED>
+					</PART>
+					<LINE NAME="MyLine02">
+						<XMLTAG>
+							LEDGERGROUP
+						</XMLTAG>
+						<FIELDS>
+							FldGrp01,FldGrp02,FldGrpGUID,FldGrpMasterID,FldGrpAltId,FldGrpResName
+						</FIELDS>
+					</LINE>
+					<FIELD NAME="FldGrp01">
+						<SET>
+							$Name
+						</SET>
+						<XMLTAG>
+							SubGroup
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldGrp02">
+						<SET>
+							if $$IsEqual:$Parent:$$SysName:Primary then "" else $Parent
+						</SET>
+						<XMLTAG>
+							ParentGroup
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldGrpGUID">
+						<SET>
+							$GUID
+						</SET>
+						<XMLTAG>
+							GUID
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldGrpMasterID">
+						<SET>
+							$MasterID
+						</SET>
+						<XMLTAG>
+							MasterID
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldGrpAltId">
+						<SET>
+							$AlterID
+						</SET>
+						<XMLTAG>
+							ALTERID
+						</XMLTAG>
+					</FIELD>
+					<FIELD NAME="FldGrpResName">
+						<SET>
+							$RESERVEDNAME
+						</SET>
+						<XMLTAG>
+							RESERVEDNAME
+						</XMLTAG>
+					</FIELD>
+					<COLLECTION NAME="MyGroupCollection">
+						<TYPE>
+							Group
+						</TYPE>
+					</COLLECTION>
+				</TDLMESSAGE>
+			</TDL>
+		</DESC>
+	</BODY>
+</ENVELOPE>

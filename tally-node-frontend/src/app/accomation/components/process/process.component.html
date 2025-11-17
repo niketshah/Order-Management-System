@@ -1,0 +1,25 @@
+<div class="container">
+  <div class="steps">
+    <div class="progress-section">
+      <span class="circle" [class.active]="currentStep >= 1">1</span>
+      <div class="progress-bar">
+        <span class="indicator" [style.width.%]="getProgressWidth()"></span>
+      </div>
+    </div>
+    <div class="progress-section">
+      <span class="circle" [class.active]="currentStep >= 2">2</span>
+      <div class="progress-bar">
+        <span class="indicator" [style.width.%]="getSecondProgressWidth()"></span>
+      </div>
+    </div>
+    <div class="progress-section">
+      <span class="circle" [class.active]="currentStep >= 3">3</span>
+      <div class="progress-bar">
+        <span class="indicator" [style.width.%]="getThirdProgressWidth()"></span>
+      </div>
+    </div>
+    <div class="progress-section">
+      <span class="circle" [class.active]="currentStep >= 4">4</span>
+    </div>
+  </div>
+</div>

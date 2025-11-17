@@ -1,0 +1,476 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Companies</span>
+        @if (appConfig.permissionAddOrUpload) {
+          <app-button [buttonType]="buttonType.ADD" (click)="addCompany()" tooltipText="Add Company" />
+        }
+
+        @if (appConfig.permissionAssignCredits) {
+          <app-button [buttonType]="buttonType.CREDIT" (click)="manageCredit()" tooltipText="Manage Credits" />
+        }
+      </div>
+    </ng-template>
+    <ng-template pTemplate="center">
+      <div class="p-toolbar-separator">
+        <span class="block mt-2 md:mt-0 p-input-icon-left">
+          <p-iconfield>
+            <p-inputicon styleClass="pi pi-search" />
+            <input pInputText type="text" (input)="filterGlobal($event)" placeholder="Search..." class="w-full sm:w-auto top-search-bar common-toolbar-searchbox-size" />
+          </p-iconfield>
+        </span>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="right">
+      <div class="p-toolbar-separator">
+        @if (filteredData.length > 0 && appConfig.permissionDownload) {
+          <app-button [buttonType]="buttonType.EXPORT_CSV" (onClick)="exportData('csv')" />
+          <app-button [buttonType]="buttonType.EXPORT_EXCEL" (onClick)="exportData('xlsx')" />
+        }
+        <app-button [buttonType]="buttonType.CONFIG" (onClick)="configure()" />
+        <app-button [buttonType]="buttonType.FILTER" (onClick)="filter()" />
+      </div>
+    </ng-template>
+  </p-toolbar>
+
+  <p-table
+    #dt
+    [value]="filteredData"
+    [(selection)]="selectedRows"
+    [rows]="appConfig.filterPage.limit"
+    [paginator]="filteredData.length > 0"
+    [rowsPerPageOptions]="[10, 50, 100, 200]"
+    [showCurrentPageReport]="true"
+    scrollable="true"
+    currentPageReportTemplate="{first} - {last} of {totalRecords}"
+    [rowHover]="true"
+    [showPageLinks]="false"
+    [showFirstLastIcon]="false"
+    [totalRecords]="appConfig.filterPage.totalRecords"
+    [lazy]="true"
+    dataKey="id"
+    stripedRows
+    showGridlines
+    [paginatorDropdownAppendTo]="'body'"
+    (onPage)="onPageChange($event)"
+    (onSort)="onSort($event)"
+    [scrollable]="true"
+    scrollHeight="calc(100vh - 16rem)"
+    selectionMode="single"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>
+          <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+        </th>
+        <th>Sr No.</th>
+
+        <th>Subscriptions</th>
+
+        @if (appConfig.filterPage.fields.length === 0 || fieldContainsValue('businessName')) {
+          <th pSortableColumn="businessName">
+            Business Name
+            <p-sortIcon field="businessName"></p-sortIcon>
+          </th>
+        }
+
+        <!-- @if (appConfig.filterPage.fields.length === 0 || fieldContainsValue('companyLogo')) {
+          <th>Company Logo</th>
+        } -->
+
+        @if (appConfig.filterPage.fields.length === 0 || fieldContainsValue('gstNumber')) {
+          <th pSortableColumn="gstNumber">
+            GST Number
+            <p-sortIcon field="gstNumber"></p-sortIcon>
+          </th>
+        }
+
+        @if (appConfig.filterPage.fields.length === 0 || fieldContainsValue('state')) {
+          <th pSortableColumn="state">
+            State
+            <p-sortIcon field="state"></p-sortIcon>
+          </th>
+        }
+
+        @if (appConfig.filterPage.fields.length === 0 || fieldContainsValue('Accountant')) {
+          <th>Accountants</th>
+        }
+
+        @if (appConfig.filterPage.fields.length === 0 || fieldContainsValue('Business Owner')) {
+          <th>Business Owner</th>
+        }
+
+        @if (appConfig.filterPage.fields.length === 0 || fieldContainsValue('creditsAvailable')) {
+          <th pSortableColumn="creditsAvailable" [style]="'width: 180px'">
+            Credits Available
+            <p-sortIcon field="creditsAvailable"></p-sortIcon>
+          </th>
+        }
+        <th>Status</th>
+        <!-- <th>Assets</th> -->
+        <th>Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-company let-rowIndex="rowIndex">
+      <tr>
+        <td>
+          <p-tableCheckbox [value]="company"></p-tableCheckbox>
+        </td>
+        <td class="!text-center">
+          {{ (this.appConfig.filterPage.page - 1) * this.appConfig.filterPage.limit + rowIndex + 1 }}
+        </td>
+
+        <td>
+          @if (!company.tallyCompany) {
+            <app-button [buttonType]="buttonType.POSITIVE" label="Subscription" icon="" tooltipText="Subscription" (click)="tallyCompany(company.id)" />
+          } @else {
+            <div
+              class="bg-transparent text-green-500 border-2 border-green-500 py-2 px-4 rounded-xl cursor-not-allowed text-center"
+              pTooltip="{{ company.tallyCompany.tallyCompanyName }}"
+            >
+              <div>
+                <span class="text-sm">Subscribed</span> <br />
+                <span class="text-xs truncate">{{ company.tallyCompany.tallyCompanyName }}</span>
+              </div>
+            </div>
+          }
+        </td>
+
+        <td *ngIf="appConfig.filterPage.fields.length === 0 || fieldContainsValue('businessName')">
+          {{ company.businessName }}
+        </td>
+        <!-- <td *ngIf="appConfig.filterPage.fields.length === 0 || fieldContainsValue('companyLogo')">
+          <img *ngIf="company.S3BucketFileLocation" [src]="company.S3BucketFileLocation" [alt]="" class="max-w-4rem rounded" height="40" width="40" />
+        </td> -->
+        <td *ngIf="appConfig.filterPage.fields.length === 0 || fieldContainsValue('gstNumber')">
+          {{ company.gstNumber }}
+        </td>
+        <td *ngIf="appConfig.filterPage.fields.length === 0 || fieldContainsValue('state')">
+          {{ company.state?.name }}
+        </td>
+        <td *ngIf="appConfig.filterPage.fields.length === 0 || fieldContainsValue('Accountant')">
+          <div class="my-0" *ngFor="let owner of company.accountants; let index = index">
+            <span>{{ owner.userId.displayName }}<span *ngIf="index > 0">,</span></span>
+          </div>
+        </td>
+
+        <td *ngIf="appConfig.filterPage.fields.length === 0 || fieldContainsValue('Business Owner')">
+          <span class="my-0" *ngFor="let owner of company.buisnessOwners; let index = index"> <span *ngIf="index > 0">,</span>{{ owner.userId.displayName }}</span>
+        </td>
+        <td *ngIf="appConfig.filterPage.fields.length === 0 || fieldContainsValue('creditsAvailable')">
+          <div class="flex justify-content-between align-items-center">
+            <span class="mr-2"> {{ company.creditsAvailable !== null ? company.creditsAvailable : 'Unlimited' }}</span>
+          </div>
+        </td>
+        <td>
+          @if (company.status) {
+            <span
+              style="cursor: pointer"
+              [ngStyle]="{
+                color: company.status === 'deactive' ? 'var(--s3)' : 'var(--p1)'
+              }"
+              (click)="onActiveInactiveCompany(company)"
+              >{{ company.status }}</span
+            >
+          }
+        </td>
+        <!-- <td>
+          <app-button [buttonType]="buttonType.UPLOAD" tooltipText="Upload Company Assets" (click)="onClickCompanyAssets(company.id)" />
+        </td> -->
+        <td>
+          <div class="flex">
+            <!-- @if (company?.companyApiKey) {
+              <app-button [buttonType]="buttonType.API_KEY" (click)="viewApiKey(company.companyApiKey)" />
+            } -->
+            <app-button [buttonType]="buttonType.UPLOAD" tooltipText="Upload Company Assets" (click)="onClickCompanyAssets(company.id)" />
+
+            @if (appConfig.permissionEdit) {
+              <app-button [buttonType]="buttonType.EDIT" (click)="editCompany(company)" />
+            }
+
+            @if (appConfig.permissionDelete) {
+              <app-button [buttonType]="buttonType.DELETE" (click)="onDeleteCompany(company)" />
+            }
+
+            <app-button [buttonType]="buttonType.CONFIG" tooltipText="Narration Config" (click)="onCompanyNarrationConfig(company.id)" />
+            @if (isInvoiceModuleEnabled) {
+              <app-button [buttonType]="buttonType.CONFIG" tooltipText="Company Config" (click)="onCompanyConfig(company.id)" />
+              <app-button [buttonType]="buttonType.CONFIG" tooltipText="Gst Credential" (click)="onGstCredential(company.id)" />
+            }
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="12">No Company found.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p-dialog [(visible)]="deleteCompanyDialog" header="Confirmation" [draggable]="false" [modal]="true" [style]="{ width: '450px' }">
+    <div class="flex align-items-center pt-4">
+      <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+      @if (deleteCompanyData) {
+        <span class="ml-3"
+          >Are you sure you want to delete <b>{{ deleteCompanyData.businessName }}</b> ?</span
+        >
+      }
+    </div>
+    <ng-template pTemplate="footer">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="deleteCompanyDialog = false" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="confirmDelete()" />
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog [(visible)]="activeInactiveDialog" header="Confirmation" [draggable]="false" [modal]="true" [style]="{ width: '480px' }">
+    <div class="flex align-items-center pt-4">
+      <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+      <span class="ml-3" *ngIf="activeInactiveCompany"
+        >Are you sure you want to
+        {{ activeInactiveCompany.status === 'active' ? 'deactive' : 'active' }}
+        <b>{{ activeInactiveCompany.businessName }}</b>
+        ?</span
+      >
+    </div>
+    <ng-template pTemplate="footer">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="activeInactiveDialog = false" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="confirmAction()" />
+    </ng-template>
+  </p-dialog>
+
+  @if (filterDialog) {
+    <p-dialog
+      class="p-fluid"
+      [positionTop]="50"
+      [position]="'topright'"
+      showEffect="fade"
+      [header]="'Filter'"
+      [showHeader]="true"
+      [modal]="true"
+      [draggable]="false"
+      [style]="{ width: '354px', height: 'auto', top: '80px', right: '50px' }"
+      [closable]="true"
+      [(visible)]="filterDialog"
+    >
+      <ng-template pTemplate="content">
+        <hr />
+        <form [formGroup]="appConfig.filterForm">
+          <div class="grid grid-cols-1 gap-4 mt-3">
+            <p-floatlabel variant="on">
+              <input pInputText id="searchName" formControlName="searchName" autocomplete="off" class="w-full field p-2" />
+              <label for="searchName">Business Name</label>
+            </p-floatlabel>
+
+            <p-floatlabel variant="on">
+              <input pInputText id="searchGstNumber" formControlName="searchGstNumber" autocomplete="off" class="w-full field p-2" maxlength="15" />
+              <label for="searchGstNumber">GST Number</label>
+            </p-floatlabel>
+
+            <p-floatlabel variant="on">
+              <input pInputText id="searchAccountant" formControlName="searchAccountant" autocomplete="off" class="w-full field p-2" />
+              <label for="searchAccountant">Accountants</label>
+            </p-floatlabel>
+          </div>
+        </form>
+      </ng-template>
+      <ng-template pTemplate="footer">
+        <div class="flex w-full justify-between">
+          <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+          <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+        </div>
+      </ng-template>
+    </p-dialog>
+  }
+
+  @if (configureDialog) {
+    <app-configure-dialog
+      [selectedData]="appConfig.filterPage.fields"
+      [configureList]="configureList"
+      [tableName]="tableName"
+      (onApplySelection)="applySelections($event)"
+      (onPopupHide)="configureDialog = false"
+    >
+    </app-configure-dialog>
+  }
+</section>
+
+@if (addDialog) {
+  <p-dialog
+    class="p-fluid"
+    [header]="editData!.isEdit ? 'Edit Company' : 'Add Company'"
+    [showHeader]="true"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [(visible)]="addDialog"
+    [style]="{
+      minWidth: '300px',
+      maxWidth: '780px',
+      width: 'auto',
+      minHeight: '240px',
+      maxHeight: 'auto',
+      height: 'auto'
+    }"
+  >
+    <app-add-company [editData]="editData" [activeIndex]="1" (submit)="onSubmit($event)"></app-add-company>
+  </p-dialog>
+}
+
+@if (manageCreditDialog) {
+  <app-manage-credits (submit)="onSubmit($event)" [manageCredits]="manageCreditDialog"></app-manage-credits>
+}
+
+@if (companyAssetsDialog) {
+  <p-dialog [(visible)]="companyAssetsDialog" [header]="'Upload Company Assets'" [modal]="true" [style]="{ width: '30rem' }">
+    <app-upload-company-assets [companyID]="companyAssetsId" (onClose)="onCloseUploadCompanyPopup()"> </app-upload-company-assets>
+  </p-dialog>
+}
+
+@if (tallyDialog) {
+  <p-dialog
+    class="p-fluid"
+    [header]="'Tally Company'"
+    [showHeader]="true"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [(visible)]="tallyDialog"
+    [style]="{
+      minWidth: '300px',
+      maxWidth: '780px',
+      width: 'auto',
+      minHeight: '190px',
+      maxHeight: 'auto',
+      height: 'auto'
+    }"
+  >
+    <form [formGroup]="subscribeCompanyForm" (ngSubmit)="tallyDialogOnSubmit()">
+      <div class="flex items-center">
+        <div class="field col-12 md:col-12 my-4 w-80 mt-5">
+          <p-select
+            [options]="tallyCompanyList"
+            id="guid"
+            formControlName="tallyCompanyName"
+            [filter]="false"
+            filterBy="name"
+            [showClear]="false"
+            placeholder="Select a tally company"
+            optionLabel="name"
+            [appendTo]="'body'"
+            class="w-full"
+          >
+            <ng-template let-company pTemplate="item">
+              <div class="flex align-items-center justify-content-between">
+                <span class="ml-2">{{ company.name }}</span>
+              </div>
+            </ng-template>
+          </p-select>
+        </div>
+        <div>
+          <app-button [buttonType]="buttonType.SYNC" (click)="syncTallyCompany()" />
+        </div>
+      </div>
+      <div class="flex justify-center">
+        <app-button [buttonType]="buttonType.SUBMIT" label="Submit" (click)="tallyDialogOnSubmit()" />
+      </div>
+    </form>
+  </p-dialog>
+}
+
+@if (companyNarrationConfigDialog) {
+  <p-dialog header="Company Narration Config" [modal]="true" [(visible)]="companyNarrationConfigDialog" draggable="false" [style]="{ width: '50rem' }">
+    <form [formGroup]="companyNarrationConfigForm">
+      <app-button-tabs [options]="tabOptions" [control]="companyNarrationConfigForm.controls.type" (change)="onTabChange($event)" />
+      <div class="flex space-x-4">
+        <div class="flex-1 mt-2">
+          <p-floatlabel variant="on">
+            <textarea rows="8" cols="30" [maxlength]="100" id="narrationText " pTextarea formControlName="narrationText" autoResize="true" class="w-full"></textarea>
+            <label for="narrationText ">Narration</label>
+          </p-floatlabel>
+        </div>
+
+        <div class="flex flex-col space-y-2 mt-3">
+          <app-button
+            [buttonType]="buttonType.POSITIVE"
+            class="mb-2"
+            tooltipText="Approve By User"
+            (click)="onClickNarration('approvedByUser')"
+            label="Approve By User"
+            [rounded]="true"
+            [text]="true"
+            [hideAutoLoading]="true"
+          />
+          <app-button
+            [buttonType]="buttonType.POSITIVE"
+            class="my-2"
+            tooltipText="Upload By User"
+            (click)="onClickNarration('uploadedByUser')"
+            icon="pi pi-cloud-upload"
+            label="Upload By User"
+            [rounded]="true"
+            [text]="true"
+            [hideAutoLoading]="true"
+          />
+          <app-button
+            [buttonType]="buttonType.POSITIVE"
+            class="my-2"
+            tooltipText="Created Date"
+            (click)="onClickNarration('createdDate')"
+            icon="pi pi-calendar-clock"
+            label="Created Date"
+            [rounded]="true"
+            [text]="true"
+            [hideAutoLoading]="true"
+          />
+          <app-button
+            [buttonType]="buttonType.POSITIVE"
+            class="mt-2"
+            tooltipText="Updated Date"
+            (click)="onClickNarration('updatedDate')"
+            icon="pi pi-calendar-plus"
+            label="Updated Date"
+            [rounded]="true"
+            [text]="true"
+            [hideAutoLoading]="true"
+          />
+        </div>
+      </div>
+    </form>
+
+    <div class="flex justify-center">
+      <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmitNarration()" label="Submit" />
+    </div>
+  </p-dialog>
+}
+
+@if (companyApiKeyDialog) {
+  <p-dialog [(visible)]="companyApiKeyDialog" header="API Key Details" [draggable]="false" [modal]="true" [style]="{ width: '30wh' }">
+    <p-table [value]="apiKeyData" styleClass="p-datatable-striped">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Key</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-data>
+        <tr>
+          <td>
+            {{ data.key }}
+            <a (click)="copyToClipboard(data.key)" class="pi pi-copy" pTooltip="copy"></a>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-dialog>
+}
+
+@if (companyConfigDialog) {
+  <app-company-config [companyId]="companyConfigId" (onPopupClose)="companyConfigDialog = false; companyConfigId = -1"></app-company-config>
+}
+
+@if (gstCredentialDialog) {
+  <app-gst-credential-crud [companyId]="companyConfigId" (onPopupClose)="gstCredentialDialog = false; companyConfigId = -1"></app-gst-credential-crud>
+}

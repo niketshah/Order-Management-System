@@ -1,0 +1,244 @@
+<p-floatlabel class="w-full" variant="on">
+  <div class="flex items-center gap-2 w-full">
+    <!-- Input with clear icon inside -->
+    <div class="relative w-full">
+      @if (controlName) {
+        <input pInputText class="invoice-input-type-common w-full pr-8" [id]="id" [type]="type" [required]="isRequired" [class]="styleClass" [formControl]="controlName" />
+      } @else {
+        <input pInputText class="invoice-input-type-common w-full pr-8" [id]="id" [type]="type" [required]="isRequired" [class]="styleClass" [(ngModel)]="value" />
+      }
+
+      @if ((controlName ? controlName.value : value) && isShowClear && !controlName?.disabled) {
+        <button type="button" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black" (click)="onClearClick()">
+          <i class="pi pi-times"></i>
+        </button>
+      }
+    </div>
+
+    <!-- Search button -->
+    <app-button type="button" [buttonType]="buttonType.SEARCH" class="search-icon" (click)="onSearchClick()" [disabled]="!!controlName?.disabled">
+      <i class="pi pi-search"></i>
+    </app-button>
+  </div>
+
+  @if (!isTableField) {
+    <label [for]="id">
+      {{ labelName }}
+      @if (isRequired) {
+        <span>*</span>
+      }
+    </label>
+  }
+</p-floatlabel>
+
+@if (controlName?.invalid && controlName?.touched) {
+  <div class="error">
+    @if (controlName?.errors?.['required']) {
+      <span>
+        {{ errorMsg || (labelName ? labelName + ' is required.' : 'This field is required.') }}
+      </span>
+    }
+  </div>
+}
+
+<p-dialog
+  header="{{
+    isShow === 'basicDetails'
+      ? 'Find Party Details'
+      : isShow === 'ledgerDetails'
+        ? 'Find Ledger Details'
+        : isShow === 'itemDetails'
+          ? 'Find Item Details'
+          : 'Find Transporter Details'
+  }}"
+  [(visible)]="showSearchDialog"
+  [modal]="true"
+  [breakpoints]="{ '1199px': '50vw', '575px': '90vw' }"
+  [style]="{ width: '50vw' }"
+  [draggable]="false"
+  [resizable]="false"
+  [baseZIndex]="10000"
+  appendTo="body"
+  (onShow)="onDialogShow()"
+>
+  @if (showSearchDialog) {
+    <form [formGroup]="searchParty" (ngSubmit)="onSubmit()">
+      <div class="grid grid-cols-[2fr_2fr_auto] gap-2 items-end">
+        <div>
+          <label class="block text-sm font-medium mb-1" for="partyName">
+            {{
+              isShow === 'basicDetails'
+                ? 'Party Name'
+                : isShow === 'ledgerDetails'
+                  ? 'Ledger Name'
+                  : isShow === 'transporterDetails'
+                    ? 'Transporter Name'
+                    : isShow === 'itemDetails'
+                      ? 'Item Name'
+                      : 'Name'
+            }}
+          </label>
+          @if (isShow === 'itemDetails') {
+            <input
+              id="itemName"
+              class="w-full px-3 py-2 border rounded-lg focus:ring focus:ring-blue-300"
+              type="text"
+              pInputText
+              #ledgerNameInput
+              formControlName="itemName"
+              placeholder="Type here"
+              (keyup)="onKeyup('itemName')"
+            />
+          } @else {
+            <input
+              id="partyName"
+              class="w-full px-3 py-2 border rounded-lg focus:ring focus:ring-blue-300"
+              type="text"
+              pInputText
+              #ledgerNameInput
+              formControlName="partyName"
+              placeholder="Type here"
+              (keyup)="onKeyup('partyName')"
+            />
+          }
+        </div>
+
+        <!-- GST Input -->
+        @if (isShow === 'basicDetails' || isShow === 'transporterDetails') {
+          <div>
+            <label class="text-sm font-medium mb-1 flex justify-between" for="partyGST">
+              GST No.
+              <a (click)="getGSTDetails()" class="text-blue-600 cursor-pointer">Fetch GST details</a>
+            </label>
+            <input
+              id="partyGST"
+              class="w-full px-3 py-2 border rounded-lg focus:ring focus:ring-blue-300"
+              type="text"
+              pInputText
+              formControlName="partyGst"
+              placeholder="Type here"
+              (keyup)="onKeyup('partyGST')"
+            />
+          </div>
+        }
+
+        <!-- Buttons -->
+        <div class="flex justify-end space-x-2">
+          <app-button [buttonType]="buttonType.SEARCH" type="submit"></app-button>
+          <app-button [buttonType]="buttonType.CANCEL" (click)="onClearSearch()"></app-button>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      @if (tableData && tableData.length) {
+        <div class="p-4">
+          <p-table
+            #dt
+            [value]="tableData"
+            responsiveLayout="scroll"
+            [selectionMode]="'single'"
+            [(selection)]="selectedRow"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{first} - {last} of {totalRecords}"
+            [rowHover]="true"
+            [showPageLinks]="false"
+            [showFirstLastIcon]="false"
+            [lazy]="true"
+            dataKey="guid"
+            [rows]="appConfig.filterPage.limit"
+            [paginator]="true"
+            [rowsPerPageOptions]="[10, 50]"
+            [totalRecords]="appConfig.filterPage.totalRecords"
+            (onPage)="onPageChange($event)"
+            (selectionChange)="onSelectionChange($event)"
+            paginatorDropdownAppendTo="body"
+            class="w-full"
+          >
+            <ng-container *ngIf="isShow === 'basicDetails'">
+              <ng-template pTemplate="header">
+                <tr class="bg-gray-100 text-left">
+                  <th class="p-2">Sr No.</th>
+                  <th class="p-2">Party Name</th>
+                  <th class="p-2">Party Mailing Name</th>
+                  <th class="p-2">GSTIN</th>
+                  <th class="p-2">PAN</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-partydata let-rowIndex="rowIndex">
+                <tr class="border-b hover:bg-gray-50 cursor-pointer" [pSelectableRow]="partydata">
+                  <td class="p-2">{{ rowIndex + 1 }}</td>
+                  <td class="p-2 truncate" [pTooltip]="partydata?.ledger">{{ partydata?.ledger || '' }}</td>
+                  <td class="p-2 truncate" [pTooltip]="partydata?.mailingName">{{ partydata?.mailingName || '' }}</td>
+                  <td class="p-2">{{ partydata?.gstin || '' }}</td>
+                  <td class="p-2">{{ partydata?.gstin | slice: 2 : 12 }}</td>
+                </tr>
+              </ng-template>
+            </ng-container>
+
+            <ng-container *ngIf="isShow === 'transporterDetails'">
+              <ng-template pTemplate="header">
+                <tr class="bg-gray-100 text-left">
+                  <th class="p-2">Sr No.</th>
+                  <th class="p-2">Transporter Name</th>
+                  <th class="p-2">GSTIN</th>
+                  <th class="p-2">PAN</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-transdata let-rowIndex="rowIndex">
+                <tr class="border-b hover:bg-gray-50 cursor-pointer" [pSelectableRow]="transdata">
+                  <td class="p-2">{{ rowIndex + 1 }}</td>
+                  <td class="p-2 truncate" [pTooltip]="transdata.tradeNam">{{ transdata.tradeNam || '-' }}</td>
+                  <td class="p-2">{{ transdata.gstin || '-' }}</td>
+                  <td class="p-2">{{ transdata.pan || '-' }}</td>
+                </tr>
+              </ng-template>
+            </ng-container>
+
+            <ng-container *ngIf="isShow === 'itemDetails'">
+              <ng-template pTemplate="header">
+                <tr class="bg-gray-100 text-left">
+                  <th class="p-2">Sr No.</th>
+                  <th class="p-2">Stock Item Name</th>
+                  <th class="p-2">Stock Unit</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-stockData let-rowIndex="rowIndex">
+                <tr class="border-b hover:bg-gray-50 cursor-pointer" [pSelectableRow]="stockData">
+                  <td class="p-2">{{ rowIndex + 1 }}</td>
+                  <td class="p-2 truncate" [pTooltip]="stockData.stockItem">{{ stockData.stockItem || '-' }}</td>
+                  <td class="p-2">{{ stockData.stockUnit || '-' }}</td>
+                </tr>
+              </ng-template>
+            </ng-container>
+            <ng-container *ngIf="isShow === 'ledgerDetails'">
+              <ng-template pTemplate="header">
+                <tr class="bg-gray-100 text-left">
+                  <th class="p-2">Sr No.</th>
+                  <th class="p-2">Ledger Name</th>
+                  <th class="p-2">Ledger Mailing Name</th>
+                  <th class="p-2">GSTIN</th>
+                  <th class="p-2">PAN</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-partydata let-rowIndex="rowIndex">
+                <tr class="border-b hover:bg-gray-50 cursor-pointer" [pSelectableRow]="partydata">
+                  <td class="p-2">{{ rowIndex + 1 }}</td>
+                  <td class="p-2 truncate" [pTooltip]="partydata?.ledger">{{ partydata?.ledger || '' }}</td>
+                  <td class="p-2 truncate" [pTooltip]="partydata?.mailingName">{{ partydata?.mailingName || '' }}</td>
+                  <td class="p-2">{{ partydata?.gstin || '' }}</td>
+                  <td class="p-2">{{ partydata?.gstin | slice: 2 : 12 }}</td>
+                </tr>
+              </ng-template>
+            </ng-container>
+
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="4" class="text-center p-4">No Data found.</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+    </form>
+  }
+</p-dialog>

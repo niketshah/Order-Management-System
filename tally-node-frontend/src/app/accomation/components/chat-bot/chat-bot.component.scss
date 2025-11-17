@@ -1,0 +1,14 @@
+::ng-deep .p-drawer-right {
+  top: 0 !important;
+  right: 0 !important;
+  width: 35vw !important;
+  height: 100% !important;
+}
+
+.z-index-btn {
+  z-index: 99999 !important;
+}
+
+::ng-deep .p-drawer-content {
+  overflow-y: default !important;
+}

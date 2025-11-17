@@ -1,0 +1,119 @@
+<app-button
+  [buttonType]="buttonType"
+  [loading]="isSocketLoading"
+  [rounded]="rounded"
+  [severity]="severity"
+  [label]="label"
+  [tooltipText]="tooltipText"
+  [text]="text"
+  (click)="onClickPushToTally()"
+/>
+
+@if (syncLedgerDialog) {
+  <p-dialog
+    class="p-fluid"
+    [header]="activeStep === 1 ? 'Step 1: Sync Pending Ledger/Stock Items' : 'Step 2: Push to Tally'"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '560px', height: '390px' }"
+    [closable]="true"
+    (onHide)="onClose()"
+    [(visible)]="syncLedgerDialog"
+  >
+    <div class="card flex justify-center">
+      <p-stepper [(value)]="activeStep" class="w-full">
+        <p-step-list>
+          <p-step [value]="1" class="flex flex-row flex-auto gap-2">
+            <ng-template #content let-activateCallback="activateCallback" let-value="value">
+              <div class="bg-transparent border-0 inline-flex flex-col gap-2">
+                <span
+                  class="rounded-full border-2 w-12 h-12 inline-flex items-center justify-center"
+                  [class]="value <= activeStep ? 'bg-primary text-primary-contrast border-primary' : 'border-surface'"
+                >
+                  <i class="pi pi-cloud-upload"></i>
+                </span>
+              </div>
+            </ng-template>
+          </p-step>
+
+          <p-step [value]="2" class="flex flex-row flex-auto gap-2">
+            <ng-template #content let-activateCallback="activateCallback" let-value="value">
+              <div class="bg-transparent border-0 inline-flex flex-col gap-2">
+                <span
+                  class="rounded-full border-2 w-12 h-12 inline-flex items-center justify-center"
+                  [class]="value <= activeStep ? 'bg-primary text-primary-contrast border-primary' : 'border-surface'"
+                >
+                  <i class="pi pi-cloud-upload"></i>
+                </span>
+              </div>
+            </ng-template>
+          </p-step>
+
+          <p-step [value]="3" class="flex flex-row flex-auto gap-2">
+            <ng-template #content let-activateCallback="activateCallback" let-value="value">
+              <div class="bg-transparent border-0 inline-flex flex-col gap-2">
+                <span
+                  class="rounded-full border-2 w-12 h-12 inline-flex items-center justify-center"
+                  [class]="value <= activeStep ? 'bg-primary text-primary-contrast border-primary' : 'border-surface'"
+                >
+                  <i class="pi pi-sync"></i>
+                </span>
+              </div>
+            </ng-template>
+          </p-step>
+        </p-step-list>
+
+        <p-step-panels>
+          <p-step-panel [value]="1">
+            <ng-template #content let-activateCallback="activateCallback">
+              <div class="flex flex-col gap-2 mx-auto">
+                <div class="text-center text-lg font-medium text-warning">
+                  There are some stock items pending to sync.<br />
+                  <span class="font-normal">Please synchronize them before proceeding.</span>
+                </div>
+              </div>
+              <div class="flex justify-end my-4">
+                <app-button [buttonType]="buttonTypes.SUBMIT" label="Sync" tooltipText="Sync" (click)="syncPendingStock()" />
+              </div>
+            </ng-template>
+          </p-step-panel>
+
+          <p-step-panel [value]="2">
+            <ng-template #content let-activateCallback="activateCallback">
+              <div class="flex flex-col gap-2 mx-auto">
+                <div class="text-center text-lg font-medium text-warning">
+                  There are some ledger pending to sync.<br />
+                  <span class="font-normal">Please synchronize them before proceeding.</span>
+                  <div class="flex items-start gap-2 mt-3">
+                    <i class="pi pi-exclamation-triangle text-red-600 text-xl mt-1"></i>
+                    <span class="text-red-600 leading-snug">
+                      If an error occurs from Tally during synchronization, it may be due to duplicate ledgers already existing in Tally. Kindly delete the unsynced ledgers from
+                      the Master Data menu and try again.
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex justify-end my-4">
+                <app-button [buttonType]="buttonTypes.SUBMIT" label="Sync" tooltipText="Sync" (click)="syncPendingLedgers()" />
+              </div>
+            </ng-template>
+          </p-step-panel>
+
+          <p-step-panel [value]="3">
+            <ng-template #content let-activateCallback="activateCallback">
+              <div class="flex flex-col gap-2 mx-auto mb-4">
+                <div class="text-center text-lg font-medium text-success">
+                  Ledger and stock master have been synchronized.<br />
+                  <span class="font-normal">Do you want to proceed and push to Tally?</span>
+                </div>
+              </div>
+              <div class="flex justify-end my-4">
+                <app-button [buttonType]="buttonTypes.SUBMIT" label="Push to Tally" [disabled]="isDisableProceedBtn" tooltipText="Push To Tally" (click)="pushToTally()" />
+              </div>
+            </ng-template>
+          </p-step-panel>
+        </p-step-panels>
+      </p-stepper>
+    </div>
+  </p-dialog>
+}

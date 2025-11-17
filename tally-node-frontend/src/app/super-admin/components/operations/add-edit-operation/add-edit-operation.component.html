@@ -1,0 +1,12 @@
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="operationForm" (submit)="onSubmit()">
+      <app-input [controlName]="getControlName('operationName')" label="Operation Name" type="text" name="operationName" />
+
+      <div class="flex justify-between my-4">
+        <app-button [buttonType]="buttonType.POSITIVE" (click)="onSubmit()" [disabled]="modalData.mode == 'view'" tooltipText="Save" label="Save" />
+        <app-button [buttonType]="buttonType.NEGATIVE" (click)="onClose.emit()" label="Close" tooltipText="Close" />
+      </div>
+    </form>
+  </div>
+</div>

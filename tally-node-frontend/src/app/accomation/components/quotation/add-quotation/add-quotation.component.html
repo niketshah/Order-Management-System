@@ -1,0 +1,14 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator flex gap-2 items-center">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Quotation - Transaction mode</span>
+        <app-button [buttonType]="buttonType.SAVE" label="Save Changes" (click)="onSaveClick()" />
+      </div>
+    </ng-template>
+  </p-toolbar>
+  <app-quotation-header />
+  <div class="w-full bg-white h-[calc(100vh-17rem)] overflow-auto">
+    <app-quotation-form-wrapper />
+  </div>
+</section>

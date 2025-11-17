@@ -1,0 +1,97 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator flex gap-2 items-center">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Sales - Transaction mode</span>
+        @if (isInvoiceEditable()) {
+          @if (permissions.canEdit) {
+            <app-button [buttonType]="buttonType.SAVE" label="Save Changes" (click)="onSaveClick()" />
+          }
+          @if (permissions.canPushToReview) {
+            <app-button [buttonType]="buttonType.PUSH" label="Push to Review" (click)="onReviewClick()" />
+          }
+        } @else if (isInvoiceUnderReview() && this.permissions.canPushToInbox) {
+          <app-button [buttonType]="buttonType.REVERT" label="Revert To Inbox" (click)="onSaveClick()" />
+        }
+
+        @if ((isInvoiceUnderReview() || isInvoiceEditable()) && this.permissions.canApprove) {
+          @if (tallyConnected) {
+            <app-sync-ledgers
+              [label]="'Approve and Push to Tally'"
+              [buttonType]="buttonType.SYNC"
+              [rounded]="true"
+              [severity]="'success'"
+              (onClickPushToTallyEvent)="onApproveAndPushToTallyClick()"
+            ></app-sync-ledgers>
+          } @else {
+            <app-button [buttonType]="buttonType.APPROVE" label="Approve" (click)="onApproveClick()" />
+          }
+        }
+        @if (isInvoiceApproved() && this.permissions.canApprove) {
+          <app-sync-ledgers
+            [label]="'Push to Tally'"
+            [buttonType]="buttonType.SYNC"
+            [rounded]="true"
+            [severity]="'success'"
+            (onClickPushToTallyEvent)="onPushToTallyClick()"
+          ></app-sync-ledgers>
+        }
+      </div>
+    </ng-template>
+    <ng-template pTemplate="right">
+      @if (!_formService.isReadonly) {
+        <app-button [buttonType]="buttonType.CHAT" (onClick)="chat()" />
+        <app-button [buttonType]="buttonType.LEDGER" (click)="showAddLedgerDialog = true" />
+        <app-button [buttonType]="buttonType.LEDGER" (click)="showAddStockLedgerDialog = true" icon="pi pi-list" tooltipText="Stock Item" />
+      }
+    </ng-template>
+  </p-toolbar>
+  <div>
+    <app-sales-header />
+    <p-splitter [minSizes]="[40, 60]" [panelSizes]="[40, 60]" [layout]="layout">
+      <ng-template #panel>
+        @if (filePath && fileExtension) {
+          @if (layout === 'horizontal') {
+            <app-button
+              [buttonType]="buttonType.MAXIMIZE"
+              (click)="onToggle()"
+              [style]="{
+                position: 'absolute',
+                top: '200px',
+                left: '0',
+                'z-index': '9999'
+              }"
+            />
+          } @else {
+            <app-button
+              [buttonType]="buttonType.MINIMIZE"
+              (click)="onToggle()"
+              [style]="{
+                position: 'absolute',
+                top: '200px',
+                left: '0',
+                'z-index': '9999'
+              }"
+            />
+          }
+
+          <app-file-render [file]="filePath" [fileExtension]="fileExtension" class="w-full" />
+        }
+      </ng-template>
+      <ng-template #panel>
+        <div class="w-full h-[calc(100vh-17rem)] overflow-auto">
+          <app-sales-form-wrapper [isFullScreen]="layout === 'vertical'" />
+        </div>
+      </ng-template>
+    </p-splitter>
+  </div>
+</section>
+@if (chatConfig.display) {
+  <app-chat-dialog (dialogClosed)="onDialogClosed($event)" [chatConfig]="chatConfig" />
+}
+@if (showAddLedgerDialog) {
+  <app-add-ledger [header]="'Add Ledger'" [displayLedgerDialog]="showAddLedgerDialog" (submit)="onCloseDialog()" />
+}
+@if (showAddStockLedgerDialog) {
+  <app-add-stock-ledger [header]="'Add Stock Ledger'" [displayLedgerDialog]="true" (submit)="onCloseStockDialog()" />
+}

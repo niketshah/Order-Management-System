@@ -1,0 +1,26 @@
+<div class="pdf-container h-[calc(100vh-17rem)] overflow-auto">
+  @if (fileExtension.toLowerCase() === 'pdf' && src) {
+    <iframe title="preview" [src]="src" class="h-full w-full"></iframe>
+  } @else if (fileExtension !== 'pdf' && src) {
+    <div class="flex justify-end m-2">
+      <app-button [buttonType]="buttonType.REFRESH" tooltipText="Rotate" (click)="imageRotate()" />
+    </div>
+    <div class="image-zoom-container" class="h-full w-full">
+      <div
+        [style]="{
+          transform: 'rotate(' + imageState + 'deg)'
+        }"
+      >
+        <lib-ngx-image-zoom
+          [thumbImage]="thumbnailFileSrc"
+          [fullImage]="src"
+          [enableLens]="true"
+          [lensWidth]="200"
+          [lensHeight]="200"
+          [circularLens]="true"
+          [magnification]="3"
+        ></lib-ngx-image-zoom>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,291 @@
+<p-dialog
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [closable]="true"
+  [(visible)]="displayLedgerDialog"
+  (onHide)="closeDialog()"
+  class="p-fluid"
+  [positionTop]="50"
+  [position]="'top'"
+  [header]="header"
+  [draggable]="false"
+  [style]="{ width: '70rem' }"
+  [appendTo]="'body'"
+>
+  <form [formGroup]="addLedgerFrom">
+    <div [ngClass]="getAddLedgerForm('groupName').value ? 'grid grid-cols-3 gap-4 mt-5' : 'grid grid-cols-2 gap-4 mt-5'">
+      <div>
+        <app-input label="Ledger Name" [controlName]="getAddLedgerForm('ledgerName')" type="text" name="ledgerName" (onValueChange)="onLedgerNameChange()" />
+      </div>
+      <div>
+        <app-input-select
+          [controlName]="getAddLedgerForm('groupName')"
+          valueKey="groupName"
+          key="groupName"
+          [options]="ledgerGroupData"
+          label="Ledger Group"
+          name="ledgerGroup"
+          (onValueChange)="onGroupNameChange($event.value)"
+        ></app-input-select>
+      </div>
+
+      @if (getAddLedgerForm('groupName').value) {
+        <div>
+          <app-input
+            label="Maintain Balance Bill by Bill"
+            [controlName]="getAddLedgerForm('maintainBalance')"
+            type="checkbox"
+            name="maintainBalance"
+            (onValueChange)="onMaintainBalanceChange($event.checked)"
+          />
+        </div>
+
+        <div>
+          <app-input label="Credit Period" [controlName]="getAddLedgerForm('creditPeriod')" type="number" name="creditPeriod" />
+        </div>
+
+        @if (ledgerGroupType.CR_DR === getAddLedgerForm('ledgerGroupType').value) {
+          <div class="flex items-end gap-3">
+            <app-input label="GSTIN" [controlName]="getAddLedgerForm('gstIn')" type="text" name="gstIn" class="flex-1" (onValueChange)="onGstNumberChange()" />
+
+            <app-button [buttonType]="buttonType.SYNC" (click)="getGSTDetails()" [rounded]="false" [tooltipText]="'Fetch GST Details'" />
+
+            <!-- <button type="button" class="px-3 py-1 text-sm rounded-lg bg-primary text-white shadow hover:bg-primary/90 transition" (click)="getGSTDetails()">Fetch</button> -->
+          </div>
+
+          <div>
+            <app-input label="Check for Credit Days" [controlName]="getAddLedgerForm('checkForCreditDays')" type="checkbox" name="checkForCreditDays" />
+          </div>
+
+          <div>
+            <app-input label="Credit Limit" [controlName]="getAddLedgerForm('creditLimit')" type="number" name="creditLimit" />
+          </div>
+
+          <div>
+            <app-input label="Mailing Name" [controlName]="getAddLedgerForm('mailingName')" type="text" name="mailingName" />
+          </div>
+
+          <div>
+            <app-input label="Mailing Address 1" [controlName]="getAddLedgerForm('mailingAddress1')" type="text" name="mailingAddress1" />
+          </div>
+
+          <div>
+            <app-input label="Mailing Address 2" [controlName]="getAddLedgerForm('mailingAddress2')" type="text" name="mailingAddress2" />
+          </div>
+
+          <div>
+            <app-input label="Mailing Address 3" [controlName]="getAddLedgerForm('mailingAddress3')" type="text" name="mailingAddress3" />
+          </div>
+
+          <div>
+            <app-input label="Mailing Address 4" [controlName]="getAddLedgerForm('mailingAddress4')" type="text" name="mailingAddress1" />
+          </div>
+
+          <div>
+            <app-input label="Mailing Address 5" [controlName]="getAddLedgerForm('mailingAddress5')" type="text" name="mailingAddress1" />
+          </div>
+
+          <div>
+            <app-input-select [controlName]="getAddLedgerForm('country')" valueKey="name" key="name" [options]="countryData" label="Country" name="country"></app-input-select>
+          </div>
+
+          <div>
+            <app-input-select [controlName]="getAddLedgerForm('state')" valueKey="name" key="name" [options]="stateData" label="State" name="state"></app-input-select>
+          </div>
+
+          <div>
+            <app-input label="Pin Code" [controlName]="getAddLedgerForm('pinCode')" type="text" name="pinCode" />
+          </div>
+
+          <div>
+            <app-input label="PAN" [controlName]="getAddLedgerForm('pan')" type="text" name="pan" />
+          </div>
+
+          <div>
+            <app-input-select
+              [controlName]="getAddLedgerForm('gstRegistrationType')"
+              valueKey="actualValue"
+              key="displayName"
+              [options]="gstRegistrationTypeData"
+              label="Gst Registration Type"
+              name="gstRegistrationType"
+              (onValueChange)="onGstRegistrationTypeChange($event.value)"
+            ></app-input-select>
+          </div>
+
+          <div>
+            <app-input label="Assessee of other Territory" [controlName]="getAddLedgerForm('otherTerritory')" type="checkbox" name="otherTerritory" />
+          </div>
+
+          <div>
+            <app-input-select
+              [controlName]="getAddLedgerForm('placeOfSupply')"
+              valueKey="name"
+              key="name"
+              [options]="stateData"
+              label="Place of Supply"
+              name="placeOfSupply"
+            ></app-input-select>
+          </div>
+        } @else if (ledgerGroupType.INC_EXP === getAddLedgerForm('ledgerGroupType').value) {
+          <!--  Incomes and Expenses -->
+
+          <div>
+            <app-input-select
+              [controlName]="getAddLedgerForm('includeInAssessableValue')"
+              valueKey="actualValue"
+              key="displayName"
+              [options]="includeInAssessableData"
+              label="include in Assessable Value Calculation"
+              name="includeInAssessableValue"
+              (onValueChange)="onIncludeAssessableValueChange($event.value)"
+            ></app-input-select>
+          </div>
+
+          @if (false) {
+            <div>
+              <app-input-select
+                [controlName]="getAddLedgerForm('appropriateTo')"
+                valueKey="actualValue"
+                key="displayName"
+                [options]="appropriateToData"
+                label="Appropriate To"
+                name="appropriateTo"
+                (onValueChange)="onAppropriateTo($event.value)"
+              ></app-input-select>
+            </div>
+          }
+
+          <div>
+            <app-input-select
+              [controlName]="getAddLedgerForm('methodOfCalculation')"
+              valueKey="actualValue"
+              key="displayName"
+              [options]="methodOfCalculationData"
+              label="Method of Calculation"
+              name="methodOfCalculation"
+              (onValueChange)="onMethodOfCalculationChange($event.value)"
+            ></app-input-select>
+          </div>
+
+          <!-- ============== -->
+
+          <div>
+            <app-input-select
+              [controlName]="getAddLedgerForm('gstApplicable')"
+              valueKey="actualValue"
+              key="displayName"
+              [options]="gstApplicableData"
+              label="Gst Applicable"
+              name="gstApplicable"
+              (onValueChange)="onGstApplicableChange($event.value)"
+            ></app-input-select>
+          </div>
+          <div>
+            <app-input-select
+              [controlName]="getAddLedgerForm('hsnSacSource')"
+              valueKey="actualValue"
+              key="displayName"
+              [options]="hsnSourceData"
+              label="HSN/SAC Source"
+              name="hsnSacSource"
+              (onValueChange)="onHsnSourceChange($event.value)"
+            ></app-input-select>
+          </div>
+          <div>
+            <app-input-select
+              [controlName]="getAddLedgerForm('hsnClassification')"
+              valueKey="gstClassificationName"
+              key="gstClassificationName"
+              [options]="gstClassificationData"
+              label="HSN Classification"
+              name="hsnClassification"
+              (onValueChange)="onHsnClassificationChange($event.value)"
+            ></app-input-select>
+          </div>
+          <div>
+            <app-input [controlName]="getAddLedgerForm('hsnSac')" type="hsnCode" label="HSN Code" name="hsnSac" />
+          </div>
+          <div>
+            <app-input [controlName]="getAddLedgerForm('hsnDescription')" type="text" label="HSN Description" name="hsnDescription" />
+          </div>
+          <div>
+            <app-input-select
+              [controlName]="getAddLedgerForm('gstSource')"
+              valueKey="actualValue"
+              key="displayName"
+              [options]="gstSourceData"
+              label="GST Source"
+              name="gstSource"
+              (onValueChange)="onGstSourceChange($event.value)"
+            ></app-input-select>
+          </div>
+
+          <div>
+            <app-input-select
+              [controlName]="getAddLedgerForm('taxabilityType')"
+              valueKey="actualValue"
+              key="displayName"
+              [options]="taxabilityTypeData"
+              label="Taxability Type"
+              name="taxabilityType"
+            ></app-input-select>
+          </div>
+
+          <div>
+            <app-input-select
+              [controlName]="getAddLedgerForm('gstClassification')"
+              valueKey="gstClassificationName"
+              key="gstClassificationName"
+              [options]="gstClassificationData"
+              label="GST Classification"
+              name="gstClassification"
+              (onValueChange)="onGstClassificationChange($event.value)"
+            ></app-input-select>
+          </div>
+
+          <div>
+            <app-input [controlName]="getAddLedgerForm('gstRate')" type="percentage" label="GST Rate" name="gstRate" styleClass="w-full" />
+          </div>
+
+          <div>
+            <app-input [controlName]="getAddLedgerForm('rcmApplicable')" [type]="'checkbox'" label="RCM Applicable" name="rcmApplicable"></app-input>
+          </div>
+
+          <div>
+            <app-input [controlName]="getAddLedgerForm('itcIneligible')" label="ITC Ineligible" name="itcIneligible" [type]="'checkbox'"></app-input>
+          </div>
+
+          <div>
+            <app-input-select
+              [controlName]="getAddLedgerForm('typeOfSupply')"
+              valueKey="actualValue"
+              key="displayName"
+              [options]="typeOfSupplyData"
+              label="Type Of Supply"
+              name="typeOfSupply"
+            ></app-input-select>
+          </div>
+          @if (false) {
+            <div>
+              <app-input-select
+                [controlName]="getAddLedgerForm('typeOfLedger')"
+                valueKey="actualValue"
+                key="displayName"
+                [options]="typeofLedgerData"
+                label="Type Of Ledger"
+                name="typeOfLedger"
+              ></app-input-select>
+            </div>
+          }
+
+          <!-- ============== -->
+        }
+      }
+    </div>
+    <div class="flex justify-center gap-2 mt-5">
+      <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" label="submit" />
+    </div>
+  </form>
+</p-dialog>

@@ -1,0 +1,126 @@
+<p-dialog
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [closable]="true"
+  [(visible)]="displayLedgerDialog"
+  (onHide)="closeDialog()"
+  class="p-fluid"
+  [positionTop]="50"
+  [position]="'top'"
+  [header]="header"
+  [draggable]="false"
+  [style]="{ width: '50rem', height: 'auto', top: '120px', right: '50px' }"
+>
+  <form [formGroup]="addStockLedgerFrom">
+    <div class="grid grid-cols-3 gap-4 mt-5">
+      <div>
+        <app-input [controlName]="getAddStockLedgerForm('stockName')" type="text" label="Stock Name" name="stock" (onValueChange)="onStockNameChange()" />
+      </div>
+      <div>
+        <app-input-select
+          [controlName]="getAddStockLedgerForm('stockGroup')"
+          valueKey="name"
+          key="name"
+          [options]="stockGroupData"
+          label="Stock Group"
+          name="stockGroup"
+        ></app-input-select>
+      </div>
+      <div>
+        <app-input-select [controlName]="getAddStockLedgerForm('unit')" valueKey="name" key="name" [options]="stockUnitData" label="Unit" name="unit"></app-input-select>
+      </div>
+      <div>
+        <app-input-select
+          [controlName]="getAddStockLedgerForm('gstApplicable')"
+          valueKey="actualValue"
+          key="displayName"
+          [options]="gstApplicableData"
+          label="Gst Applicable"
+          name="gstApplicable"
+          (onValueChange)="onGstApplicableChange($event.value)"
+        ></app-input-select>
+      </div>
+      <div>
+        <app-input-select
+          [controlName]="getAddStockLedgerForm('hsnSource')"
+          valueKey="actualValue"
+          key="displayName"
+          [options]="hsnSourceData"
+          label="HSN Source"
+          name="hsnSource"
+          (onValueChange)="onHsnSourceChange($event.value)"
+        ></app-input-select>
+      </div>
+      <div>
+        <app-input-select
+          [controlName]="getAddStockLedgerForm('hsnClassification')"
+          valueKey="gstClassificationName"
+          key="gstClassificationName"
+          [options]="gstClassificationData"
+          label="HSN Classification"
+          name="hsnClassification"
+          (onValueChange)="onHsnClassificationChange($event.value)"
+        ></app-input-select>
+      </div>
+      <div>
+        <app-input [controlName]="getAddStockLedgerForm('hsnCode')" type="hsnCode" label="HSN Code" name="hsnCode" />
+      </div>
+      <div>
+        <app-input-select
+          [controlName]="getAddStockLedgerForm('gstSource')"
+          valueKey="actualValue"
+          key="displayName"
+          [options]="gstSourceData"
+          label="GST Source"
+          name="gstSource"
+          (onValueChange)="onGstSourceChange($event.value)"
+        ></app-input-select>
+      </div>
+      <div>
+        <app-input-select
+          [controlName]="getAddStockLedgerForm('gstClassification')"
+          valueKey="gstClassificationName"
+          key="gstClassificationName"
+          [options]="gstClassificationData"
+          label="GST Classification"
+          name="gstClassification"
+          (onValueChange)="onGstClassificationChange($event.value)"
+        ></app-input-select>
+      </div>
+      <div>
+        <app-input-select
+          [controlName]="getAddStockLedgerForm('taxabilityType')"
+          valueKey="actualValue"
+          key="displayName"
+          [options]="taxabilityTypeData"
+          label="Taxability Type"
+          name="taxabilityType"
+        ></app-input-select>
+      </div>
+      <div>
+        <app-input [controlName]="getAddStockLedgerForm('gstRate')" type="percentage" label="GST Rate" name="gstRate" styleClass="w-full" />
+      </div>
+      <div>
+        <app-input-select
+          [controlName]="getAddStockLedgerForm('typeOfSupply')"
+          valueKey="actualValue"
+          key="displayName"
+          [options]="typeOfSupplyData"
+          label="Type Of Supply"
+          name="typeOfSupply"
+        ></app-input-select>
+      </div>
+      <div>
+        <app-input [controlName]="getAddStockLedgerForm('rcmApplicable')" [type]="'checkbox'" label="RCM Applicable" name="rcmApplicable"></app-input>
+      </div>
+      <div>
+        <app-input [controlName]="getAddStockLedgerForm('itcIneligible')" label="ITC Ineligible" name="itcIneligible" [type]="'checkbox'"></app-input>
+      </div>
+    </div>
+
+    <div class="flex justify-center gap-2 mt-5">
+      <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" label="Save" />
+    </div>
+  </form>
+</p-dialog>

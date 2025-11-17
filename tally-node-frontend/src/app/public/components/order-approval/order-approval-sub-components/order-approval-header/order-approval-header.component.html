@@ -1,0 +1,25 @@
+<p-toolbar>
+    @if (_formService.totals$ | async; as total) {
+    <div class="flex justify-evenly items-center w-full">
+        <span> <span class="font-bold text-lg">BaseTotal </span>: <p-tag [value]="total.baseTotal | formatDecimal" />
+        </span>
+        <span>|</span>
+        <span>
+            <span class="font-bold text-lg">Round-off</span>:
+            <p-tag [value]="total.roundOfAmount?.toString()" />
+            @if (!_formService.isReadonly) {
+            @if (total.roundOfAmount && !getBasicDetailForm('isRoundOfCleared').value) {
+            <app-button [buttonType]="buttonType.CANCEL" [outlined]="false" [raised]="false" [hideAutoLoading]="true"
+                (click)="_formService.clearRoundOff()" tooltipText="Clear Round-off" />
+            } @else if (getBasicDetailForm('isRoundOfCleared').value) {
+            <app-button [buttonType]="buttonType.SYNC" [outlined]="false" [raised]="false" [hideAutoLoading]="true"
+                (click)="_formService.autoCalculateRoundOff()" tooltipText="Auto Round-off" />
+            }
+            }
+        </span>
+        <span>|</span>
+        <span> <span class="font-bold text-lg">Grand Total</span>: <p-tag [value]="total.grandTotal | formatDecimal" />
+        </span>
+    </div>
+    }
+</p-toolbar>

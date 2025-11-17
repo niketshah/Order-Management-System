@@ -1,0 +1,123 @@
+<p-dialog
+  class="p-fluid"
+  [header]=""
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{
+    minWidth: '30%',
+    maxWidth: '90%',
+    width: 'auto',
+    minHeight: '240px',
+    maxHeight: 'auto',
+    height: 'auto'
+  }"
+  [closable]="true"
+  [(visible)]="uploadHistory"
+  (onHide)="onClose()"
+>
+  <ng-template pTemplate="header">
+    <div class="flex justify-between items-center">
+      <p class="font-bold text-lg mr-2">Upload Statement</p>
+      <app-button [buttonType]="buttonType.REFRESH" (click)="getHistoryData()" />
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="content">
+    <p-table
+      [value]="tableData"
+      #dt
+      responsiveLayout="scroll"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="tableData.length > 0"
+      [rowsPerPageOptions]="[10, 50, 100, 200]"
+      [showCurrentPageReport]="true"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      stripedRows
+      showGridlines
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="padding-bottom: 0px">Sr No.</th>
+          <th style="width: 200px; padding-bottom: 0px">Original File Name</th>
+          <th style="padding-bottom: 0px">Upload Date</th>
+          <th style="padding-bottom: 0px">Period</th>
+          <th style="padding-bottom: 0px">Upload Status</th>
+          <th colspan="3" style="text-align: center; border: 1px solid #e4e4e4">Transaction</th>
+          <th style="padding-bottom: 0px">Action</th>
+        </tr>
+        <tr>
+          <th></th>
+          <th></th>
+          <th></th>
+          <th></th>
+          <th></th>
+          <th style="text-align: center; border-left: 1px solid #e4e4e4; border-bottom: 1px solid #e4e4e4">Inbox</th>
+          <th style="text-align: center; border-left: 1px solid #e4e4e4; border-bottom: 1px solid #e4e4e4; border-right: 1px solid #e4e4e4">Review</th>
+          <th style="text-align: center; border-right: 1px solid #e4e4e4; border-bottom: 1px solid #e4e4e4">Archive</th>
+          <th></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+        <tr>
+          <td class="!text-center">
+            {{ (this.appConfig.filterPage.page - 1) * this.appConfig.filterPage.limit + rowIndex + 1 }}
+          </td>
+          <td [pTooltip]="item.originalFileName" (click)="navigateToBankInbox(item)" class="cursor-pointer">
+            <span class="text-blue-800">{{ item.originalFileName | slice: 0 : 30 }}...</span>
+          </td>
+
+          <td>{{ item.createdAt | date: 'dd/MM/yyyy' }}</td>
+          <td>
+            {{ getActualDate(item.fromDate) | date: 'dd/MM/yyyy' }}
+            <span style="color: #9e9e9e">to</span>
+            {{ getActualDate(item.toDate) | date: 'dd/MM/yyyy' }}
+          </td>
+          <td>{{ item.uploadStatus }}</td>
+          <td>{{ item.countInbox }}</td>
+          <td>{{ item.countReview }}</td>
+          <td>{{ item.countArchive }}</td>
+          <td>
+            <div class="flex">
+              <app-button [buttonType]="buttonType.DOWNLOAD" (click)="open(item)" />
+              @if (item.processData) {
+                <app-button [buttonType]="buttonType.DOWNLOAD" tooltipText="Download Response" (click)="downloadFileResponse(item.processData, item.originalFileName)" />
+              }
+              @if (item.jobId && item.jobStatus === 'processing' && (item.createdAt | showAfter)) {
+                <app-button [buttonType]="buttonType.REFRESH" (click)="onJobSync(item.jobId)" />
+              }
+              <app-button [buttonType]="buttonType.DELETE" (click)="onClickDelete(item)" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="9">No Data found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </ng-template>
+</p-dialog>
+
+@if (deleteBankDialog) {
+  <p-dialog [(visible)]="deleteBankDialog" header="Confirmation" [draggable]="false" [modal]="true" [style]="{ width: '450px' }">
+    <div class="flex align-items-center pt-4">
+      <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+      <span class="ml-3">Are you sure you want to delete ?</span>
+    </div>
+    <ng-template pTemplate="footer">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="deleteBankDialog = false" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="confirmDelete()" />
+    </ng-template>
+  </p-dialog>
+}

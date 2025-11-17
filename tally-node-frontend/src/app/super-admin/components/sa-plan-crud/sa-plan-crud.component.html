@@ -1,0 +1,67 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Plans</span>
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.ADD" (click)="addPlan()" tooltipText="Add Role" />
+          }
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <p-iconfield>
+              <p-inputicon styleClass="pi pi-search" />
+              <input pInputText type="text" (input)="filterGlobal($event)" placeholder="Search..." class="w-full sm:w-auto top-search-bar common-toolbar-searchbox-size" />
+            </p-iconfield>
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="right">
+        @if (tableData.length > 0) {
+          <app-button [buttonType]="buttonType.EXPORT_CSV" (click)="exportData('csv')" />
+          <app-button [buttonType]="buttonType.EXPORT_EXCEL" (click)="exportData('xlsx')" />
+        }
+      </ng-template>
+    </p-toolbar>
+    <app-table
+      [value]="filteredData"
+      [totalRecords]="totalRecords"
+      [columns]="columns"
+      [rows]="rows"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [lazy]="lazy"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+    ></app-table>
+
+    <!--
+      <p-dialog class="p-fluid" [(visible)]="modalData.showModal" [header]="modalData.modalHeader" [modal]="true" [draggable]="false">
+        @if (modalData.showModal) {
+          <app-add-edit-role [modalData]="modalData" (onClose)="onclose()"></app-add-edit-role>
+        }
+      </p-dialog>
+
+      <p-dialog [(visible)]="deleteOwnerDialog" header="Confirm" [modal]="true" [style]="{ width: '780px' }">
+        <div class="flex align-items-center justify-content-center">
+          <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+          <span
+            >Are you sure you want to delete <b>{{ owner.name }}</b
+            >?</span
+          >
+        </div>
+        <ng-template pTemplate="footer">
+          <app-button [buttonType]="buttonType.NEGATIVE" (click)="deleteOwnerDialog = false" label="No" />
+          <app-button [buttonType]="buttonType.POSITIVE" (click)="confirmDelete()" label="Yes" />
+        </ng-template>
+      </p-dialog> -->
+  </section>
+}
+
+@if (addPlanDialog) {
+  <p-dialog [header]="editData.isEdit ? 'Edit Plan' : 'Add Plan'" [(visible)]="addPlanDialog" [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
+    <app-sa-add-edit-plan [editData]="editData" (onClose)="onCloseDialog()"></app-sa-add-edit-plan>
+  </p-dialog>
+}

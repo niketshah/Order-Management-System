@@ -1,0 +1,49 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator flex gap-2 items-center">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Stock List</span>
+        <app-button [buttonType]="buttonType.SAVE" tooltipText="Buy Now" label="Buy Now" (click)="onBuyBtnClick()" />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="center">
+      <div class="flex align-items-center gap-6">
+        <span class="block mt-2 md:mt-0 p-input-icon-left">
+          <app-search (onSearch)="filterGlobal($event)" />
+        </span>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="right"> </ng-template>
+  </p-toolbar>
+  <p-dataview #dv [value]="filteredData" [rows]="10" [paginator]="true" scrollHeight="calc(100vh - 13rem)">
+    <ng-template #list let-items>
+      <div class="grid grid-cols-12 gap-4 grid-nogutter">
+        @for (item of items; track $index; let first = $first) {
+          <div class="col-span-12">
+            <div class="flex flex-col sm:flex-row sm:items-center p-6 gap-4" [ngClass]="{ 'border-t border-surface-200 dark:border-surface-700': !first }">
+              <div class="md:w-40 relative">
+                @if (item.assetsUrls?.[0]) {
+                  <img class="block xl:block mx-auto rounded-border w-full" [src]="item.assetsUrls[0]" [alt]="item.name" />
+                }
+              </div>
+              <div class="flex flex-col md:flex-row justify-between md:items-center flex-1 gap-6">
+                <div class="flex flex-row md:flex-col justify-between items-start gap-2">
+                  <div>
+                    <div class="text-lg font-medium text-surface-900 dark:text-surface-0 mt-2">{{ item.name }}</div>
+                  </div>
+                </div>
+                <p-floatlabel variant="on">
+                  <p-inputnumber #input [(ngModel)]="item.qty" name="qty" mode="decimal" min="0" maxFractionDigits="4" minFractionDigits="4" [maxlength]="12" />
+                  <label for="qty">Qty</label>
+                </p-floatlabel>
+                <div class="flex flex-col md:items-end gap-8">
+                  <span class="text-xl font-semibold text-surface-900 dark:text-surface-0">{{ '₹' + item.rate }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </ng-template>
+  </p-dataview>
+</section>

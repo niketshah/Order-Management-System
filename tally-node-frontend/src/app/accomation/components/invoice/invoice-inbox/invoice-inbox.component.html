@@ -1,0 +1,314 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Invoice Inbox</span>
+
+          @if (appConfig.permissionAddOrUpload) {
+            <!-- <app-button [buttonType]="buttonType.UPLOAD" tooltipText="Upload Excel" (click)="showBulkUploadDialog = true" /> -->
+            <app-button [buttonType]="buttonType.ADD" tooltipText="Add Manually" (click)="addInvoiceManually()" />
+          }
+
+          @if (appConfig.permissionDelete) {
+            <app-button [buttonType]="buttonType.DELETE" (click)="multipleDelete()" />
+          }
+          <app-button [buttonType]="buttonType.CONFIG" tooltipText="Invoice Setup" [hideAutoLoading]="true" (click)="isInvoiceSetupDialog = true" />
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <p-iconfield>
+              <p-inputicon styleClass="pi pi-search" />
+              <app-search (onSearch)="filterGlobal($event)" />
+            </p-iconfield>
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="right">
+        <div class="p-toolbar-separator flex">
+          <!-- @if (filteredData.length > 0) {
+            <app-button [buttonType]="buttonType.EXPORT_CSV" (click)="exportData('csv')" />
+            <app-button [buttonType]="buttonType.EXPORT_EXCEL" (click)="exportData('xlsx')" />
+          } -->
+          @if (permissionToBulkUpload) {
+            <div class="ml-4 pt-2 flex gap-3"><p-toggleswitch [(ngModel)]="_commonService.isInvoiceBulkMode" /> Excel Mode</div>
+          }
+          <app-button [buttonType]="buttonType.CONFIG" (click)="configure()" />
+          <app-button [buttonType]="buttonType.FILTER" (click)="filter()" />
+        </div>
+      </ng-template>
+    </p-toolbar>
+
+    <p-table
+      #dt
+      [value]="filteredData"
+      [(selection)]="selectedRows"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="filteredData.length > 0"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+      [first]="first"
+      [scrollable]="true"
+      scrollHeight="calc(100vh - 12rem)"
+      stripedRows
+      showGridlines
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="selectAll" style="width: 3rem">
+            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+          </th>
+          <th id="no" class="!w-20">Sr No.</th>
+          <th id="invoiceNo" pSortableColumn="invoiceNo">Invoice Number<p-sortIcon field="invoiceNo" /></th>
+          <th id="date" pSortableColumn="date">Date<p-sortIcon field="date" /></th>
+          <th id="pname" pSortableColumn="partyName">Party Name<p-sortIcon field="partyName" /></th>
+          <th id="baseTotal" pSortableColumn="baseTotal">Base Total<p-sortIcon field="baseTotal" /></th>
+          @if (fieldContainsValue('subTotal')) {
+            <th id="subTotal" pSortableColumn="subTotal">Sub Total<p-sortIcon field="subTotal" /></th>
+          }
+          @if (fieldContainsValue('CGST')) {
+            <th id="CGST" pSortableColumn="CGST">CGST<p-sortIcon field="CGST" /></th>
+          }
+          @if (fieldContainsValue('SGST')) {
+            <th id="SGST" pSortableColumn="SGST">SGST<p-sortIcon field="SGST" /></th>
+          }
+          @if (fieldContainsValue('IGST')) {
+            <th id="IGST" pSortableColumn="IGST">IGST<p-sortIcon field="IGST" /></th>
+          }
+          <th id="grandTotal" pSortableColumn="grandTotal">Grand Total<p-sortIcon field="grandTotal" /></th>
+          @if (fieldContainsValue('TCS')) {
+            <th id="TCS" pSortableColumn="TCS">TCS<p-sortIcon field="TCS" /></th>
+          }
+          <th id="chat">Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-inbox let-rowIndex="rowIndex">
+        <tr>
+          <td>
+            <p-tableCheckbox [value]="inbox" />
+          </td>
+          <td class="!text-center">{{ rowIndex + 1 }}</td>
+          <td>
+            @if (appConfig.permissionEnable) {
+              <a class="cursor-pointer text-primary" (click)="onDocumentData(inbox)">{{ inbox.invoiceNo || 'NA' }}</a>
+            } @else {
+              <span>{{ inbox.invoiceNo || 'NA' }}</span>
+            }
+          </td>
+          @if (inbox.date && inbox.date !== '0000-00-00') {
+            <td>
+              {{ inbox.date | date: 'dd-MM-yyyy' }}
+            </td>
+          }
+          @if (inbox.date === '0000-00-00' || !inbox.date) {
+            <td>-</td>
+          }
+          <td>{{ inbox.partyName || 'NA' }}</td>
+          <td class="!text-right">
+            {{ inbox.baseTotal ?? 0 | formatDecimal }}
+          </td>
+          @if (fieldContainsValue('subTotal')) {
+            <td class="!text-right">
+              {{ inbox.subTotal ?? 0 | formatDecimal }}
+            </td>
+          }
+          @if (fieldContainsValue('CGST')) {
+            <td class="!text-right">
+              {{ inbox.CGST ?? 0 | formatDecimal }}
+            </td>
+          }
+          @if (fieldContainsValue('SGST')) {
+            <td class="!text-right">
+              {{ inbox.SGST ?? 0 | formatDecimal }}
+            </td>
+          }
+          @if (fieldContainsValue('IGST')) {
+            <td class="!text-right">
+              {{ inbox.IGST ?? 0 | formatDecimal }}
+            </td>
+          }
+          <td class="!text-right">
+            {{ inbox.grandTotal ?? 0 | formatDecimal }}
+          </td>
+          @if (fieldContainsValue('TCS')) {
+            <td class="!text-right">
+              {{ inbox.TCS ?? 0 | formatDecimal }}
+            </td>
+          }
+          <td>
+            <div class="flex items-center justify-between">
+              @if (inbox.saleId) {
+                <app-button [buttonType]="buttonType.REDIRECT" tooltipText="Go to sale" (onClick)="goToSaleInvoice(inbox)" />
+              } @else {
+                <app-button [buttonType]="buttonType.CONVERT" tooltipText="Convert to Sale" (onClick)="convertInvoiceIntoSale(inbox)" />
+              }
+              @if (inbox.errorMsg?.length) {
+                <app-button [buttonType]="buttonType.ERROR_INFO" (onClick)="showPopover($event, inbox, 'error')" />
+              }
+              <app-button [buttonType]="buttonType.INFO" (onClick)="showPopover($event, inbox, 'info')" />
+              <app-button [buttonType]="buttonType.CHAT" (click)="chat(inbox)" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="16">No Inbox Data found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+  <!-- Filter Dialog -->
+  <p-dialog
+    class="p-fluid"
+    [positionTop]="50"
+    [position]="'topright'"
+    showEffect="fade"
+    [header]="'Filter'"
+    [showHeader]="true"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '450px', height: 'auto', top: '80px', right: '50px' }"
+    [closable]="true"
+    [(visible)]="filterDialog"
+  >
+    <ng-template pTemplate="content">
+      <hr />
+      <form [formGroup]="appConfig.filterForm">
+        <div class="p-fluid p-formgrid grid" style="text-align: start !important">
+          <app-input bodyClass="py-3" label="Invoice Number" [controlName]="getFormControls('searchInvoiceNumber')" type="text" name="searchInvoiceNumber" />
+          <div class="flex gap-x-1 justify-between">
+            <app-input
+              bodyClass="py-3"
+              label="Invoice Date (From)"
+              styleClass="max-w-56"
+              [controlName]="getFormControls('searchInvoiceFromDate')"
+              type="date"
+              [maxDate]="getFormControls('searchInvoiceToDate').value"
+              name="searchInvoiceFromDate"
+            />
+            <app-input
+              bodyClass="py-3"
+              label="Invoice Date (To)"
+              styleClass="max-w-56"
+              [minDate]="getFormControls('searchInvoiceFromDate').value"
+              [controlName]="getFormControls('searchInvoiceToDate')"
+              type="date"
+              name="searchInvoiceToDate"
+            />
+          </div>
+          <app-input bodyClass="py-3" label="Party Name" [controlName]="getFormControls('searchPartyName')" type="text" name="searchPartyName" />
+          <div class="flex gap-x-1 justify-between">
+            <app-input
+              bodyClass="py-3"
+              label="Base Total (From)"
+              styleClass="max-w-56"
+              [max]="getFormControls('searchToBaseTotal').value ?? undefined"
+              [min]="0"
+              [controlName]="getFormControls('searchFromBaseTotal')"
+              type="number"
+              name="searchFromBaseTotal"
+            />
+            <app-input
+              bodyClass="py-3"
+              label="Base Total (To)"
+              styleClass="max-w-56"
+              [min]="getFormControls('searchFromBaseTotal').value ?? 0"
+              [controlName]="getFormControls('searchToBaseTotal')"
+              type="number"
+              name="searchToBaseTotal"
+            />
+          </div>
+
+          <div class="flex gap-x-1 justify-between">
+            <app-input
+              bodyClass="py-3"
+              label="Sub Total (From)"
+              styleClass="max-w-56"
+              [max]="getFormControls('searchToSubTotal').value ?? undefined"
+              [min]="0"
+              [controlName]="getFormControls('searchFromSubTotal')"
+              type="number"
+              name="searchFromSubTotal"
+            />
+            <app-input
+              bodyClass="py-3"
+              label="Sub Total (To)"
+              styleClass="max-w-56"
+              [min]="getFormControls('searchFromSubTotal').value ?? 0"
+              [controlName]="getFormControls('searchToSubTotal')"
+              type="number"
+              name="searchToSubTotal"
+            />
+          </div>
+        </div>
+      </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+      <div class="flex justify-between w-full">
+        <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+        <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  @if (configureDialog) {
+    <app-configure-dialog
+      [selectedData]="appConfig.filterPage.fields"
+      [configureList]="configureList"
+      [tableName]="tableName"
+      (onApplySelection)="applySelections($event)"
+      (onPopupHide)="configureDialog = false"
+    />
+  }
+
+  @if (chatConfig.display) {
+    <app-chat-dialog (dialogClosed)="onDialogClosed($event)" [chatConfig]="chatConfig" />
+  }
+}
+<p-popover #op appendTo="body">
+  @if (popUpInfo) {
+    <div class="flex flex-col justify-start">
+      @if (popUpInfo.popupType === 'info') {
+        <div>
+          <span
+            >Uploaded By: <strong>{{ popUpInfo.selectedInvoice?.createdByUser?.displayName }}</strong>
+          </span>
+        </div>
+        <div>
+          <span
+            >Date: <strong>{{ popUpInfo.selectedInvoice?.createdAt | date: 'dd-MM-yyyy' }}</strong></span
+          >
+        </div>
+      } @else {
+        <div>
+          <span
+            >Error: <strong>{{ popUpInfo.selectedInvoice?.errorMsg }}</strong>
+          </span>
+        </div>
+      }
+    </div>
+  }
+</p-popover>
+
+@if (isInvoiceSetupDialog) {
+  <app-invoice-setup-popup (onClose)="isInvoiceSetupDialog = false"></app-invoice-setup-popup>
+}
+
+@if (showListFiles) {
+  <app-bulk-upload-files [showListFiles]="showListFiles" [moduleType]="invoiceModule" (onHide)="showListFiles = false" />
+}

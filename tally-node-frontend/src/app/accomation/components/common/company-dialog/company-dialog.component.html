@@ -1,0 +1,57 @@
+<p-dialog
+  header="Company"
+  [draggable]="false"
+  [modal]="true"
+  [style]="{ width: '450px', height: 'auto', overflow: 'visible' }"
+  [contentStyle]="{ overflow: 'visible' }"
+  [closable]="true"
+  [(visible)]="onPageLoadNoCompanySelected"
+>
+  <ng-template pTemplate="content">
+    <hr />
+
+    @if (companyList.length > 0) {
+      <div>
+        <form [formGroup]="selectCompanyForm">
+          <div class="grid grid-cols-1 gap-2 my-6">
+            <div>
+              <!-- <p-divider class="mt-1" /> -->
+
+              <!-- <p-floatlabel class="w-full" variant="on">
+                            <p-select  inputId="on_label" [options]="cities" optionLabel="name" styleClass="w-full" />
+                            <label for="on_label">On Label</label>
+                        </p-floatlabel> -->
+
+              <p-floatlabel variant="on">
+                <p-select
+                  [options]="companyList"
+                  id="selectedCompany"
+                  [appendTo]="'body'"
+                  formControlName="selectedCompany"
+                  [filter]="true"
+                  filterBy="businessName"
+                  [showClear]="true"
+                  optionLabel="businessName"
+                  [showClear]="false"
+                  (onChange)="onCompanySelected($event.value)"
+                  styleClass="w-full  h-11"
+                >
+                  <ng-template let-item pTemplate="item">
+                    <div class="flex align-items-center">
+                      <span class="ml-2">{{ item.businessName }}</span>
+                    </div>
+                  </ng-template>
+                </p-select>
+                <label for="selectedCompany">Select Company</label>
+              </p-floatlabel>
+
+              @if (selectCompanyForm.get('selectedCompany')?.hasError('required') && selectCompanyForm.get('selectedCompany')?.touched) {
+                <span class="error">Company is required</span>
+              }
+            </div>
+          </div>
+        </form>
+      </div>
+    }
+  </ng-template>
+</p-dialog>

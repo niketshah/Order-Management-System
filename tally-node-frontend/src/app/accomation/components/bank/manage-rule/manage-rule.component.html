@@ -1,0 +1,282 @@
+@if (appConfig.permissionEnable) {
+  <section>
+    <p-toolbar>
+      <ng-template pTemplate="left">
+        <div class="p-toolbar-separator">
+          <span class="md:mr-3 sm:mr-2 toolbar-header">Bank Rule</span>
+
+          @if (appConfig.permissionAddOrUpload) {
+            <app-button [buttonType]="buttonType.ADD" (click)="addRule()" />
+          }
+        </div>
+      </ng-template>
+      <ng-template pTemplate="center">
+        <div class="p-toolbar-separator">
+          <span class="block mt-2 md:mt-0 p-input-icon-left">
+            <p-iconfield>
+              <p-inputicon styleClass="pi pi-search" />
+              <input pInputText type="text" (input)="filterGlobal($event)" placeholder="Search..." class="w-full sm:w-auto top-search-bar common-toolbar-searchbox-size" />
+            </p-iconfield>
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="right">
+        <div class="p-toolbar-separator">
+          <app-button [buttonType]="buttonType.LEDGER" (click)="showPartyLedgerDialog = true" />
+          <app-button [buttonType]="buttonType.FILTER" (onClick)="filter()" />
+        </div>
+      </ng-template>
+    </p-toolbar>
+
+    <p-table
+      #dt
+      [value]="filteredData"
+      [rows]="appConfig.filterPage.limit"
+      [paginator]="filteredData.length > 0"
+      [rowsPerPageOptions]="[10, 50, 100, 200]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      [rowHover]="true"
+      [showPageLinks]="false"
+      [showFirstLastIcon]="false"
+      [totalRecords]="appConfig.filterPage.totalRecords"
+      [lazy]="true"
+      dataKey="id"
+      [paginatorDropdownAppendTo]="'body'"
+      (onPage)="onPageChange($event)"
+      (onSort)="onSort($event)"
+      [scrollable]="true"
+      scrollHeight="calc(100vh - 16rem)"
+      showGridlines
+      stripedRows
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 3rem">
+            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+          </th>
+          <th>Sr No.</th>
+
+          <th pSortableColumn="accountName">Account Name <p-sortIcon field="accountName"></p-sortIcon></th>
+
+          <th pSortableColumn="dateRange">
+            Date Range
+            <p-sortIcon field="dateRange"></p-sortIcon>
+          </th>
+
+          <th pSortableColumn="description">
+            Description
+            <p-sortIcon field="description"></p-sortIcon>
+          </th>
+
+          <th pSortableColumn="paymentMode">
+            Payment Mode
+            <p-sortIcon field="paymentMode"></p-sortIcon>
+          </th>
+
+          <th pSortableColumn="type">
+            Type
+            <p-sortIcon field="type"></p-sortIcon>
+          </th>
+
+          <th pSortableColumn="amount">
+            Amount
+            <p-sortIcon field="amount"></p-sortIcon>
+          </th>
+
+          <th pSortableColumn="partyLedger">
+            Party Ledger
+            <p-sortIcon field="partyLedger"></p-sortIcon>
+          </th>
+          <th>Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+        <tr>
+          <td>
+            <p-tableCheckbox [value]="item"></p-tableCheckbox>
+          </td>
+          <td class="!text-center">
+            {{ (this.appConfig.filterPage.page - 1) * this.appConfig.filterPage.limit + rowIndex + 1 }}
+          </td>
+
+          <td>
+            @for (account of item?.accountNumber; track $index) {
+              <span class="my-0">
+                @if ($index > 0) {
+                  <span>,</span>
+                }
+                {{ account }}</span
+              >
+            }
+          </td>
+
+          <td>
+            @if (item?.fromDate && item?.toDate) {
+              <span>{{ item?.fromDate | date: 'dd-MM-yyyy' }} / {{ item?.toDate | date: 'dd-MM-yyyy' }}</span>
+            } @else {
+              <span>{{ item?.fromDate | date: 'dd-MM-yyyy' }} </span>
+              @if (item?.fromDate && item?.toDate) {
+                /
+              }
+              <span>{{ item?.toDate | date: 'dd-MM-yyyy' }}</span>
+            }
+          </td>
+
+          <td>
+            <span>{{ item?.description }}</span>
+          </td>
+
+          <td>
+            {{ item?.paymentMode }}
+          </td>
+
+          <td>
+            {{ item?.type }}
+          </td>
+
+          <td class="!text-right">
+            @if (item?.fromAmount && item?.toAmount) {
+              <span> {{ item?.fromAmount }} - {{ item?.toAmount }} </span>
+            } @else {
+              <span>{{ item?.fromAmount }} </span>
+              @if (item?.fromAmount && item?.toAmount) {
+                /
+              }
+              <span>{{ item?.toAmount }}</span>
+            }
+          </td>
+
+          <td>
+            {{ item?.partyLedger }}
+          </td>
+          <td>
+            <div class="flex">
+              @if (appConfig.permissionEdit) {
+                <app-button [buttonType]="buttonType.EDIT" (click)="editRule(item)" />
+              }
+
+              @if (appConfig.permissionDelete) {
+                <app-button [buttonType]="buttonType.DELETE" (click)="onDeleteRule(item)" />
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="10">No Rules found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    @if (deleteBankRuleDialog) {
+      <p-dialog [(visible)]="deleteBankRuleDialog" header="Confirmation" [draggable]="false" [modal]="true" [style]="{ width: '450px' }">
+        <div class="flex align-items-center pt-4">
+          <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
+          @if (deleteBankRule) {
+            <span class="ml-3">Are you sure you want to delete ?</span>
+          }
+        </div>
+        <ng-template pTemplate="footer">
+          <app-button [buttonType]="buttonType.NEGATIVE" label="No" (click)="closeDeleteDialog()" />
+          <app-button [buttonType]="buttonType.POSITIVE" label="Yes" (click)="confirmDelete()" />
+        </ng-template>
+      </p-dialog>
+    }
+
+    @if (addDialog) {
+      <p-dialog
+        class="p-fluid"
+        [header]="editData!.isEdit ? 'Edit Rule' : 'Add Rule'"
+        [showHeader]="true"
+        [modal]="true"
+        [draggable]="false"
+        (onHide)="onSubmit(-1)"
+        [style]="{
+          minWidth: '300px',
+          maxWidth: '780px',
+          width: 'auto',
+          minHeight: '240px',
+          maxHeight: 'auto',
+          height: 'auto'
+        }"
+        [closable]="true"
+        [(visible)]="addDialog"
+      >
+        <app-add-rule (submit)="onDialogClosed($event)" [editData]="editData"></app-add-rule>
+      </p-dialog>
+    }
+
+    @if (filterDialog) {
+      <p-dialog
+        class="p-fluid"
+        [positionTop]="50"
+        [position]="'topright'"
+        showEffect="fade"
+        [header]="'Filter'"
+        [showHeader]="true"
+        [modal]="true"
+        [draggable]="false"
+        [style]="{ width: '354px', height: 'auto', top: '80px', right: '50px' }"
+        [closable]="true"
+        [(visible)]="filterDialog"
+      >
+        <ng-template pTemplate="content">
+          <hr />
+          <form [formGroup]="appConfig.filterForm">
+            <div class="grid grid-cols-1 gap-4 mt-3">
+              <div>
+                <app-input label="Account Number" [controlName]="getFormControls('searchAccountNumber')" type="text" name="searchAccountNumber" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <app-input label="From Date" styleClass="w-full" [controlName]="getFormControls('searchFromDate')" type="date" name="searchFromDate"></app-input>
+                </div>
+                <div>
+                  <app-input label="To Date" styleClass="w-full" [controlName]="getFormControls('searchToDate')" type="date" name="searchToDate"></app-input>
+                </div>
+              </div>
+
+              <div>
+                <app-input label="Description" [controlName]="getFormControls('searchDescription')" type="text" name="searchDescription" />
+              </div>
+              <div>
+                <app-input label="Payment Mode" [controlName]="getFormControls('searchPaymentMode')" type="text" name="searchPaymentMode" />
+              </div>
+              <div>
+                <app-input label="Type" [controlName]="getFormControls('searchType')" type="text" name="searchType" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <app-input label="From Amount" [controlName]="getFormControls('searchFromAmount')" type="text" name="searchFromAmount" />
+                </div>
+                <div>
+                  <app-input label="To Amount" [controlName]="getFormControls('searchToAmount')" type="text" name="searchToAmount" />
+                </div>
+              </div>
+
+              <div>
+                <app-input label="Party Ledger" [controlName]="getFormControls('searchPartyLedger')" type="text" name="searchPartyLedger" />
+              </div>
+            </div>
+          </form>
+        </ng-template>
+        <ng-template pTemplate="footer">
+          <div class="flex w-full justify-between">
+            <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+            <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+          </div>
+        </ng-template>
+      </p-dialog>
+    }
+  </section>
+
+  @if (showPartyLedgerDialog) {
+    <app-add-ledger [header]="'Add Party Ledger'" [displayLedgerDialog]="showPartyLedgerDialog" (submit)="onCloseDialog()" />
+  }
+}

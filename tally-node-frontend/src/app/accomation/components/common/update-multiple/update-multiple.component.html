@@ -1,0 +1,269 @@
+<p-dialog
+  class="p-fluid"
+  showEffect="fade"
+  [header]="'Edit Multiple'"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '100rem', height: 'auto' }"
+  [closable]="true"
+  (onHide)="onHide.emit()"
+  [(visible)]="bulkUpdateDialog"
+>
+  <ng-template pTemplate="content">
+    <hr />
+    <form [formGroup]="bulkUpdateForm">
+      <div class="grid grid-cols-4 gap-2 my-3">
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBulkUpdateControls('voucherType')"
+            [ledgerGUIDControl]="getBulkUpdateControls('voucherTypeGUID')"
+            valueKey="guid"
+            key="purchaseVoucherType"
+            [options]="voucherTypeData"
+            label="Voucher Type"
+            name="voucherType"
+            styleClass="!w-full"
+            [floatLabel]="true"
+            (onValueChange)="onVoucherTypeChange($event)"
+          />
+        </div>
+        @if (gstRegistrationData.length > 1) {
+          <div>
+            <app-input-select
+              [controlName]="getBulkUpdateControls('voucherNumberSerial')"
+              valueKey="name"
+              key="name"
+              [options]="voucherNumberSerialData"
+              label="Voucher Number Serial"
+              name="voucherNumberSerial"
+              styleClass="!w-full"
+            ></app-input-select>
+          </div>
+          <div>
+            <app-ledger-select
+              [ledgerNameControl]="getBulkUpdateControls('gstRegistration')"
+              [ledgerGUIDControl]="getBulkUpdateControls('gstRegistrationGUID')"
+              valueKey="guid"
+              key="name"
+              [options]="gstRegistrationData"
+              label="GST Registration"
+              [floatLabel]="true"
+              name="GSTRegistration"
+              styleClass="!w-full"
+              (onValueChange)="onGstRegistrationChange($event)"
+            />
+          </div>
+        }
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBulkUpdateControls('costCenter')"
+            [ledgerGUIDControl]="getBulkUpdateControls('costCenterGUID')"
+            valueKey="guid"
+            key="name"
+            [options]="costCenterData"
+            [floatLabel]="true"
+            label="Cost Centre"
+            styleClass="!w-full"
+            name="costCenter"
+          />
+        </div>
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBulkUpdateControls('partyLedger')"
+            [ledgerGUIDControl]="getBulkUpdateControls('partyLedgerGUID')"
+            valueKey="guid"
+            key="ledger"
+            [options]="partyLedgers"
+            label="Party Ledger"
+            name="partyLedger"
+            [floatLabel]="true"
+            styleClass="!w-full"
+            (onValueChange)="onPartyLedgerChange($event)"
+          />
+        </div>
+        @if (isSapOrganization) {
+          <div>
+            <app-ledger-select
+              [ledgerNameControl]="getBulkUpdateControls('consigneeLedger')"
+              [ledgerGUIDControl]="getBulkUpdateControls('consigneeLedgerGUID')"
+              valueKey="guid"
+              key="ledger"
+              [options]="partyLedgers"
+              label="Consignee Ledger"
+              name="consigneeLedger"
+              [floatLabel]="true"
+              styleClass="!w-full"
+              (onValueChange)="onConsigneeLedgerChange($event)"
+            />
+          </div>
+        }
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBulkUpdateControls('roundOfLedger')"
+            [ledgerGUIDControl]="getBulkUpdateControls('roundOfLedgerGUID')"
+            valueKey="guid"
+            [floatLabel]="true"
+            key="ledger"
+            styleClass="!w-full"
+            [options]="roundOfLedgers"
+            label="Round-off Ledger"
+            name="roundOffLedger"
+          />
+        </div>
+        @if (isWithItemInvoices) {
+          <div>
+            <app-ledger-select
+              [ledgerNameControl]="getBulkUpdateControls('stockLedger')"
+              [ledgerGUIDControl]="getBulkUpdateControls('stockLedgerGUID')"
+              valueKey="guid"
+              key="stockItem"
+              [floatLabel]="true"
+              [options]="stockLedgers"
+              label="Stock Ledger"
+              name="ledger"
+              styleClass="!w-full"
+              (onValueChange)="onStockItemLedgerChange($event)"
+            />
+          </div>
+          <div>
+            <app-ledger-select
+              [ledgerNameControl]="getBulkUpdateControls('additionalItemLedger')"
+              [ledgerGUIDControl]="getBulkUpdateControls('additionalItemLedgerGUID')"
+              valueKey="guid"
+              key="ledger"
+              [floatLabel]="true"
+              [options]="additionalItemLedgers"
+              label="Additional Ledger"
+              name="ledger"
+              styleClass="!w-full"
+            />
+          </div>
+        }
+
+        @if (moduleType === expenseModule) {
+          <div>
+            <app-ledger-select
+              [ledgerNameControl]="getBulkUpdateControls('purchaseExpenseLedger')"
+              [ledgerGUIDControl]="getBulkUpdateControls('purchaseExpenseLedgerGUID')"
+              valueKey="guid"
+              key="ledger"
+              [floatLabel]="true"
+              [options]="purchaseLedgers"
+              label="Purchase / Expense Ledger"
+              name="ledger"
+              styleClass="!w-full"
+            />
+          </div>
+        }
+        @if (moduleType === saleModule) {
+          <div>
+            <app-ledger-select
+              [ledgerNameControl]="getBulkUpdateControls('saleLedger')"
+              [ledgerGUIDControl]="getBulkUpdateControls('saleLedgerGUID')"
+              valueKey="guid"
+              key="ledger"
+              [floatLabel]="true"
+              [options]="saleLedgers"
+              label="Sales Ledger"
+              name="ledger"
+              styleClass="!w-full"
+            />
+          </div>
+        }
+        <div>
+          <app-input label="Narration" [controlName]="getBulkUpdateControls('narration')" type="textarea" name="narration" [row]="2" [column]="20" styleClass="!w-full" />
+        </div>
+      </div>
+      <hr />
+      <div class="grid grid-cols-4 gap-2 my-3">
+        <div class="flex justify-center items-center">
+          <span class="mx-2">GST Rate</span>
+          <app-table-input type="percentage" label="CGST Rate" [controlName]="getBulkUpdateControls('GSTRate')" styleClass="!w-20" />
+        </div>
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBulkUpdateControls('CGSTLedger')"
+            [ledgerGUIDControl]="getBulkUpdateControls('CGSTLedgerGUID')"
+            valueKey="guid"
+            [floatLabel]="true"
+            key="ledger"
+            styleClass="!w-full"
+            [options]="gstLedgers"
+            label="CGST Ledger"
+            name="cgstLedger"
+          />
+        </div>
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBulkUpdateControls('SGSTLedger')"
+            [ledgerGUIDControl]="getBulkUpdateControls('SGSTLedgerGUID')"
+            valueKey="guid"
+            [floatLabel]="true"
+            key="ledger"
+            styleClass="!w-full"
+            [options]="gstLedgers"
+            label="SGST Ledger"
+            name="sgstLedger"
+          />
+        </div>
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBulkUpdateControls('IGSTLedger')"
+            [ledgerGUIDControl]="getBulkUpdateControls('IGSTLedgerGUID')"
+            valueKey="guid"
+            [floatLabel]="true"
+            key="ledger"
+            styleClass="!w-full"
+            [options]="gstLedgers"
+            label="IGST Ledger"
+            name="igstLedger"
+          />
+        </div>
+      </div>
+      <hr />
+      <div class="grid grid-cols-4 gap-2 my-3">
+        <div class="flex justify-center items-center">
+          <span class="mx-2">TDS Rate</span>
+          <app-table-input type="percentage" label="TDS Rate" [controlName]="getBulkUpdateControls('TDSRate')" styleClass="!w-20" />
+        </div>
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBulkUpdateControls('TDSLedger')"
+            [ledgerGUIDControl]="getBulkUpdateControls('TDSLedgerGUID')"
+            valueKey="guid"
+            key="ledger"
+            [options]="gstLedgers"
+            label="Tds Ledger"
+            name="ledger"
+            [floatLabel]="true"
+            styleClass="!w-full"
+          />
+        </div>
+        <div class="flex justify-center items-center">
+          <span class="mx-2">TCS Rate</span>
+          <app-table-input type="percentage" label="TCS Rate" [controlName]="getBulkUpdateControls('TCSRate')" styleClass="!w-20" />
+        </div>
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBulkUpdateControls('TCSLedger')"
+            [ledgerGUIDControl]="getBulkUpdateControls('TCSLedgerGUID')"
+            valueKey="guid"
+            key="ledger"
+            [options]="gstLedgers"
+            label="Tcs Ledger"
+            name="ledger"
+            [floatLabel]="true"
+            styleClass="!w-full"
+          />
+        </div>
+      </div>
+    </form>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" tooltipText="Clear" (click)="bulkUpdateForm.reset()" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Apply" tooltipText="Apply" (click)="onBulkFormSubmit()" />
+    </div>
+  </ng-template>
+</p-dialog>

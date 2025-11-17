@@ -1,0 +1,70 @@
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="ruleForm" (ngSubmit)="onSubmit()">
+      <div class="grid grid-cols-2 gap-4 my-4">
+        <app-input-select
+          type="select"
+          class="col-span-2"
+          label="Category"
+          [options]="categories"
+          valueKey="id"
+          key="name"
+          [controlName]="getControlName('categoryId')"
+          name="name"
+        />
+        <app-input label="From Amount" [max]="getControlName('toAmount').value" [controlName]="getControlName('fromAmount')" name="fromAmount" type="currency" />
+
+        <app-input label="To Amount" [min]="getControlName('fromAmount').value" [controlName]="getControlName('toAmount')" name="toAmount" type="currency" />
+      </div>
+      <div class="col-span-2">
+        @if (
+          ruleForm.controls.ruleApprovers.invalid &&
+          (ruleForm.controls.ruleApprovers.touched || ruleForm.controls.ruleApprovers.dirty) &&
+          (ruleForm.controls.ruleApprovers.errors?.['maxApprovers'] || ruleForm.controls.ruleApprovers.errors?.['required'])
+        ) {
+          @if (ruleForm.controls.ruleApprovers.errors?.['maxApprovers']) {
+            <div class="error"><span>Maximum 3 approvers can be added</span></div>
+          }
+          @if (ruleForm.controls.ruleApprovers.errors?.['required']) {
+            <div class="error"><span>Minimum 1 approver is required</span></div>
+          }
+        }
+        <p-table [value]="getApprovals" scrollHeight="300px" showGridlines stripedRows>
+          <ng-template pTemplate="header">
+            <tr>
+              <th id="sequenceNo" class="!w-40">Sequence No.</th>
+              <th id="approver" class="!w-100">Approver</th>
+              @if (this.modalData.mode !== 'view') {
+                <th id="action" class="!w-20">
+                  @if (this.getApprovals.length < 3) {
+                    <app-button [buttonType]="buttonType.ADD" [hideAutoLoading]="true" (click)="addApproval()" tooltipText="Add Approver" />
+                  }
+                </th>
+              }
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item let-i="rowIndex">
+            <tr [formGroup]="item">
+              <td>
+                {{ item.controls.sequenceNo.value }}
+              </td>
+
+              <td>
+                <app-input-select [options]="getAvailableUsers(i)" valueKey="id" key="displayName" [controlName]="item.controls.approverId" label="" name="approver" />
+              </td>
+
+              @if (this.modalData.mode !== 'view') {
+                <td class="!w-14">
+                  <app-button [buttonType]="buttonType.REMOVE" styleClass="!w-5rem" (click)="removeApproval(i)" tooltipText="Remove Approver" />
+                </td>
+              }
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="flex justify-start my-4">
+        <app-button [buttonType]="buttonType.SUBMIT" (click)="onSubmit()" [label]="'Save'" />
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+.surface-card {
+  background-color: rgba(22, 23, 44, 1) !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+  transition:
+    background-color 0.9s,
+    color 0.9s;
+}
+
+.surface-card:hover {
+  background-color: #ffffff !important;
+}
+
+.surface-card:hover .font {
+  color: rgba(22, 23, 44, 1) !important;
+}
+
+.p-badge-lg {
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+}

@@ -1,0 +1,117 @@
+<section>
+  <p-toolbar>
+    <ng-template pTemplate="left">
+      <div class="p-toolbar-separator">
+        <span class="md:mr-3 sm:mr-2 toolbar-header">Company Info Reports</span>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="center">
+      <div class="p-toolbar-separator">
+        <span class="block mt-2 md:mt-0 p-input-icon-left">
+          <app-search (onSearch)="filterGlobal($event)" />
+        </span>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="right">
+      @if (companyInfoReportData.length > 0) {
+        <app-button [buttonType]="buttonType.EXPORT_CSV" (onClick)="exportData('csv')" />
+        <app-button [buttonType]="buttonType.EXPORT_EXCEL" (onClick)="exportData('xlsx')" />
+      }
+      <app-button [buttonType]="buttonType.FILTER" (onClick)="filter()" />
+      <app-button [buttonType]="buttonType.CONFIG" (click)="configure()" />
+    </ng-template>
+  </p-toolbar>
+
+  <app-table
+    [value]="companyInfoReportData"
+    [totalRecords]="totalRecords"
+    [columns]="columns"
+    [rows]="rows"
+    [rowsPerPageOptions]="rowsPerPageOptions"
+    [lazy]="lazy"
+    (onPage)="onPageChange($event)"
+    (onSort)="onSort($event)"
+  ></app-table>
+</section>
+
+<p-popover #op appendTo="body">
+  @if (popUpInfo.org) {
+    <div class="flex flex-col justify-start">
+      <div>
+        <span
+          >Lead Name: <strong>{{ popUpInfo.org.crmLeadName }}</strong>
+        </span>
+      </div>
+      <div>
+        <span
+          >Lead Email: <strong>{{ popUpInfo.org.crmLeadEmail }}</strong></span
+        >
+      </div>
+      <div>
+        <span
+          >Lead Phone: <strong>{{ popUpInfo.org.crmLeadNumber }}</strong></span
+        >
+      </div>
+    </div>
+  } @else {
+    <div>
+      <span> <strong>No Details Found</strong> </span>
+    </div>
+  }
+</p-popover>
+
+@if (configureDialog) {
+  <app-configure-dialog
+    [selectedData]="appConfig.filterPage.fields"
+    [configureList]="configureList"
+    [tableName]="tableName"
+    (onApplySelection)="applySelections($event)"
+    (onPopupHide)="configureDialog = false"
+  />
+}
+
+<p-dialog
+  class="p-fluid"
+  [positionTop]="50"
+  [position]="'topright'"
+  showEffect="fade"
+  [header]="'Filter'"
+  [showHeader]="true"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '450px', height: 'auto', top: '80px', right: '50px' }"
+  [closable]="true"
+  [(visible)]="filterDialog"
+>
+  <ng-template pTemplate="content">
+    <form [formGroup]="appConfig.filterForm" class="space-y-4 my-2">
+      <div class="flex flex-col">
+        <app-input label="Organization Name" [controlName]="getFormControls('organizationName')" type="text" name="organizationName" />
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <app-input label="Tally Company Name" [controlName]="getFormControls('tallyCompany')" type="text" name="tallyCompany" />
+        <app-input label="Business Name" [controlName]="getFormControls('businessName')" type="text" name="businessName" />
+        <app-input label="From Date" [controlName]="getFormControls('fromDate')" type="date" name="fromDate" class="flex-1" [maxDate]="getFormControls('toDate').value" />
+        <app-input label="To Date" [controlName]="getFormControls('toDate')" type="date" name="toDate" class="flex-1" [minDate]="getFormControls('fromDate').value" />
+        <app-input-select
+          label="Industry"
+          [controlName]="getFormControls('industry')"
+          type="select"
+          name="industry"
+          class="flex-1"
+          [options]="industryData"
+          key="name"
+          valueKey="id"
+        />
+      </div>
+    </form>
+  </ng-template>
+
+  <!-- Footer Buttons -->
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between items-center w-full pt-2">
+      <app-button [buttonType]="buttonType.NEGATIVE" label="Clear" (click)="appConfig.filterForm.reset()" />
+      <app-button [buttonType]="buttonType.POSITIVE" label="Apply" (click)="onFilterFormSubmit()" />
+    </div>
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,133 @@
+<section class="px-4 py-1">
+  <p-panel header="Basic Details" [toggleable]="true" [collapsed]="false">
+    <ng-template pTemplate="header" />
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 lg:grid-cols-4 grid-flow-row" [class.large]="isFullScreen">
+      <div>
+        <app-input label="Invoice Date" [controlName]="getBasicDetailForm('invoiceDate')" [maxDate]="getBasicDetailForm('voucherDate').value" type="date" name="invoiceDate" />
+      </div>
+      <div>
+        <app-input label="Voucher Date" [controlName]="getBasicDetailForm('voucherDate')" [minDate]="getBasicDetailForm('invoiceDate').value" type="date" name="voucherDate" />
+      </div>
+      <div>
+        <app-ledger-select
+          [ledgerNameControl]="getBasicDetailForm('voucherType')"
+          [ledgerGUIDControl]="getBasicDetailForm('voucherTypeGUID')"
+          valueKey="guid"
+          key="purchaseVoucherType"
+          [options]="voucherTypeData"
+          label="Voucher Type"
+          name="voucherType"
+          [floatLabel]="true"
+          (onValueChange)="onVoucherTypeChange($event)"
+        />
+      </div>
+      @if (gstRegistrationData.length >= 1) {
+        <div>
+          <app-input-select
+            [controlName]="getBasicDetailForm('voucherNumberSerial')"
+            valueKey="name"
+            key="name"
+            [options]="voucherNumberSerialData"
+            label="Voucher Number Series"
+            name="voucherNumberSerial"
+            (onValueChange)="onVoucherNumberSerialChange($event.value)"
+          ></app-input-select>
+        </div>
+      }
+      <div>
+        <app-input label="Voucher Number" [controlName]="getBasicDetailForm('voucherNumber')" type="text" name="voucherNumber" />
+      </div>
+
+      <div>
+        <app-input label="Invoice Number" [controlName]="getBasicDetailForm('invoiceNo')" type="text" name="invoiceNo" (onValueChange)="onInvoiceNumberChange()" />
+      </div>
+      @if (_formService.isWithItemSalesType) {
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBasicDetailForm('saleLedger')"
+            [ledgerGUIDControl]="getBasicDetailForm('saleLedgerGUID')"
+            valueKey="guid"
+            key="ledger"
+            [options]="salesLedger"
+            label="Sales Ledger"
+            name="salesLedger"
+            [floatLabel]="true"
+          />
+        </div>
+      }
+      @if (gstRegistrationData.length >= 1) {
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBasicDetailForm('gstRegistration')"
+            [ledgerGUIDControl]="getBasicDetailForm('gstRegistrationGUID')"
+            valueKey="guid"
+            key="name"
+            [options]="gstRegistrationData"
+            label="GST Registration"
+            name="GSTRegistration"
+            [floatLabel]="true"
+            (onValueChange)="onGstRegistrationChange($event)"
+          />
+        </div>
+      }
+      @if (EInvoiceSource.OCR === getBasicDetailForm('source').value) {
+        <div>
+          <app-input label="Party Name" [controlName]="getBasicDetailForm('partyName')" type="text" name="partyName" />
+        </div>
+        <div>
+          <app-input label="Party GSTIN" [controlName]="getBasicDetailForm('partyGSTINFromOCR')" type="text" name="partyGSTINFromOCR" />
+        </div>
+      } @else {
+        <div>
+          <app-input label="Party GSTIN" [controlName]="getBasicDetailForm('partyGSTIN')" type="text" name="partyGSTIN" />
+        </div>
+      }
+      <div>
+        <app-ledger-master-select
+          [ledgerNameControl]="getBasicDetailForm('partyLedger')"
+          [ledgerGUIDControl]="getBasicDetailForm('partyLedgerGUID')"
+          valueKey="guid"
+          key="ledger"
+          [options]="partyLedgerData"
+          label="Party Ledger"
+          name="partyLedger"
+          [floatLabel]="true"
+          [itemData]="itemData"
+          (ledgerCreateEvent)="ledgerMasterData()"
+          (onValueChange)="onPartyLedgerChange($event)"
+        />
+        @if (getBasicDetailForm('partyGSTIN').value) {
+          <p-tag value="GSTIN : {{ getBasicDetailForm('partyGSTIN').value }}" />
+        }
+      </div>
+      @if (costCenterData && costCenterData.length) {
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBasicDetailForm('costCenter')"
+            [ledgerGUIDControl]="getBasicDetailForm('costCenterGUID')"
+            valueKey="guid"
+            key="name"
+            [options]="costCenterData"
+            label="Cost Centre"
+            name="costCenter"
+            [floatLabel]="true"
+          />
+        </div>
+      }
+      @if (godownData && godownData.length && isSapOrganization) {
+        <div>
+          <app-ledger-select
+            [ledgerNameControl]="getBasicDetailForm('godown')"
+            [ledgerGUIDControl]="getBasicDetailForm('godownGUID')"
+            valueKey="guid"
+            key="name"
+            [options]="godownData"
+            label="Godown"
+            name="godown"
+            [floatLabel]="true"
+          />
+        </div>
+      }
+    </div>
+  </p-panel>
+</section>

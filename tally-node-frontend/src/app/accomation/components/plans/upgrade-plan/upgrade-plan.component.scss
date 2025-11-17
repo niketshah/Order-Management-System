@@ -1,0 +1,13 @@
+::ng-deep .status-btn-active .p-button {
+    width: 80px;
+    height: 20px;
+    float: right;
+}
+
+::ng-deep .status-btn-expire .p-button {
+    width: 80px;
+    height: 20px;
+    float: right;
+    background-color: red;
+    border: none;
+}
